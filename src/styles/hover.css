@@ -1,0 +1,21 @@
+/* 細かいポインタがあるときだけの手がかり。なくても同じ情報は読める。 */
+
+a:hover {
+  text-decoration-thickness: var(--rule-bold);
+}
+
+.nav__link:hover {
+  border-bottom-color: var(--color-text);
+}
+
+.nav__link[aria-current="page"]:hover {
+  border-bottom-color: var(--color-accent);
+}
+
+.peak__label:hover .peak__name {
+  text-decoration-thickness: var(--rule-bold);
+}
+
+.rank__row:hover {
+  background: var(--color-surface);
+}

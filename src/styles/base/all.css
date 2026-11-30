@@ -1,0 +1,605 @@
+/* 基本: リセット、文字、共通の部品。どのページでも読み込む。狭い画面（320px〜）が基準。
+   広い画面の上書きは同じフォルダの w560 / w768 / w1120 / w1600 にある。
+   メディア条件は Base.astro の style 要素の media 属性で切り替える（配信物に at-rule を出さないため）。 */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scroll-padding-top: var(--sp-5);
+}
+
+/* 和文の行分割は文節で。長い語がはみ出すときだけ途中で折る。 */
+html:lang(ja) {
+  word-break: auto-phrase;
+  line-break: strict;
+  overflow-wrap: anywhere;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-body);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-head);
+  text-wrap: balance;
+}
+
+h2 {
+  font-size: var(--fs-xl);
+}
+
+h3 {
+  font-size: var(--fs-lg);
+}
+
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+p,
+li,
+dd,
+figcaption {
+  text-wrap: pretty;
+}
+
+em,
+cite,
+dfn,
+address {
+  font-style: normal;
+}
+
+strong,
+b,
+th {
+  font-weight: 700;
+}
+
+small {
+  font-size: inherit;
+}
+
+a {
+  color: var(--color-accent);
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--rule);
+  text-underline-offset: var(--underline-offset);
+}
+
+a:active {
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: var(--focus-width) solid var(--color-accent);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+th,
+td {
+  padding: 0;
+  text-align: left;
+  vertical-align: baseline;
+}
+
+svg {
+  display: block;
+}
+
+code {
+  font-family: var(--font-figure);
+  font-size: inherit;
+  letter-spacing: var(--ls-num);
+}
+
+/* ---------- 共通の部品 ---------- */
+.wrap {
+  width: min(100% - var(--page-pad) * 2, var(--page-max));
+  margin-inline: auto;
+}
+
+/* 数字は計器の書体で、桁をそろえる。 */
+.num {
+  font-family: var(--font-figure);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: var(--ls-num);
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* 目には見せず、読み上げには渡す。 */
+.vh {
+  position: absolute;
+  width: var(--rule);
+  height: var(--rule);
+  margin: calc(var(--rule) * -1);
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: var(--sp-2);
+  top: var(--sp-2);
+  z-index: 10;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--radius);
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+  outline-color: var(--color-text);
+}
+
+/* 札: 試作サンプル、データ不足、話者ラベルなど。 */
+.tag {
+  display: inline-block;
+  padding: var(--tag-pad-y) var(--tag-pad-x);
+  border: var(--rule) solid var(--color-text);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-label);
+  letter-spacing: var(--ls-tag);
+  white-space: nowrap;
+}
+
+/* 破線 = 実測ではない（データ不足、ダミー）。 */
+.tag--dashed {
+  border-style: dashed;
+}
+
+/* 二重の図郭線。節の始まりに引く。 */
+.neatline {
+  border-top: var(--rule-bold) solid var(--color-text);
+  position: relative;
+}
+
+.neatline::before {
+  content: "";
+  position: absolute;
+  inset: var(--frame-gap) 0 auto;
+  border-top: var(--rule) solid var(--color-text);
+}
+
+/* 補助の注記。14px は墨のまま、薄墨は 16px 以上で使う。 */
+.fine {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+/* ---------- 図葉の上の余白（ヘッダー） ---------- */
+.masthead__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: var(--sp-5);
+  row-gap: var(--sp-1);
+  padding-block: var(--sp-3) var(--sp-2);
+}
+
+.masthead__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  letter-spacing: var(--ls-tag);
+  color: var(--color-text);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* トップでは図名（h1）を兼ねる。 */
+.masthead__name--sheet {
+  font-size: clamp(var(--fs-2xl), 8.5vw, var(--fs-4xl));
+  line-height: var(--lh-flat);
+}
+
+.nav__list {
+  display: flex;
+  gap: var(--sp-5);
+  list-style: none;
+}
+
+.nav__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-lg);
+  border-bottom: var(--rule-heavy) solid transparent;
+  color: var(--color-text);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav__link[aria-current="page"] {
+  border-bottom-color: var(--color-accent);
+}
+
+.notice {
+  border-block: var(--rule-bold) solid var(--color-text);
+  background: var(--color-surface);
+}
+
+.notice__text {
+  padding-block: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
+}
+
+.t-fill-0 { fill: var(--tint-0); }
+
+.t-fill-1 { fill: var(--tint-1); }
+
+.t-fill-2 { fill: var(--tint-2); }
+
+.t-fill-3 { fill: var(--tint-3); }
+
+.t-fill-4 { fill: var(--tint-4); }
+
+.t-fill-5 { fill: var(--tint-5); }
+
+.t-fill-6 { fill: var(--tint-6); }
+
+.t-fill-7 { fill: var(--tint-7); }
+
+.t-fill-8 { fill: var(--tint-8); }
+
+.t-fill-9 { fill: var(--tint-9); }
+
+.t-bg-0 { background: var(--tint-0); }
+
+.t-bg-1 { background: var(--tint-1); }
+
+.t-bg-2 { background: var(--tint-2); }
+
+.t-bg-3 { background: var(--tint-3); }
+
+.t-bg-4 { background: var(--tint-4); }
+
+.t-bg-5 { background: var(--tint-5); }
+
+.t-bg-6 { background: var(--tint-6); }
+
+.t-bg-7 { background: var(--tint-7); }
+
+.t-bg-8 { background: var(--tint-8); }
+
+.t-bg-9 { background: var(--tint-9); }
+
+/* ---------- 節 ---------- */
+.section {
+  padding-block: var(--sp-7);
+}
+
+.section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  padding-top: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.unit {
+  margin-left: var(--unit-gap);
+  font-size: var(--fs-sm);
+}
+
+/* 標高バー: 0〜100 の物差しに、10 点ごとの段彩を塗る。 */
+.ibar {
+  position: relative;
+  display: block;
+  height: var(--bar-h);
+  border: var(--rule) solid var(--color-text);
+  background:
+    repeating-linear-gradient(to right, transparent 0 calc(10% - var(--rule)), var(--color-border) calc(10% - var(--rule)) 10%) var(--color-bg);
+  forced-color-adjust: none;
+}
+
+.ibar__fill {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc(1000% / var(--v));
+  width: calc(var(--v) * 1%);
+  height: 100%;
+  overflow: hidden;
+  border-right: var(--rule-bold) solid var(--color-text);
+}
+
+.ibar__fill > * + * {
+  border-left: var(--rule) solid var(--color-tint-high);
+}
+
+.ibar--none {
+  border-style: dashed;
+}
+
+/* 25 マス: 1 マス = 1 投稿。 */
+.cells {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: var(--sp-0);
+  max-width: var(--measure-cells);
+  forced-color-adjust: none;
+}
+
+.cells__cell {
+  aspect-ratio: 1;
+  border: var(--rule) solid var(--color-text);
+  background: var(--color-bg);
+}
+
+.cells__cell--experience {
+  background: var(--color-text);
+}
+
+.cells__cell--resignation {
+  background:
+    linear-gradient(var(--color-text), var(--color-text)) center / 100% 34% no-repeat,
+    var(--color-bg);
+  box-shadow: inset 0 0 0 var(--rule) var(--color-text);
+}
+
+.cells__cell--anxiety {
+  background: repeating-linear-gradient(135deg, var(--color-text) 0 var(--rule), var(--color-bg) var(--rule) var(--rule-heavy));
+}
+
+.cells__cell--positive {
+  background: radial-gradient(circle at center, var(--color-text) 0 24%, var(--color-bg) 26%);
+}
+
+.cells__cell--joke {
+  background: linear-gradient(135deg, var(--color-bg) 44%, var(--color-text) 44% 56%, var(--color-bg) 56%);
+}
+
+.cells__cell--promoUnrelated {
+  border-color: var(--color-border);
+}
+
+.notes {
+  display: grid;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+  max-width: var(--measure-wide);
+  list-style: none;
+}
+
+.notes > li {
+  padding-left: var(--indent);
+  text-indent: calc(var(--indent) * -1);
+}
+
+.notes > li::before {
+  content: "※";
+  display: inline-block;
+  width: var(--indent);
+  text-indent: 0;
+}
+
+/* ---------- 言えること・言えないこと ---------- */
+.claims {
+  display: grid;
+  gap: var(--sp-6);
+}
+
+.claims__title {
+  font-size: var(--fs-lg);
+  padding-bottom: var(--sp-2);
+  border-bottom: var(--rule) solid var(--color-text);
+}
+
+.claims__col--cannot .claims__title {
+  border-bottom-style: dashed;
+}
+
+.claims__list {
+  display: grid;
+  gap: var(--sp-3);
+  margin-top: var(--sp-3);
+  padding-left: var(--indent);
+  max-width: var(--measure);
+}
+
+/* ---------- 図郭の外の注記（フッター） ---------- */
+.colophon {
+  margin-top: var(--sp-7);
+  background: var(--color-surface);
+  border-top: var(--rule-bold) solid var(--color-text);
+}
+
+.colophon__grid {
+  display: grid;
+  gap: var(--sp-5);
+  padding-block: var(--sp-6);
+}
+
+.colophon__title {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  letter-spacing: var(--ls-tag);
+  margin-bottom: var(--sp-1);
+}
+
+.colophon__end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-5);
+  padding-block: var(--sp-3) var(--sp-5);
+  border-top: var(--rule) solid var(--color-border);
+}
+
+.colophon__end a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+/* 職種詳細と算出方法のページ。狭い画面が基準。 */
+.section__more {
+  margin-top: var(--sp-5);
+}
+
+/* 素の表。罫だけで組む。 */
+.plain th,
+.plain td {
+  padding: var(--sp-2) var(--sp-4) var(--sp-2) 0;
+  border-bottom: var(--rule) solid var(--color-border);
+  vertical-align: top;
+}
+
+.plain th:last-child,
+.plain td:last-child {
+  padding-right: 0;
+}
+
+.plain thead th {
+  border-bottom-color: var(--color-text);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-label);
+  vertical-align: bottom;
+}
+
+.plain tbody tr:last-child > * {
+  border-bottom-color: var(--color-text);
+}
+
+.plain .r {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.plain .num {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-flat);
+}
+
+/* 狭い画面では、行ごとのブロックに組み替える表。役割は HTML 側で明示している。 */
+.stack,
+.stack tbody {
+  display: block;
+}
+
+.stack thead {
+  position: absolute;
+  width: var(--rule);
+  height: var(--rule);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.plain.stack tr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-5);
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule) solid var(--color-border);
+}
+
+.plain.stack tbody tr:first-child {
+  border-top: var(--rule) solid var(--color-text);
+}
+
+.plain.stack tbody tr:last-child {
+  border-bottom-color: var(--color-text);
+}
+
+.plain.stack tr > * {
+  padding: 0;
+  border: 0;
+}
+
+.plain.stack tr > th {
+  flex: 0 0 100%;
+}
+
+.stack .cell-label {
+  margin-right: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.breakdown__swatch {
+  display: inline-block;
+  width: var(--swatch);
+  height: var(--swatch);
+  margin-right: var(--sp-2);
+  vertical-align: calc(var(--nudge) * -1);
+}
+
+.lost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-6);
+  padding-block: var(--sp-7);
+}
+
+.lost__text {
+  display: grid;
+  gap: var(--sp-4);
+  justify-items: start;
+  align-content: start;
+  max-width: var(--measure);
+}
+
+.lost__text h1 {
+  font-size: clamp(var(--fs-xl), 6vw, var(--fs-2xl));
+}
+
+.lost__map figcaption {
+  margin-bottom: var(--sp-2);
+  font-weight: 700;
+}

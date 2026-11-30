@@ -1,0 +1,20 @@
+/* 職種詳細: 1600px 以上。1280px では下や先にある内容を、横に並べる。 */
+
+/* 職種詳細: 3 段組み。1280px では下に送っていた抜粋とキーワードを、内訳の横に並べる。 */
+.job__head {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--col-locator-xl));
+}
+
+.job__body {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+  grid-template-areas:
+    "breakdown voices voices"
+    "breakdown keywords keywords"
+    "trend trend gauge";
+  grid-template-rows: auto 1fr auto;
+}
+
+.quotes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-6);
+}

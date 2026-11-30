@@ -1,0 +1,127 @@
+/* トークン。色とサイズはここだけで決める。値は DESIGN.md の tokens と同じ。 */
+/* design-nexus: keep R16 because the brief forbids font CDNs and a bundled face would carry its makers' names, so figures use DIN-style faces that ship with the OS (DIN Alternate, Bahnschrift, Roboto Condensed) and fall back to the system gothic */
+:root {
+  /* 色: 地形図の版と、地図帳の段彩から。 */
+  --color-bg: #F7F7F4; /* 用紙 */
+  --color-surface: #ECEBE7; /* 整飾の地 */
+  --color-text: #1D2320; /* 墨 */
+  --color-muted: #545D58; /* 薄墨。用紙と整飾の地の上だけ */
+  --color-accent: #185A95; /* 藍。リンク、現在地、フォーカス */
+  --color-on-accent: #F7F7F4;
+  --color-border: #BFBEB7; /* 罫 */
+  --color-tint-low: #D3F2BF; /* 段彩 0〜10 */
+  --color-tint-mid: #EDA839; /* 段彩 40〜50 */
+  --color-tint-high: #622A1C; /* 段彩 90〜100、等高線 */
+
+  /* 書体: どれも OS 同梱。外部から読み込まない。 */
+  --font-display: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+  --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", Meiryo, sans-serif;
+  --font-figure: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
+
+  /* 文字サイズ: 16px を基準に 1.25。 */
+  --fs-tag: 0.8125rem; /* 13px。1〜2 語の札と目盛りだけ */
+  --fs-sm: 0.875rem; /* 14px。補助の文の下限 */
+  --fs-md: 1rem;
+  --fs-lg: 1.25rem;
+  --fs-xl: 1.5625rem;
+  --fs-2xl: 1.953rem;
+  --fs-3xl: 2.441rem;
+  --fs-4xl: 3.052rem;
+
+  /* 行間: 本文 / 補助の文 / ラベル / 見出し / 1〜2 行の札 / 大きい数字 / 数字だけ */
+  --lh-body: 1.8;
+  --lh-fine: 1.75;
+  --lh-label: 1.5;
+  --lh-tight: 1.4;
+  --lh-flat: 1.25;
+  --lh-figure: 1.1;
+  --lh-one: 1;
+  --ls-body: 0.03em;
+  --ls-head: 0.02em;
+  --ls-num: 0.01em;
+  --ls-tag: 0.04em;
+  --underline-offset: 0.22em;
+
+  /* 余白: 4px を基準に。--sp-0 は半歩（マスの間、目盛りの寄せ）。 */
+  --sp-0: 0.125rem;
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+
+  /* 形と線 */
+  --radius: 2px;
+  --rule: 1px;
+  --rule-bold: 2px;
+  --rule-heavy: 3px;
+  --stroke-minor: 0.6px; /* 等高線（5 点ごと） */
+  --stroke-coast: 0.9px; /* 裾の輪郭 */
+  --stroke-major: 1.1px; /* 等高線（10 点ごと） */
+  --stroke-mark: 1.5px; /* グラフの線と印 */
+  --frame-gap: 3px; /* 二重の図郭線のあいだ */
+  --halo: 1px; /* 図の上の文字の縁取り */
+  --focus-width: var(--rule-heavy);
+  --focus-offset: var(--sp-0);
+
+  /* 文字まわりの小さな寸法（文字の大きさに比例させる） */
+  --tag-pad-y: 0.1em;
+  --tag-pad-x: 0.55em;
+  --unit-gap: 0.2em;
+  --indent: 1.3em;
+  --hang: 0.5em;
+  --nudge: 0.1em;
+  --leader-lift: 0.3em;
+
+  /* 押せるものの高さ */
+  --tap-sm: 1.5rem;
+  --tap: 1.75rem;
+  --tap-md: 2rem;
+  --tap-lg: 2.5rem;
+
+  /* 部品の寸法 */
+  --bar-h: 0.75rem; /* 標高バーと段彩の帯 */
+  --swatch: 0.875rem; /* 凡例の見本 */
+  --mark: 1rem; /* 頂上の印 */
+  --mark-sm: 0.75rem;
+  --sample-w: 3rem; /* 図の読み方の記号 */
+  --map-row: 1.625rem; /* 地形図の下端、目盛りの行 */
+  --key-lift: 2rem; /* 段彩の帯を、データ不足域の境から浮かせる量 */
+  --key-w-sm: 8.25rem;
+  --key-w-md: 9.25rem;
+  --key-w-lg: 14.5rem;
+  --rank-line: 2.25rem;
+
+  /* 列の幅 */
+  --col-axis: 2rem;
+  --col-value: 2.5rem;
+  --col-rank: 3.25rem;
+  --col-weight: 4rem;
+  --col-term: 9rem;
+  --col-index-min: 11rem;
+  --col-toc: 15rem;
+  --col-side: 17rem;
+  --col-locator-sm: 19rem;
+  --col-intro: 20rem;
+  --col-intro-xl: 21rem;
+  --col-strip-xl: 22rem;
+  --col-locator: 27rem;
+  --col-locator-xl: 36rem;
+
+  /* 行の長さ */
+  --measure: 38em;
+  --measure-cells: 26rem;
+  --measure-table: 36rem;
+  --measure-wide: 44rem;
+  --page-max: 82rem;
+  --page-max-xl: 108rem;
+  --page-pad: var(--sp-4);
+
+  /* 動き */
+  --dur: 140ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}

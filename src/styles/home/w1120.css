@@ -1,0 +1,63 @@
+/* トップ: 1120px 以上。 */
+
+.obs {
+  grid-template-columns: minmax(0, var(--col-intro)) minmax(0, 1fr);
+  grid-template-areas:
+    "intro figure"
+    "marks figure"
+    "guide guide";
+  grid-template-rows: auto 1fr auto;
+  column-gap: var(--sp-6);
+  row-gap: var(--sp-5);
+  padding-block: var(--sp-6);
+}
+
+.obs__intro {
+  grid-area: intro;
+  order: 0;
+}
+
+.obs__marks {
+  grid-area: marks;
+  order: 0;
+  align-self: start;
+}
+
+.obs__figure {
+  grid-area: figure;
+  order: 0;
+}
+
+.obs__guide {
+  grid-area: guide;
+  order: 0;
+}
+
+.guide__list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.rank__row > .rank__strip,
+.rank thead .rank__strip-head {
+  display: table-cell;
+  width: var(--col-side);
+  padding-right: 0;
+}
+
+.rank__key {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.rank__index {
+  width: 24%;
+}
+
+/* 図名の欄は幅が狭いので、今週の測点は縦に戻す。 */
+.marks__list {
+  display: block;
+}
+
+.marks__row {
+  display: block;
+}

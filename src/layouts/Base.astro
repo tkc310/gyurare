@@ -1,0 +1,126 @@
+---
+// 全ページ共通の枠。CSS はすべてここで HTML に埋め込む。
+// メディア条件は style 要素の media 属性で切り替え、配信物に at-rule を出さない。
+// 見出しの text-wrap: balance と、フォーカスの :focus-visible は src/styles/base/all.css にある。
+import tokensCss from '../styles/tokens.css?inline';
+import hoverCss from '../styles/hover.css?inline';
+import motionCss from '../styles/motion.css?inline';
+import reduceCss from '../styles/reduce.css?inline';
+import printCss from '../styles/print.css?inline';
+import { rampCss } from '../lib/ramp';
+import { BASE_PATH, NOTICE, SITE_NAME, absoluteUrl, rootFrom } from '../lib/site';
+
+// ページの種類ごとのスタイル。src/styles/<範囲>/<幅>.css を、必要なページにだけ埋め込む。
+const scoped = import.meta.glob<string>('../styles/*/*.css', { query: '?inline', import: 'default', eager: true });
+type Scope = 'map' | 'home' | 'job' | 'doc';
+
+interface Props {
+  title: string;
+  description: string;
+  /** このページで使うスタイルの範囲（共通の部品は常に入る）。 */
+  styles?: Scope[];
+  /** 現在地。ナビの印に使う。 */
+  current?: 'home' | 'method';
+  /** トップでは図名（h1）をヘッダーに置く。 */
+  home?: boolean;
+  /** どの深さから配信されるか分からないページ（404）では、根からのパスでリンクする。検索にも載せない。 */
+  rootAbsolute?: boolean;
+  ogType?: 'website' | 'article';
+}
+
+const { title, description, styles = [], current, home = false, rootAbsolute = false, ogType = 'website' } = Astro.props;
+const cssFor = (width: string): string => ['base', ...styles].map((scope) => scoped[`../styles/${scope}/${width}.css`] ?? '').join('');
+const root = rootAbsolute ? BASE_PATH : rootFrom(Astro.url.pathname);
+const pagePath = Astro.url.pathname.replace(/^\/+/, '');
+const fullTitle = home ? `${SITE_NAME} — ${title}` : `${title} | ${SITE_NAME}`;
+const canonical = rootAbsolute ? null : absoluteUrl(pagePath);
+const ogImage = absoluteUrl('og.png') ?? `${root}og.png`;
+
+const sheets: Array<{ css: string; media?: string }> = [
+  { css: tokensCss + rampCss + cssFor('all') },
+  { css: cssFor('w560'), media: '(min-width: 35em)' },
+  { css: cssFor('w768'), media: '(min-width: 48em)' },
+  { css: cssFor('w1120'), media: '(min-width: 70em)' },
+  { css: cssFor('w1600'), media: '(min-width: 100em)' },
+  { css: hoverCss, media: '(hover: hover) and (pointer: fine)' },
+  { css: motionCss, media: '(prefers-reduced-motion: no-preference)' },
+  { css: reduceCss, media: '(prefers-reduced-motion: reduce)' },
+  { css: printCss, media: 'print' },
+].filter((sheet) => sheet.css !== '');
+// 本番では、外部への通信とスクリプトをブラウザ側でも禁じる。許すのは、埋め込みの CSS と同じオリジンの画像・取得だけ。
+const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'";
+---
+
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
+    {rootAbsolute && <meta name="robots" content="noindex" />}
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#F7F7F4" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="ja_JP" />
+    {canonical && <meta property="og:url" content={canonical} />}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="ギュられマップ。8 職種の恐怖度を等高線で描いた地形図。失業率ではありません。" />
+    <meta name="twitter:card" content="summary_large_image" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    <link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
+    <link rel="icon" href={`${root}favicon.png`} type="image/png" sizes="48x48" />
+    <link rel="apple-touch-icon" href={`${root}apple-touch-icon.png`} />
+    {sheets.map((sheet) => <style is:inline media={sheet.media} set:html={sheet.css} />)}
+  </head>
+  <body>
+    <a class="skip" href="#main">本文へ移動</a>
+    <header class="masthead">
+      <div class="masthead__bar wrap">
+        {home ? <h1 class="masthead__name masthead__name--sheet">{SITE_NAME}</h1> : <a class="masthead__name" href={root}>{SITE_NAME}</a>}
+        <nav class="nav" aria-label="サイト内">
+          <ul class="nav__list">
+            <li><a class="nav__link" href={root} aria-current={current === 'home' ? 'page' : undefined}>観測図</a></li>
+            <li><a class="nav__link" href={`${root}method/`} aria-current={current === 'method' ? 'page' : undefined}>算出方法</a></li>
+          </ul>
+        </nav>
+      </div>
+      <div class="notice">
+        <p class="notice__text wrap">{NOTICE.lead}<strong>{NOTICE.strong}</strong></p>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer class="colophon">
+      <div class="colophon__grid wrap">
+        <div>
+          <h2 class="colophon__title">この指数について</h2>
+          <p class="fine">日本語の X での語られ方を測った体感指数です。<strong>失業率ではありません。</strong>失業者数でもありません。</p>
+        </div>
+        <div>
+          <h2 class="colophon__title">データの出典</h2>
+          <p class="fine">X の公開投稿（日本語、リツイートを除く）。このサイトは投稿を取得しません。同梱の JSON を読んで、静的なページとして出力しています。</p>
+        </div>
+        <div>
+          <h2 class="colophon__title">表示しないもの</h2>
+          <p class="fine">個人名、会社名、@ハンドル、URL は表示しません。引用は匿名化した短い抜粋だけです。個人の評価や会社別の集計もしません。</p>
+        </div>
+      </div>
+      <div class="colophon__end wrap fine">
+        <a href={root}>観測図</a>
+        <a href={`${root}method/`}>算出方法と限界</a>
+        <span>コードは MIT ライセンス</span>
+      </div>
+    </footer>
+  </body>
+</html>

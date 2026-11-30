@@ -1,0 +1,449 @@
+/* 職種詳細: 要約、内訳、抜粋、キーワード、推移、指数 A と B。 */
+
+.crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  padding-block: var(--sp-4) var(--sp-2);
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+}
+
+.crumbs [aria-current] {
+  font-weight: 700;
+}
+
+/* ---------- 職種詳細 ---------- */
+.job__head {
+  display: grid;
+  gap: var(--sp-6);
+  padding-bottom: var(--sp-6);
+}
+
+.job__summary {
+  min-width: 0;
+}
+
+.job__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2) var(--sp-4);
+}
+
+.job__title h1 {
+  font-size: clamp(var(--fs-2xl), 7vw, var(--fs-3xl));
+}
+
+/* 標高: 大きな数字と 0〜100 の物差し。 */
+.job__index {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-areas:
+    "label label"
+    "value scale"
+    "rank rank";
+  align-items: center;
+  column-gap: var(--sp-4);
+  row-gap: var(--sp-1);
+  margin-top: var(--sp-5);
+}
+
+.job__index-label {
+  grid-area: label;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.job__index-value {
+  grid-area: value;
+  font-size: var(--fs-4xl);
+  line-height: var(--lh-figure);
+}
+
+.job__index-none {
+  grid-area: value;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  font-weight: 700;
+  padding-block: var(--sp-2);
+}
+
+.job__index-scale {
+  grid-area: scale;
+  align-self: center;
+}
+
+.job__index-rank {
+  grid-area: rank;
+  max-width: var(--measure);
+}
+
+.scale-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--sp-0);
+  font-size: var(--fs-tag);
+  line-height: var(--lh-flat);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: var(--sp-5);
+  border-top: var(--rule) solid var(--color-text);
+}
+
+.facts__item {
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  border-bottom: var(--rule) solid var(--color-border);
+}
+
+.facts__item:nth-child(even) {
+  padding-left: var(--sp-3);
+  border-left: var(--rule) solid var(--color-border);
+}
+
+.facts dt {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-label);
+}
+
+.facts__value {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-flat);
+}
+
+.facts__unit {
+  margin-left: var(--unit-gap);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.facts__note {
+  display: block;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
+}
+
+.job__summary .notes {
+  margin-top: var(--sp-4);
+}
+
+.job__locator figcaption {
+  margin-bottom: var(--sp-2);
+  font-weight: 700;
+}
+
+.job__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-7);
+}
+
+.job__body > section {
+  min-width: 0;
+}
+
+.job__body .section__head {
+  margin-bottom: var(--sp-4);
+}
+
+.job__body section > .fine {
+  margin-top: var(--sp-4);
+  max-width: var(--measure);
+}
+
+.cells--large .cells {
+  max-width: none;
+  gap: var(--sp-0);
+}
+
+.breakdown {
+  margin-top: var(--sp-4);
+}
+
+.breakdown th {
+  font-weight: 400;
+}
+
+.breakdown thead th {
+  font-weight: 700;
+}
+
+.quotes {
+  display: grid;
+  align-items: start;
+  gap: var(--sp-5);
+}
+
+/* 引用: 左に太い罫。括弧は本文に含める。 */
+.quote {
+  padding-left: var(--sp-4);
+  border-left: var(--rule-heavy) solid var(--color-text);
+}
+
+.quote blockquote p {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-fine);
+  text-indent: calc(var(--hang) * -1);
+  padding-left: var(--hang);
+}
+
+.quote figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-2);
+}
+
+.keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  list-style: none;
+}
+
+.keywords li {
+  padding: var(--tag-pad-y) var(--tag-pad-x);
+  border: var(--rule) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* 推移グラフ */
+.trend {
+  display: grid;
+  grid-template-columns: var(--col-axis) minmax(0, 1fr);
+  gap: var(--sp-1);
+}
+
+.trend__y {
+  position: relative;
+  font-size: var(--fs-tag);
+  line-height: var(--lh-one);
+}
+
+.trend__y span {
+  position: absolute;
+  right: var(--sp-1);
+  transform: translateY(-50%);
+}
+
+.trend__plot {
+  min-width: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  forced-color-adjust: none;
+}
+
+.trend__svg {
+  overflow: hidden;
+  forced-color-adjust: none;
+}
+
+.trend__hatch {
+  stroke: var(--color-border);
+  stroke-width: var(--rule);
+}
+
+.trend__grid {
+  stroke: var(--color-border);
+  stroke-width: var(--rule);
+}
+
+.trend__grid--mid {
+  stroke: var(--color-muted);
+  stroke-dasharray: 1 3;
+}
+
+.trend__base {
+  stroke: var(--color-text);
+  stroke-width: var(--rule);
+}
+
+.trend__line {
+  stroke: var(--color-text);
+  stroke-width: var(--stroke-mark);
+}
+
+.trend__line--dummy {
+  stroke-dasharray: 4 4;
+}
+
+.trend__dot {
+  fill: var(--color-bg);
+  stroke: var(--color-text);
+  stroke-width: var(--stroke-mark);
+}
+
+.trend__summit {
+  fill: var(--color-text);
+  stroke: var(--color-bg);
+  stroke-width: var(--stroke-mark);
+  paint-order: stroke;
+}
+
+.trend__label {
+  fill: var(--color-text);
+  font-family: var(--font-figure);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--color-bg);
+  stroke-width: var(--rule-heavy);
+}
+
+.trend__label--measured {
+  font-size: var(--fs-lg);
+}
+
+.trend__label--none {
+  font-family: var(--font-body);
+}
+
+.trend__x {
+  display: grid;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-tag);
+  font-weight: 400;
+  line-height: var(--lh-tight);
+  text-align: center;
+}
+
+/* 狭い画面では日付を 1 つおきに出す（数値は下の表にある）。 */
+.trend__tick--alt {
+  visibility: hidden;
+}
+
+.trend__tick--measured {
+  font-weight: 700;
+}
+
+.trend__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-5);
+  margin-top: var(--sp-3);
+  list-style: none;
+}
+
+.trend__legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.trend__key {
+  width: var(--col-value);
+  height: var(--swatch);
+  flex: none;
+  overflow: visible;
+}
+
+.trend__data {
+  margin-top: var(--sp-3);
+}
+
+.trend__data summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-md);
+  color: var(--color-accent);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.trend__data table {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.trend__data .plain .num {
+  font-size: var(--fs-md);
+}
+
+/* 指数 A と B の計器 */
+.gauge {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.gauge__row {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.gauge dt {
+  font-weight: 700;
+  line-height: var(--lh-fine);
+}
+
+.gauge dt small {
+  margin-left: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.gauge dd {
+  display: grid;
+  grid-template-columns: var(--col-rank) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.gauge dd:has(.tag) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.gauge__value {
+  font-size: var(--fs-2xl);
+  line-height: var(--lh-figure);
+}
+
+/* 指数 A のバーは色を使わず、墨の斜線で塗る（色は恐怖度だけに使う）。 */
+.ibar--plain .ibar__fill {
+  background: repeating-linear-gradient(135deg, var(--color-text) 0 var(--rule), var(--color-bg) var(--rule) var(--sp-1));
+}
+
+.pager {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: var(--sp-8);
+  border-top: var(--rule-bold) solid var(--color-text);
+}
+
+.pager__link {
+  display: grid;
+  gap: var(--sp-0);
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule) solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.pager__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+  text-decoration: underline;
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--rule-bold);
+  text-underline-offset: var(--underline-offset);
+}

@@ -1,0 +1,69 @@
+/* 算出方法: 1600px 以上。1280px では下や先にある内容を、横に並べる。 */
+
+/* 算出方法: 1280px では縦に 1 列で続く内容を、2 列に組む。読む順番は変えない。 */
+.doc {
+  grid-template-columns: var(--col-side) minmax(0, 1fr);
+}
+
+.doc__body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-8);
+}
+
+.doc__body > section {
+  grid-column: 1 / -1;
+}
+
+/* 短い 2 つの節は横に並べる。 */
+.doc__body > #minimum,
+.doc__body > #tuning {
+  grid-column: auto;
+}
+
+.doc__body .steps,
+.doc__body .specs,
+.doc__body .bullets--roomy,
+#noise .flow {
+  max-width: none;
+  columns: 2;
+  column-gap: var(--sp-8);
+}
+
+.doc__body .bullets--roomy {
+  display: block;
+}
+
+.doc__body .bullets--roomy > li + li {
+  margin-top: var(--sp-3);
+}
+
+.steps__item,
+.specs > div,
+.bullets--roomy > li,
+#noise .flow > *,
+#noise .bullets > li {
+  break-inside: avoid;
+}
+
+.steps__item:first-child {
+  padding-top: var(--sp-3);
+}
+
+.steps__item:first-child::before {
+  top: var(--sp-3);
+}
+
+.specs > div:first-child {
+  padding-top: var(--sp-3);
+}
+
+.doc__split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-8);
+  align-items: start;
+}
+
+.doc__split h3:first-child {
+  margin-top: 0;
+}

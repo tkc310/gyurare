@@ -1,0 +1,6 @@
+/* トップ: 560px 以上。 */
+
+.guide__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-5) var(--sp-6);
+}

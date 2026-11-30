@@ -1,0 +1,15 @@
+---
+// 25 マスの見方。分類点の高い順に並べる。
+import { categoriesByStrength } from '../lib/data';
+---
+
+<ul class="cellkey fine" role="list" aria-label="マスの見方">
+  {
+    categoriesByStrength.map((cat) => (
+      <li>
+        <span class={`cells__cell cells__cell--${cat.id} cellkey__swatch`} aria-hidden="true" />
+        {cat.label}
+      </li>
+    ))
+  }
+</ul>

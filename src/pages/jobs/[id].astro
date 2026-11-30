@@ -1,0 +1,252 @@
+---
+// 職種詳細。分類の内訳、キーワード、匿名化した抜粋、推移、指数 A と B。
+import Base from '../../layouts/Base.astro';
+import IndexBar from '../../components/IndexBar.astro';
+import PostStrip from '../../components/PostStrip.astro';
+import TerrainMap from '../../components/TerrainMap.astro';
+import TrendChart from '../../components/TrendChart.astro';
+import { categoriesByStrength, currentWeek, dummyWeeks, previousMeasuredWeek, rankedCount, ranking, trendFor } from '../../lib/data';
+import type { RankedJob } from '../../lib/data';
+import { grouped, indexText, percent, signed } from '../../lib/format';
+import { rootFrom } from '../../lib/site';
+import { figures } from '../../lib/typo';
+
+export function getStaticPaths() {
+  return ranking.map((job) => ({ params: { id: job.id }, props: { job } }));
+}
+
+interface Props {
+  job: RankedJob;
+}
+
+const { job } = Astro.props;
+const root = rootFrom(Astro.url.pathname);
+const week = currentWeek;
+const ranked = job.rank !== null;
+const excluded = job.classifiedCount - job.relevantCount;
+const position = ranking.findIndex((item) => item.id === job.id);
+const prev = ranking[position - 1];
+const next = ranking[position + 1];
+const points = trendFor(job.id);
+const signedPoints = (value: number): string => (value === 0 ? '0' : signed(value));
+const description = ranked
+  ? `${job.displayName}について、日本語の X で「AI に仕事を奪われる不安」がどう語られているか。${week.label}での恐怖度（指数 B）は ${indexText(job.indexB)}、実体験の投稿は ${job.experienceCount} 件。失業率ではありません。`
+  : `${job.displayName}について、日本語の X で「AI に仕事を奪われる不安」がどう語られているか。${week.label}ではデータ不足で、順位を付けていません。失業率ではありません。`;
+---
+
+<Base title={`${job.displayName}の語られ方`} description={description} styles={['map', 'job']} ogType="article">
+  <article class="job wrap">
+    <nav class="crumbs fine" aria-label="現在地">
+      <a href={root}>観測図</a>
+      <span aria-hidden="true">›</span>
+      <span aria-current="page">{job.displayName}</span>
+    </nav>
+
+    <header class="job__head">
+      <div class="job__summary">
+        <div class="job__title">
+          <h1>{job.displayName}</h1>
+          <span class="tag">{week.label}</span>
+        </div>
+
+        {
+          ranked ? (
+            <div class="job__index">
+              <p class="job__index-label">恐怖度（指数 B）</p>
+              <p class="job__index-value num">{indexText(job.indexB)}</p>
+              <div class="job__index-scale">
+                <IndexBar value={job.indexB} />
+                <div class="scale-ticks num" aria-hidden="true">
+                  <span>0</span>
+                  <span>50</span>
+                  <span>100</span>
+                </div>
+              </div>
+              <p class="job__index-rank fine" set:html={figures(`順位に入れた ${rankedCount} 職種のうち ${job.rank} 位。試作サンプルの指数 B による順位で、確定順位ではありません。`)} />
+            </div>
+          ) : (
+            <div class="job__index job__index--none">
+              <p class="job__index-label">恐怖度（指数 B）</p>
+              <p class="job__index-none">
+                <span class="tag tag--dashed">データ不足</span>
+                <span>順位なし</span>
+              </p>
+              <div class="job__index-scale">
+                <IndexBar value={null} />
+              </div>
+              <p class="job__index-rank fine" set:html={figures(job.unrankedReason ?? '')} />
+            </div>
+          )
+        }
+
+        <dl class="facts">
+          <div class="facts__item">
+            <dt>前週比</dt>
+            <dd>
+              {job.delta === null ? (
+                <>
+                  <span class="facts__value" aria-hidden="true">—</span>
+                  <span class="facts__note">{previousMeasuredWeek ? '比較できません' : '前週の実測は同梱していません'}</span>
+                </>
+              ) : (
+                <span class="facts__value num">{signed(job.delta)}</span>
+              )}
+            </dd>
+          </div>
+          <div class="facts__item">
+            <dt>関連件数</dt>
+            <dd>
+              <span class="facts__value num">{job.relevantCount}</span>
+              <span class="facts__unit">{`/ ${job.classifiedCount} 件`}</span>
+              <span class="facts__note">宣伝・無関係を除いた数</span>
+            </dd>
+          </div>
+          <div class="facts__item">
+            <dt>実体験件数</dt>
+            <dd>
+              <span class="facts__value num">{job.experienceCount}</span>
+              <span class="facts__unit">件</span>
+              <span class="facts__note">本人の体験として語られた投稿</span>
+            </dd>
+          </div>
+          <div class="facts__item">
+            <dt>7 日間ヒット</dt>
+            <dd>
+              <span class="facts__value num">{grouped(job.hits7d)}</span>
+              <span class="facts__unit">件</span>
+              <span class="facts__note">別計測の生件数。宣伝や誤ヒットを含みます</span>
+            </dd>
+          </div>
+        </dl>
+        {job.notes.length > 0 && <ul class="notes fine" role="list">{job.notes.map((note) => <li set:html={figures(note)} />)}</ul>}
+      </div>
+
+      <figure class="job__locator">
+        <figcaption class="fine">索引図（この職種の位置）</figcaption>
+        <TerrainMap root={root} variant="index" currentId={job.id} idPrefix="locator" />
+      </figure>
+    </header>
+
+    <div class="job__body">
+      <section class="job__breakdown" aria-labelledby="breakdown-h">
+        <div class="section__head neatline">
+          <h2 id="breakdown-h">{`分類の内訳（${job.classifiedCount} 件）`}</h2>
+          <span class="fine">1 マス = 1 投稿</span>
+        </div>
+        <div class="cells--large">
+          <PostStrip classified={job.classified} />
+        </div>
+        <table class="plain breakdown">
+          <thead>
+            <tr>
+              <th scope="col">分類</th>
+              <th scope="col" class="r">件数</th>
+              <th scope="col" class="r">割合</th>
+              <th scope="col" class="r">分類点</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              categoriesByStrength.map((cat) => (
+                <tr>
+                  <th scope="row">
+                    <span class={`cells__cell cells__cell--${cat.id} breakdown__swatch`} aria-hidden="true" />
+                    {cat.label}
+                  </th>
+                  <td class="r num">{job.classified[cat.id] ?? 0}</td>
+                  <td class="r num">{`${percent(job.classified[cat.id] ?? 0, job.classifiedCount)}%`}</td>
+                  <td class="r">
+                    <span class="num">{signedPoints(cat.points)}</span>
+                  </td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <p class="fine" set:html={figures(`新しい順 ${week.sampling.limitPerJob} 件を人手で分類した結果です。宣伝・無関係は指数 B の平均に入れません。分類点の意味は算出方法のページにあります。`)} />
+      </section>
+
+      <section class="job__voices" aria-labelledby="quotes-h">
+        <div class="section__head neatline">
+          <h2 id="quotes-h">投稿の抜粋</h2>
+        </div>
+        <div class="quotes">
+          {
+            job.quotes.map((quote) => (
+              <figure class="quote">
+                <blockquote>
+                  <p>{`「${quote.text}」`}</p>
+                </blockquote>
+                <figcaption class="fine">
+                  {quote.speakerLabel && <span class="tag">{quote.speakerLabel}</span>}
+                  <span>匿名化した抜粋</span>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+        {job.quotesNote && <p class="fine" set:html={figures(job.quotesNote)} />}
+        <p class="fine">個人名、会社名、@ハンドル、URL を除いた短い抜粋です。投稿した人の評価はしません。</p>
+      </section>
+
+      <section class="job__keywords" aria-labelledby="keywords-h">
+        <div class="section__head neatline">
+          <h2 id="keywords-h">今週のキーワード</h2>
+        </div>
+        <ul class="keywords" role="list">
+          {job.keywords.map((word) => <li>{word}</li>)}
+        </ul>
+      </section>
+
+      <section class="job__trend" aria-labelledby="trend-h">
+        <div class="section__head neatline">
+          <h2 id="trend-h">恐怖度の推移</h2>
+          {dummyWeeks.length > 0 && <span class="tag tag--dashed">{dummyWeeks[0]!.label}</span>}
+        </div>
+        <TrendChart points={points} title={`${job.displayName}の恐怖度の推移`} idPrefix="trend" />
+        {
+          dummyWeeks.length > 0 && (
+            <p class="fine" set:html={figures(`過去 ${dummyWeeks.length} 週は、グラフの形を確かめるための人工的な値（10, 20, 30, 40 の繰り返し）です。実測ではないので、今週の点とは線で結んでいません。順位や前週比の根拠にもしていません。`)} />
+          )
+        }
+      </section>
+
+      <section class="job__gauge" aria-labelledby="gauge-h">
+        <div class="section__head neatline">
+          <h2 id="gauge-h">指数 A と指数 B</h2>
+        </div>
+        <dl class="gauge">
+          <div class="gauge__row">
+            <dt>
+              指数 B
+              <small>関連する投稿だけの平均</small>
+            </dt>
+            <dd>
+              {ranked ? <span class="gauge__value num">{indexText(job.indexB)}</span> : <span class="tag tag--dashed">公開しません</span>}
+              <IndexBar value={ranked ? job.indexB : null} />
+            </dd>
+          </div>
+          <div class="gauge__row">
+            <dt>
+              指数 A
+              <small>宣伝・無関係も 0 点で含めた平均</small>
+            </dt>
+            <dd>
+              <span class="gauge__value num">{indexText(job.indexA)}</span>
+              <span class="ibar ibar--plain" aria-hidden="true">
+                <span class="ibar__fill" style={`--v:${Math.max(job.indexA, 0.5)}`} />
+              </span>
+            </dd>
+          </div>
+        </dl>
+        <p class="fine" set:html={figures(ranked ? `A と B の差が大きいほど、検索結果に宣伝・無関係が多く混ざっています。この職種では ${job.classifiedCount} 件のうち ${excluded} 件が宣伝・無関係でした。` : `この職種では ${job.classifiedCount} 件のうち ${excluded} 件が宣伝・無関係でした。指数 B は順位に使わないので、ここには出していません。扱いは算出方法のページに書いています。`)} />
+      </section>
+    </div>
+
+    <nav class="pager" aria-label="ほかの職種">
+      {prev ? <a class="pager__link" href={`${root}jobs/${prev.id}/`}><span class="fine">前の職種</span><span class="pager__name">{prev.displayName}</span></a> : <span />}
+      <a class="pager__link pager__link--home" href={root}><span class="fine">一覧</span><span class="pager__name">観測図へ戻る</span></a>
+      {next ? <a class="pager__link pager__link--next" href={`${root}jobs/${next.id}/`}><span class="fine">次の職種</span><span class="pager__name">{next.displayName}</span></a> : <span />}
+    </nav>
+  </article>
+</Base>

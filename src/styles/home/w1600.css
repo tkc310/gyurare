@@ -1,0 +1,24 @@
+/* トップ: 1600px 以上。1280px では下や先にある内容を、横に並べる。 */
+
+.obs {
+  grid-template-columns: minmax(0, var(--col-intro-xl)) minmax(0, 1fr) minmax(0, var(--col-side));
+  grid-template-areas:
+    "intro figure guide"
+    "marks figure guide";
+  grid-template-rows: auto 1fr;
+  column-gap: var(--sp-7);
+}
+
+.obs__guide {
+  align-self: start;
+}
+
+.guide__list {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+
+.rank__row > .rank__strip,
+.rank thead .rank__strip-head {
+  width: var(--col-strip-xl);
+}

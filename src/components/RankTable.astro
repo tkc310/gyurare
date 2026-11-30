@@ -1,0 +1,91 @@
+---
+// 週次ランキング。768px 以上では表、それより狭い画面では 1 行を 1 ブロックに組み替える。
+// 組み替えても表として読み上げられるよう、役割を明示している。
+import { currentWeek, previousMeasuredWeek, ranking } from '../lib/data';
+import { indexText, signed } from '../lib/format';
+import IndexBar from './IndexBar.astro';
+import PostStrip from './PostStrip.astro';
+
+interface Props {
+  root: string;
+  labelledby: string;
+}
+
+const { root, labelledby } = Astro.props;
+const limit = currentWeek.sampling.limitPerJob;
+---
+
+<table class="rank" role="table" aria-labelledby={labelledby}>
+  <thead role="rowgroup">
+    <tr role="row">
+      <th role="columnheader" scope="col">順位</th>
+      <th role="columnheader" scope="col">職種</th>
+      <th role="columnheader" scope="col">恐怖度<small>指数 B（0〜100）</small></th>
+      <th role="columnheader" scope="col" class="r">前週比</th>
+      <th role="columnheader" scope="col" class="r">関連件数<small>{limit} 件中</small></th>
+      <th role="columnheader" scope="col" class="r">実体験件数</th>
+      <th role="columnheader" scope="col" class="rank__strip-head">{limit} 件の内訳<small>1 マス = 1 投稿</small></th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    {
+      ranking.map((job) => (
+        <tr role="row" class="rank__row">
+          <td role="cell" class="rank__rank num">
+            {job.rank === null ? (
+              <>
+                <span aria-hidden="true">—</span>
+                <span class="vh">順位なし</span>
+              </>
+            ) : (
+              <>
+                {job.rank}
+                <span class="vh"> 位</span>
+              </>
+            )}
+          </td>
+          <th role="rowheader" scope="row" class="rank__job">
+            <a href={`${root}jobs/${job.id}/`}>{job.displayName}</a>
+          </th>
+          <td role="cell" class="rank__index">
+            {job.rank === null ? (
+              <div class="rank__index-inner rank__index-inner--none">
+                <span class="tag tag--dashed">データ不足</span>
+                <IndexBar value={null} />
+              </div>
+            ) : (
+              <div class="rank__index-inner">
+                <span class="rank__index-value num">{indexText(job.indexB)}</span>
+                <IndexBar value={job.indexB} />
+              </div>
+            )}
+          </td>
+          <td role="cell" class="rank__cell r">
+            <span class="cell-label" aria-hidden="true">前週比</span>
+            {job.delta === null ? (
+              <>
+                <span aria-hidden="true">—</span>
+                <span class="vh">{previousMeasuredWeek ? '比較できません' : '前週の実測なし'}</span>
+              </>
+            ) : (
+              <span class="num">{signed(job.delta)}</span>
+            )}
+          </td>
+          <td role="cell" class="rank__cell r">
+            <span class="cell-label" aria-hidden="true">関連</span>
+            <span class="num">{job.relevantCount}</span>
+            <span class="unit">{`/${job.classifiedCount}`}</span>
+          </td>
+          <td role="cell" class="rank__cell r">
+            <span class="cell-label" aria-hidden="true">実体験</span>
+            <span class="num">{job.experienceCount}</span>
+            <span class="unit">件</span>
+          </td>
+          <td role="cell" class="rank__strip">
+            <PostStrip classified={job.classified} />
+          </td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

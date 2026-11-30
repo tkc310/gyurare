@@ -1,0 +1,62 @@
+/* 職種詳細: 1120px 以上。 */
+
+/* 職種詳細: 2 段組み */
+.job__head {
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--col-locator));
+  column-gap: var(--sp-7);
+}
+
+.facts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.facts__item:nth-child(odd) {
+  padding-left: var(--sp-3);
+  border-left: var(--rule) solid var(--color-border);
+}
+
+.facts__item:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.job__body {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    "breakdown voices"
+    "trend keywords"
+    "trend gauge";
+  grid-template-rows: auto auto 1fr;
+  column-gap: var(--sp-7);
+  row-gap: var(--sp-7);
+}
+
+.job__breakdown {
+  grid-area: breakdown;
+}
+
+.job__voices {
+  grid-area: voices;
+}
+
+.job__keywords {
+  grid-area: keywords;
+}
+
+.job__trend {
+  grid-area: trend;
+}
+
+.job__gauge {
+  grid-area: gauge;
+}
+
+.breakdown,
+.gauge {
+  max-width: none;
+}
+
+.quotes {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}

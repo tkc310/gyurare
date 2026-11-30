@@ -1,0 +1,33 @@
+/* 算出方法: 1120px 以上。 */
+
+/* 算出方法: 目次を左に固定する */
+.doc {
+  display: grid;
+  grid-template-columns: var(--col-toc) minmax(0, 1fr);
+  grid-template-areas:
+    "head head"
+    "toc body";
+  column-gap: var(--sp-7);
+  align-items: start;
+}
+
+.doc__head {
+  grid-area: head;
+  padding-block: var(--sp-6);
+}
+
+.toc {
+  grid-area: toc;
+  position: sticky;
+  top: var(--sp-4);
+  margin-top: var(--sp-6);
+  border-bottom: 0;
+}
+
+.toc__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.doc__body {
+  grid-area: body;
+}

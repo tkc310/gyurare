@@ -1,0 +1,345 @@
+---
+// 算出方法と限界。重み表と分類点は data/scoring.json をそのまま表示する（二重管理をしない）。
+// design-nexus: keep R19 because the brief requires the site to tell readers that past weeks are dummy values, so this page names them in a heading
+import Base from '../layouts/Base.astro';
+import { categoriesByStrength, currentWeek, dummyWeeks, previousMeasuredWeek, ranking, scoring } from '../lib/data';
+import { dateTime, indexText, signed, spanDays, zoneLabel } from '../lib/format';
+import { rootFrom } from '../lib/site';
+import { figures } from '../lib/typo';
+
+const root = rootFrom(Astro.url.pathname);
+const week = currentWeek;
+const limit = week.sampling.limitPerJob;
+const rankedJobs = ranking.filter((job) => job.rank !== null);
+const unrankedJobs = ranking.filter((job) => job.rank === null);
+const minRelevantRanked = rankedJobs.length > 0 ? Math.min(...rankedJobs.map((job) => job.relevantCount)) : 0;
+const signedPoints = (value: number): string => (value === 0 ? '0' : signed(value));
+const { min, max } = scoring.postScore;
+const multiplier = scoring.indexMultiplier;
+
+const toc = [
+  ['steps', '処理の順番'],
+  ['noise', '宣伝・使い回しリストの除去'],
+  ['score', '投稿スコア'],
+  ['index', '指数 A と指数 B'],
+  ['minimum', 'データ不足の扱い'],
+  ['tuning', '調整方針（未適用）'],
+  ['limits', '限界'],
+  ['claims', '言えること、言えないこと'],
+  ['sample', '今週の標本とダミー週'],
+] as const;
+
+const steps: Array<[string, string]> = [
+  ['取得', `職種ごとの検索式で 7 日分を取ります。「新しい順 ${limit} 件」は当日に偏るので、全件取得か日別の均等抽出に変える想定です。今回の画面のデータは、新しい順 ${limit} 件の試作です。`],
+  ['重複除去', '投稿 ID で一意にします。同文・ほぼ同文も 1 件にまとめます。'],
+  ['ノイズ除去', '宣伝と使い回しのリストを、次の節の規則で落とします。'],
+  ['職種判定', '1 投稿は最大 1 職種です。複数の職種が並ぶ投稿は、列挙として除外します。「編集」は動画編集・書籍編集・編集クレジットを分け、「翻訳」は比喩を除きます。'],
+  ['分類と採点', `${scoring.categories.length} つの分類に分け、語彙点と分類点から投稿スコアを付けます。`],
+  ['集計', '見出しの数字は、平均の強さです。件数そのものを恐怖度にはしません。'],
+  ['匿名化', '個人名・会社名・@ハンドル・URL を除いてから、保存・表示します。'],
+];
+
+const limits = [
+  'X の利用者は、働き手全体を代表しません。',
+  '職種ごとの投稿人口の偏りは、この試作では正規化していません。職種間の順位より、同じ職種の前週比を主役にする方針ですが、前週の実測はまだありません。',
+  `新しい順 ${limit} 件は、7 日全体を代表しません。`,
+  '誤分類と量産リストが残ります。指数の信用は、除去と分類の精度で決まります。',
+  '投稿数を、失業者数とは呼びません。',
+  '指数が有名になると、狙って動かす投稿が出るおそれがあります。同文除去と量産リスト件数で監視する想定です。',
+  '製品として継続して取得するなら、X API の自前契約が要ります。費用は要確認です。このサイトは取得をしません。',
+];
+---
+
+<Base title="算出方法と限界" description={`ギュられマップの恐怖度（指数 B）の算出方法。処理の順番、ノイズ除去、単語の重み、分類点、指数の式、そして限界。失業率ではありません。`} styles={['doc']} current="method" ogType="article">
+  <article class="doc wrap">
+    <header class="doc__head">
+      <h1>算出方法と限界</h1>
+      <p class="doc__lede" set:html={figures('恐怖度は、関連する投稿の「強さ」を点数にして平均したものです。投稿の件数そのものではありません。取得から匿名化までの順番、点数の付け方、指数の式、この数字では言えないことを、省かずに書きます。')} />
+    </header>
+
+    <nav class="toc" aria-label="このページの目次">
+      <ol class="toc__list" role="list">
+        {toc.map(([id, label]) => <li><a href={`#${id}`}>{label}</a></li>)}
+      </ol>
+    </nav>
+
+    <div class="doc__body">
+      <section id="steps" aria-labelledby="steps-h">
+        <div class="section__head neatline"><h2 id="steps-h">処理の順番</h2></div>
+        <ol class="steps">
+          {steps.map(([name, text]) => (
+            <li class="steps__item">
+              <h3 class="steps__name">{name}</h3>
+              <p set:html={figures(text)} />
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="noise" aria-labelledby="noise-h">
+        <div class="section__head neatline"><h2 id="noise-h">宣伝・使い回しリストの除去</h2></div>
+        <div class="flow">
+          <p>分類の前に、規則で落とします。</p>
+          <ul class="bullets">
+            <li set:html={figures('極端な長文（数千字超）や、「編集・構成：AI」型のクレジット')} />
+            <li>公式アカウントの友だち募集などの宣伝語、ツールの宣伝</li>
+            <li set:html={figures('「悲報」「2030 年に食えなくなる仕事」型の列挙。仮の目印は、1 投稿に 3 職種以上が並ぶことと、「24 時間対応」などの定型句')} />
+            <li>同一文面の繰り返し</li>
+          </ul>
+          <p set:html={figures('落とした件数は捨てず、「量産リスト件数」として残します。この試作では、除去する前の分類結果を同梱しています。')} />
+          {unrankedJobs.map((job) => <p set:html={figures(`${job.displayName}の関連 ${job.relevantCount} 件は除去の対象です。除去後は関連がほぼ無く、データ不足になります。`)} />)}
+        </div>
+      </section>
+
+      <section id="score" aria-labelledby="score-h">
+        <div class="section__head neatline"><h2 id="score-h">投稿スコア</h2></div>
+        <div class="flow">
+          <p>1 件の投稿に、語彙点と分類点を足した点数を付けます。</p>
+          <p class="formula"><span class="nowrap">{`投稿スコア（${min}〜${max}）`}</span> = <span class="nowrap">clip(語彙点 + 分類点,</span> <span class="nowrap">{`${min}, ${max})`}</span></p>
+          <p class="fine" set:html={figures(`clip は、${min} より小さければ ${min} に、${max} より大きければ ${max} にそろえる、という意味です。`)} />
+        </div>
+
+        <div class="doc__pair">
+          <div>
+            <h3 id="lexicon-h">語彙点</h3>
+            <p class="fine" set:html={figures(`${scoring.lexicon.rule}します。`)} />
+            <section class="tablewrap" aria-labelledby="lexicon-h" tabindex="0">
+              <table class="plain lexicon">
+                <thead>
+                  <tr>
+                    <th scope="col">重み</th>
+                    <th scope="col">語の例</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {scoring.lexicon.bands.map((band) => (
+                    <tr>
+                      <th scope="row" class="num">{signedPoints(band.weight)}</th>
+                      <td>
+                        {band.terms.join('、')}
+                        {band.condition && <span class="lexicon__cond">{`（${band.condition}）`}</span>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </div>
+          <div>
+            <h3 id="points-h">分類点</h3>
+            <p class="fine">人手で 1 件ずつ分類し、分類ごとの点を足します。</p>
+            <section class="tablewrap" aria-labelledby="points-h" tabindex="0">
+              <table class="plain">
+                <thead>
+                  <tr>
+                    <th scope="col">分類</th>
+                    <th scope="col" class="r">分類点</th>
+                    <th scope="col">指数 B の平均</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {categoriesByStrength.map((cat) => (
+                    <tr>
+                      <th scope="row">
+                        <span class={`cells__cell cells__cell--${cat.id} breakdown__swatch`} aria-hidden="true" />
+                        {cat.label}
+                      </th>
+                      <td class="r num">{signedPoints(cat.points)}</td>
+                      <td>{cat.countedInIndexB ? '入れる' : '入れない'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <section id="index" aria-labelledby="index-h">
+        <div class="section__head neatline"><h2 id="index-h">指数 A と指数 B</h2></div>
+        <div class="doc__split">
+        <div class="flow">
+          <dl class="formulas">
+            <div>
+              <dt class="formula"><span class="nowrap">指数 A（0〜100）</span> = <span class="nowrap">{`${limit} 件の平均`}</span> <span class="nowrap">{`× ${multiplier}`}</span></dt>
+              <dd>タイムラインに流れてくるノイズ込みの値です。宣伝・無関係は 0 点として平均に入れます。</dd>
+            </div>
+            <div>
+              <dt class="formula"><span class="nowrap">指数 B（0〜100）</span> = <span class="nowrap">宣伝・無関係を</span><span class="nowrap">除いた平均</span> <span class="nowrap">{`× ${multiplier}`}</span></dt>
+              <dd>関連する投稿の中の恐怖度です。</dd>
+            </div>
+          </dl>
+          <p>公開する恐怖度は指数 B です。ただし、最低件数に満たない職種には順位を付けません。指数 A は品質の計器として見ます。A と B の差が大きい職種は、検索にノイズが多く混ざっています。</p>
+          <p set:html={figures(`宣伝・無関係は 0 点なので、A は B に「関連件数 ÷ ${limit}」を掛けた値とほぼ同じになります。`)} />
+          <p>件数が少ないときに平均へ寄せる補正は、未調整です。この試作の画面では補正していません。</p>
+        </div>
+
+        <div>
+        <h3 id="ab-h">今週の指数 A と指数 B</h3>
+        <table class="plain ab stack" role="table" aria-labelledby="ab-h">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th role="columnheader" scope="col">職種</th>
+              <th role="columnheader" scope="col" class="r">指数 A</th>
+              <th role="columnheader" scope="col" class="r">指数 B</th>
+              <th role="columnheader" scope="col" class="r">関連件数</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {ranking.map((job) => (
+              <tr role="row">
+                <th role="rowheader" scope="row">
+                  <a href={`${root}jobs/${job.id}/`}>{job.displayName}</a>
+                  {job.rank === null && <span class="tag tag--dashed ab__tag">データ不足</span>}
+                </th>
+                <td role="cell" class="r">
+                  <span class="cell-label" aria-hidden="true">指数 A</span>
+                  <span class="num">{indexText(job.indexA)}</span>
+                </td>
+                <td role="cell" class="r">
+                  <span class="cell-label" aria-hidden="true">指数 B</span>
+                  <span class="num">{indexText(job.indexB)}</span>
+                  {job.rank === null && <span class="ab__mark">※</span>}
+                </td>
+                <td role="cell" class="r">
+                  <span class="cell-label" aria-hidden="true">関連</span>
+                  <span class="num">{job.relevantCount}</span>
+                  <span class="unit">{`/${job.classifiedCount}`}</span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {unrankedJobs.map((job) => <p class="fine doc__after" set:html={figures(`※ ${job.displayName}の指数 B（${indexText(job.indexB)}）は、リスト除去前の試作値です。公開の順位には使いません。`)} />)}
+        </div>
+        </div>
+      </section>
+
+      <section id="minimum" aria-labelledby="minimum-h">
+        <div class="section__head neatline">
+          <h2 id="minimum-h">データ不足の扱い</h2>
+          {scoring.minimumRule.status === 'tentative' && <span class="tag tag--dashed">仮のルール</span>}
+        </div>
+        <div class="flow">
+          <p class="rule" set:html={figures(`仮のルール: ${scoring.minimumRule.text}`)} />
+          <p>最低件数は未決です。このルールは確定値ではありません。</p>
+          {unrankedJobs.map((job) => <p set:html={figures(`${job.displayName}は順位に入れず、「データ不足」としています。${job.unrankedReason}`)} />)}
+          {rankedJobs.length > 0 && <p set:html={figures(`ほかの ${rankedJobs.length} 職種は関連件数が ${minRelevantRanked} 以上あるので、この試作では順位に入れています。`)} />}
+        </div>
+      </section>
+
+      <section id="tuning" aria-labelledby="tuning-h">
+        <div class="section__head neatline">
+          <h2 id="tuning-h">調整方針</h2>
+          <span class="tag tag--dashed">今回の数値には未適用</span>
+        </div>
+        <div class="flow">
+          <ul class="bullets">
+            <li set:html={figures('「減っていません」「なくならない」は、加点語を打ち消します。1 投稿に両方あるときは、その職種について述べた側だけを採ります。')} />
+            <li set:html={figures('+4・+3 の語は、本人の体験でないとき 1 段下げる案があります。これは仮で、未適用です。')} />
+            <li>語り手は、次のように区別します。これも仮の区別です。</li>
+          </ul>
+          <section class="tablewrap" aria-label="語り手の仮の区別" tabindex="0">
+            <table class="plain narrators">
+              <thead>
+                <tr>
+                  <th scope="col">語り手</th>
+                  <th scope="col">分類</th>
+                </tr>
+              </thead>
+              <tbody>
+                {scoring.narrators.map((row) => (
+                  <tr>
+                    <th scope="row">{row.narrator}</th>
+                    <td>{row.classifiedAs}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            </section>
+        </div>
+      </section>
+
+      <section id="limits" aria-labelledby="limits-h">
+        <div class="section__head neatline"><h2 id="limits-h">限界</h2></div>
+        <ul class="bullets bullets--roomy">
+          {limits.map((text) => <li set:html={figures(text)} />)}
+        </ul>
+      </section>
+
+      <section id="claims" aria-labelledby="claims-h">
+        <div class="section__head neatline"><h2 id="claims-h"><span class="nowrap">この試作で</span><span class="nowrap">言えること、</span><span class="nowrap">言えないこと</span></h2></div>
+        <div class="claims">
+          <div class="claims__col">
+            <h3 class="claims__title">言えること</h3>
+            <ul class="claims__list">
+              {week.findings.supported.map((text) => <li set:html={figures(text)} />)}
+            </ul>
+          </div>
+          <div class="claims__col claims__col--cannot">
+            <h3 class="claims__title">言えないこと</h3>
+            <ul class="claims__list">
+              {week.findings.unsupported.map((text) => <li set:html={figures(text)} />)}
+            </ul>
+          </div>
+        </div>
+        <p class="doc__after">画面の順位は試作サンプルの指数 B によるもので、確定順位ではありません。</p>
+      </section>
+
+      <section id="sample" aria-labelledby="sample-h">
+        <div class="section__head neatline">
+          <h2 id="sample-h">今週の標本とダミー週</h2>
+          <span class="tag">{week.label}</span>
+        </div>
+        <dl class="specs">
+          <div>
+            <dt>期間</dt>
+            <dd>
+              <time class="nowrap" datetime={week.start}>{dateTime(week.start)}</time>
+              {' 〜 '}
+              <time class="nowrap" datetime={week.end}>{dateTime(week.end)}</time>
+              <span class="nowrap">{`（${zoneLabel(week.timezone)}、直近${spanDays(week.start, week.end)}日）`}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>出典</dt>
+            <dd>{week.source}</dd>
+          </div>
+          <div>
+            <dt>検索の骨格</dt>
+            <dd>
+              <code class="query">{week.query.skeleton}</code>
+              <span class="specs__note" set:html={figures('「職種の別名群」を入れ替えて、職種ごとに検索しています。')} />
+            </dd>
+          </div>
+          <div>
+            <dt>抽出</dt>
+            <dd set:html={figures(`${week.sampling.note}分類は人手です。`)} />
+          </div>
+          <div>
+            <dt>7 日間ヒット</dt>
+            <dd set:html={figures(`別計測の生件数で、宣伝や誤ヒットを含みます。${limit} 件は新しい順の上限で、${ranking.length} 職種とも次ページがあり、7 日間のヒットは ${limit} 件より多くなっています。`)} />
+          </div>
+          {week.notes.length > 0 && (
+            <div>
+              <dt>対象の職種</dt>
+              <dd>{week.notes.map((note) => <span class="specs__line" set:html={figures(note)} />)}</dd>
+            </div>
+          )}
+          {dummyWeeks.length > 0 && (
+            <div>
+              <dt>過去の週</dt>
+              <dd set:html={figures(`推移グラフの過去 ${dummyWeeks.length} 週は「${dummyWeeks[0]!.label}」です。10, 20, 30, 40 の繰り返しで、実測ではありません。JSON では kind を dummy としています。実測の週の順位にも、前週比にも使いません。`)} />
+            </div>
+          )}
+          {!previousMeasuredWeek && (
+            <div>
+              <dt>前週比</dt>
+              <dd set:html={figures('前週の実測は同梱していません。そのため、ランキングの前週比は「—」です。')} />
+            </div>
+          )}
+        </dl>
+      </section>
+    </div>
+  </article>
+</Base>

@@ -1,0 +1,363 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-30",
+  "start": "2026-11-23T19:16:00+09:00",
+  "end": "2026-11-30T19:16:00+09:00",
+  "timezone": "Asia/Tokyo",
+  "kind": "measured-sample",
+  "label": "試作サンプル（各職種25件）",
+  "source": "X の公開投稿（日本語、リツイート除外）",
+  "sampling": {
+    "order": "newest",
+    "limitPerJob": 25,
+    "hasMore": true,
+    "note": "新しい順 25 件であり、7 日分の無作為抽出ではありません。"
+  },
+  "query": {
+    "skeleton": "(職種の別名群) (AI OR 生成AI) (仕事 OR 案件 OR 職) (なくなる OR なくなった OR 奪わ OR 減った OR 減って OR 減る OR 失業 OR 解雇 OR 代替)",
+    "language": "ja",
+    "excludeRetweets": true
+  },
+  "findings": {
+    "supported": [
+      "実体験の投稿は制作系に寄っています。",
+      "エンジニアは不安の投稿はありますが、実体験は 0 件です。",
+      "コールセンターと営業は、本人の声がほぼありません。"
+    ],
+    "unsupported": [
+      "職種間の恐怖度の確定順位。各 25 件は直近に偏り、職種ごとの投稿人口の差も正規化していません。",
+      "前の週より上がったか、下がったか。前週の実測がまだありません。",
+      "失業者の数や失業率。測っているのは、投稿での語られ方です。"
+    ]
+  },
+  "notes": [
+    "声優／ナレーターは候補に挙がりましたが、今回の 8 職種には含めていません。"
+  ],
+  "jobs": [
+    {
+      "id": "engineer",
+      "displayName": "エンジニア／プログラマ",
+      "shortName": "エンジニア",
+      "hits7d": 399,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 9,
+        "experience": 0,
+        "resignation": 0,
+        "positive": 5,
+        "joke": 2,
+        "promoUnrelated": 9
+      },
+      "relevantCount": 16,
+      "experienceCount": 0,
+      "indexA": 20,
+      "indexB": 32,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "判断",
+        "採用",
+        "ジュニア",
+        "奪われ",
+        "案件",
+        "解雇",
+        "代替"
+      ],
+      "quotes": [
+        {
+          "text": "ITエンジニアは仕事が減っていると聞くね",
+          "speakerLabel": "伝聞"
+        },
+        {
+          "text": "外部エンジニア『では、今月末で契約終了ですね』",
+          "speakerLabel": "創作コント"
+        }
+      ],
+      "quotesNote": null,
+      "notes": []
+    },
+    {
+      "id": "designer",
+      "displayName": "デザイナー／イラストレーター",
+      "shortName": "デザイナー",
+      "hits7d": 100,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 8,
+        "experience": 3,
+        "resignation": 1,
+        "positive": 4,
+        "joke": 0,
+        "promoUnrelated": 9
+      },
+      "relevantCount": 16,
+      "experienceCount": 3,
+      "indexA": 24,
+      "indexB": 38,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "奪われ",
+        "仕事が減",
+        "外注",
+        "クビ",
+        "廃業",
+        "給料",
+        "二極化"
+      ],
+      "quotes": [
+        {
+          "text": "事業会社のデザインへの外注は、露骨に減っていて",
+          "speakerLabel": null
+        },
+        {
+          "text": "奪われてクビになるんじゃないかとビクビクしてる人に、見事に二極化",
+          "speakerLabel": null
+        }
+      ],
+      "quotesNote": null,
+      "notes": []
+    },
+    {
+      "id": "writer",
+      "displayName": "ライター／編集",
+      "shortName": "ライター",
+      "hits7d": 281,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 5,
+        "experience": 2,
+        "resignation": 0,
+        "positive": 0,
+        "joke": 3,
+        "promoUnrelated": 15
+      },
+      "relevantCount": 10,
+      "experienceCount": 2,
+      "indexA": 18,
+      "indexB": 45,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "奪われ",
+        "編集者",
+        "食えな",
+        "単価"
+      ],
+      "quotes": [
+        {
+          "text": "ライターの仕事は減りましたが、AIによって記事を作成する時間が確保できます",
+          "speakerLabel": null
+        },
+        {
+          "text": "編集者がいればいい…ところが、もはや編集者すらいらないん",
+          "speakerLabel": null
+        }
+      ],
+      "quotesNote": null,
+      "notes": [
+        "「悲報」「2030」「24時間」型の量産投稿が多く見られます。"
+      ]
+    },
+    {
+      "id": "translator",
+      "displayName": "翻訳",
+      "shortName": "翻訳",
+      "hits7d": 172,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 6,
+        "experience": 1,
+        "resignation": 0,
+        "positive": 2,
+        "joke": 0,
+        "promoUnrelated": 16
+      },
+      "relevantCount": 9,
+      "experienceCount": 1,
+      "indexA": 15,
+      "indexB": 41,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "単価",
+        "代替",
+        "同時通訳"
+      ],
+      "quotes": [
+        {
+          "text": "同時通訳者を雇うと高すぎるという理由から、翻訳アプリが…通訳してた",
+          "speakerLabel": null
+        },
+        {
+          "text": "翻訳（単価が下がり続けてる）",
+          "speakerLabel": "量産投稿の定型句"
+        }
+      ],
+      "quotesNote": null,
+      "notes": [
+        "リスト型（コールセンター、ライターと共起）の投稿が目立ちます。"
+      ]
+    },
+    {
+      "id": "office",
+      "displayName": "事務／経理",
+      "shortName": "事務",
+      "hits7d": 598,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 8,
+        "experience": 1,
+        "resignation": 0,
+        "positive": 4,
+        "joke": 0,
+        "promoUnrelated": 12
+      },
+      "relevantCount": 13,
+      "experienceCount": 1,
+      "indexA": 12,
+      "indexB": 23,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "事務",
+        "経理",
+        "仕訳",
+        "記帳",
+        "2030",
+        "奪われ"
+      ],
+      "quotes": [
+        {
+          "text": "記帳や仕訳、申告書のチェックは、この1年で実務に入り始めました",
+          "speakerLabel": null
+        },
+        {
+          "text": "事務方の書類とか作る仕事は…仕事亡くなった人も結構いるんだろうなと、とある話を聞いて",
+          "speakerLabel": null
+        }
+      ],
+      "quotesNote": null,
+      "notes": [
+        "7 日間ヒットが 8 職種で最多なのは、「事務」の語がニュースやリストに出やすいためです。恐怖が一番強いという意味ではありません。"
+      ]
+    },
+    {
+      "id": "callcenter",
+      "displayName": "コールセンター",
+      "shortName": "コールセンター",
+      "hits7d": 105,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 4,
+        "experience": 0,
+        "resignation": 0,
+        "positive": 0,
+        "joke": 0,
+        "promoUnrelated": 21
+      },
+      "relevantCount": 4,
+      "experienceCount": 0,
+      "indexA": 8,
+      "indexB": 53,
+      "ranked": false,
+      "unrankedReason": "関連 4 件がすべて量産リストで、除去すると関連がほぼ残りません。",
+      "keywords": [
+        "24時間対応",
+        "悲報"
+      ],
+      "quotes": [
+        {
+          "text": "コールセンター（AIが24時間対応）",
+          "speakerLabel": "量産リストの列挙"
+        }
+      ],
+      "quotesNote": "本人の声はほぼ無く、「コールセンター（AIが24時間対応）」という列挙が中心です。",
+      "notes": [
+        "関連 4 件はいずれも「24時間対応」「悲報」リストで、本人の体験語はほぼありません。"
+      ]
+    },
+    {
+      "id": "sales",
+      "displayName": "営業",
+      "shortName": "営業",
+      "hits7d": 54,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 4,
+        "experience": 0,
+        "resignation": 0,
+        "positive": 4,
+        "joke": 0,
+        "promoUnrelated": 17
+      },
+      "relevantCount": 8,
+      "experienceCount": 0,
+      "indexA": 9,
+      "indexB": 28,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "頭数",
+        "自動対応",
+        "対人",
+        "解雇",
+        "席が残る"
+      ],
+      "quotes": [
+        {
+          "text": "AIで営業の頭数が減る前提に立つと…自分の席が残る営業かどうか",
+          "speakerLabel": null
+        },
+        {
+          "text": "営業マン、コールセンターも自動対応が増えてるだろ？",
+          "speakerLabel": null
+        }
+      ],
+      "quotesNote": null,
+      "notes": []
+    },
+    {
+      "id": "video",
+      "displayName": "動画編集",
+      "shortName": "動画編集",
+      "hits7d": 102,
+      "classifiedCount": 25,
+      "classified": {
+        "anxiety": 5,
+        "experience": 5,
+        "resignation": 0,
+        "positive": 2,
+        "joke": 1,
+        "promoUnrelated": 12
+      },
+      "relevantCount": 13,
+      "experienceCount": 5,
+      "indexA": 22,
+      "indexB": 42,
+      "ranked": true,
+      "unrankedReason": null,
+      "keywords": [
+        "減ってきている",
+        "減っていません",
+        "撮影",
+        "テロップ",
+        "単価",
+        "まいった",
+        "ショート"
+      ],
+      "quotes": [
+        {
+          "text": "動画編集の仕事はAIで減ってきていますが、撮影の現場は減っていません",
+          "speakerLabel": null
+        },
+        {
+          "text": "考えれば考えるほど動画編集の仕事はなくなる。…まいったな",
+          "speakerLabel": null
+        }
+      ],
+      "quotesNote": null,
+      "notes": []
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+/* 共通の部品: 1600px 以上。1280px では下や先にある内容を、横に並べる。 */
+
+:root {
+  --page-max: var(--page-max-xl);
+  --page-pad: var(--sp-7);
+}
+
+/* 見つからないページ: 索引図を文の横に置く。 */
+.lost {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  column-gap: var(--sp-8);
+  align-items: start;
+}

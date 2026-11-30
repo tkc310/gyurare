@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.astro/
+.design-nexus/
+npm-debug.log*
+.DS_Store
+.env
+.env.*

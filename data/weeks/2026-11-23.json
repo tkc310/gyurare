@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "id": "2026-11-23",
+  "start": "2026-11-16T19:16:00+09:00",
+  "end": "2026-11-23T19:16:00+09:00",
+  "timezone": "Asia/Tokyo",
+  "kind": "dummy",
+  "label": "サンプル（ダミー）データ",
+  "note": "推移グラフの形を確かめるための人工的な値（10, 20, 30, 40 の繰り返し）。実測ではない。順位や前週比の根拠にしない。",
+  "jobs": [
+    {
+      "id": "engineer",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "designer",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "writer",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "translator",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "office",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "callcenter",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "sales",
+      "indexB": 40,
+      "ranked": false
+    },
+    {
+      "id": "video",
+      "indexB": 40,
+      "ranked": false
+    }
+  ]
+}

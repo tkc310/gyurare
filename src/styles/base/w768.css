@@ -1,0 +1,22 @@
+/* 共通の部品: 768px 以上。 */
+
+:root {
+  --page-pad: var(--sp-5);
+}
+
+.masthead__bar {
+  padding-block: var(--sp-4) var(--sp-3);
+}
+
+.notice__text {
+  font-size: var(--fs-md);
+}
+
+.claims {
+  gap: var(--sp-7);
+}
+
+.colophon__grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-6);
+}

@@ -1,0 +1,5 @@
+/* 算出方法: 560px 以上。 */
+
+.ab {
+  max-width: var(--measure-wide);
+}

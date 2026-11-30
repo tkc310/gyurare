@@ -1,0 +1,25 @@
+/* 算出方法: 768px 以上。 */
+
+/* 算出方法 */
+.doc__lede {
+  font-size: var(--fs-lg);
+  line-height: var(--lh-fine);
+}
+
+.toc__list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--sp-5);
+}
+
+.specs > div {
+  grid-template-columns: var(--col-term) minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+.doc__pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.formula {
+  font-size: var(--fs-lg);
+}

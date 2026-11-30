@@ -1,0 +1,13 @@
+/* 動きは、押せるものの反応だけ。prefers-reduced-motion: no-preference のときにだけ読み込まれる。 */
+
+a,
+.nav__link {
+  transition:
+    text-decoration-color var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out),
+    background-color var(--dur) var(--ease-out);
+}
+
+.skip {
+  transition: transform var(--dur) var(--ease-out);
+}

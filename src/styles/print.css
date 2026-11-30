@@ -1,0 +1,16 @@
+/* 印刷。ナビを外し、図と表が途中で切れないようにする。 */
+
+.skip,
+.nav {
+  display: none;
+}
+
+.obs__figure,
+.rank__row,
+.claims__col {
+  break-inside: avoid;
+}
+
+a {
+  color: var(--color-text);
+}

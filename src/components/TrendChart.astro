@@ -1,0 +1,146 @@
+---
+// 推移グラフ。横は週、縦は恐怖度（指数 B、0〜100）。
+// 破線と白丸 = 実測ではない週。▲ = 実測の週。両者は線でつながない。
+// 横位置は %、縦位置は px で描くので、幅が変わっても文字と線の太さは変わらない。
+// 実測ではない週のラベル文言は JSON（week.label）から受け取る。
+import type { TrendPoint } from '../lib/data';
+import { indexText, monthDay } from '../lib/format';
+import { STEPS } from '../lib/ramp';
+
+interface Props {
+  points: TrendPoint[];
+  /** 読み上げ用の題 */
+  title: string;
+  idPrefix: string;
+}
+
+const { points, title, idPrefix } = Astro.props;
+const HEIGHT = 216;
+const TOP = 22;
+const BASE = 182;
+const n = points.length;
+const yOf = (value: number): number => BASE - (value / 100) * (BASE - TOP);
+const xOf = (i: number): number => ((i + 0.5) / n) * 100;
+const pct = (value: number): string => `${value.toFixed(2)}%`;
+
+// 実測ではない週が続く区間（網を掛ける）。
+const runs: Array<{ from: number; to: number; label: string }> = [];
+points.forEach((point, i) => {
+  if (point.kind !== 'dummy') return;
+  const last = runs.at(-1);
+  if (last && last.to === i - 1) last.to = i;
+  else runs.push({ from: i, to: i, label: point.label });
+});
+
+// 同じ種類の週が隣り合うときだけ線で結ぶ。dummy と実測は結ばない。
+const segments = points.flatMap((point, i) => {
+  const next = points[i + 1];
+  if (!next || next.kind !== point.kind || point.value === null || next.value === null) return [];
+  return [{ kind: point.kind, x1: xOf(i), y1: yOf(point.value), x2: xOf(i + 1), y2: yOf(next.value) }];
+});
+
+const steps = Array.from({ length: STEPS }, (_, i) => i);
+const measured = points.filter((point) => point.kind === 'measured-sample');
+const summary = [
+  ...runs.map((run) => `${monthDay(points[run.from]!.end)} から ${monthDay(points[run.to]!.end)} までの ${run.to - run.from + 1} 週は${run.label}`),
+  ...measured.map((point) => `${monthDay(point.end)} の週は${point.label}で、${point.value === null ? 'データ不足' : `恐怖度 ${indexText(point.value)}`}`),
+].join('。');
+---
+
+<div class="trend">
+  <div class="trend__y num" aria-hidden="true">
+    {[100, 50, 0].map((value) => <span style={`top:${yOf(value)}px`}>{value}</span>)}
+  </div>
+  <div class="trend__plot">
+    <svg class="trend__svg" width="100%" height={HEIGHT} role="img" aria-label={`${title}。${summary}。`}>
+      <defs>
+        <pattern id={`${idPrefix}-hatch`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <path class="trend__hatch" d="M0 0V7" />
+        </pattern>
+      </defs>
+      {runs.map((run) => <rect x={pct((run.from / n) * 100)} y={TOP} width={pct(((run.to - run.from + 1) / n) * 100)} height={BASE - TOP} fill={`url(#${idPrefix}-hatch)`} />)}
+      {steps.map((step) => <line class:list={['trend__grid', step === 5 && 'trend__grid--mid']} x1="0" x2="100%" y1={yOf((step + 1) * 10)} y2={yOf((step + 1) * 10)} />)}
+      {steps.map((step) => <rect class={`t-fill-${step}`} x="0" y={yOf((step + 1) * 10)} width="7" height={(BASE - TOP) / STEPS} />)}
+      <line class="trend__base" x1="0" x2="100%" y1={BASE} y2={BASE} />
+      {segments.map((seg) => <line class={`trend__line trend__line--${seg.kind}`} x1={pct(seg.x1)} y1={seg.y1} x2={pct(seg.x2)} y2={seg.y2} />)}
+      {
+        points.map((point, i) => {
+          if (point.value === null) {
+            return (
+              <text class="trend__label trend__label--none" x={i === n - 1 ? '99.4%' : pct(xOf(i))} y={BASE - 10} text-anchor={i === n - 1 ? 'end' : 'middle'}>
+                データ不足
+              </text>
+            );
+          }
+          const y = yOf(point.value);
+          return point.kind === 'dummy' ? (
+            <>
+              <circle class="trend__dot" cx={pct(xOf(i))} cy={y} r="3.5" />
+              <text class="trend__label" x={pct(xOf(i))} y={y - 9} text-anchor="middle">
+                {indexText(point.value)}
+              </text>
+            </>
+          ) : (
+            <>
+              <svg x={pct(xOf(i))} y={y} overflow="visible">
+                <path class="trend__summit" d="M0-8 7 5H-7z" />
+              </svg>
+              <text class="trend__label trend__label--measured" x={pct(xOf(i))} y={y - 14} text-anchor="middle">
+                {indexText(point.value)}
+              </text>
+            </>
+          );
+        })
+      }
+    </svg>
+    <div class="trend__x num" aria-hidden="true" style={`grid-template-columns:repeat(${n},minmax(0,1fr))`}>
+      {points.map((point, i) => <span class:list={[(n - 1 - i) % 2 === 1 && 'trend__tick--alt', point.kind === 'measured-sample' && 'trend__tick--measured']}>{monthDay(point.end)}</span>)}
+    </div>
+  </div>
+</div>
+<ul class="trend__legend fine" role="list">
+  {
+    runs.length > 0 && (
+      <li>
+        <svg class="trend__key" viewBox="0 0 40 14" aria-hidden="true" focusable="false">
+          <line class="trend__line trend__line--dummy" x1="0" y1="7" x2="40" y2="7" />
+          <circle class="trend__dot" cx="20" cy="7" r="3.5" />
+        </svg>
+        {runs[0]!.label}（実測ではありません）
+      </li>
+    )
+  }
+  {
+    measured.length > 0 && (
+      <li>
+        <svg class="trend__key" viewBox="0 0 40 14" aria-hidden="true" focusable="false">
+          <path class="trend__summit" d="M20 0 27 13H13z" />
+        </svg>
+        {measured.at(-1)!.label}
+      </li>
+    )
+  }
+</ul>
+<details class="trend__data">
+  <summary>数値を表で見る</summary>
+  <table class="plain">
+    <thead>
+      <tr>
+        <th scope="col">週（取得窓の終わり）</th>
+        <th scope="col">種別</th>
+        <th scope="col" class="r">恐怖度（指数 B）</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        points.map((point) => (
+          <tr>
+            <th scope="row" class="num">{point.end.slice(0, 10)}</th>
+            <td>{point.label}</td>
+            <td class="r num">{point.value === null ? 'データ不足' : indexText(point.value)}</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</details>

@@ -1,0 +1,25 @@
+---
+// 標高バー。0〜100 の物差しに、指数 B までを 10 点ごとの段彩で塗る。
+// 数値は隣に文字で出すので、このバーは読み上げから外す。
+import { stepOf } from '../lib/ramp';
+
+interface Props {
+  /** 指数（0〜100）。データ不足は null。 */
+  value: number | null;
+}
+
+const { value } = Astro.props;
+const steps = value === null || value <= 0 ? [] : Array.from({ length: stepOf(Math.max(0, value - 0.001)) + 1 }, (_, i) => i);
+---
+
+{
+  value === null || value <= 0 ? (
+    <span class="ibar ibar--none" aria-hidden="true" />
+  ) : (
+    <span class="ibar" aria-hidden="true">
+      <span class="ibar__fill" style={`--v:${value}`}>
+        {steps.map((step) => <span class={`t-bg-${step}`} />)}
+      </span>
+    </span>
+  )
+}

@@ -1,0 +1,101 @@
+---
+// 恐怖度の地形図（シグネチャ）。
+// 地形は SVG、頂上のラベルと目盛りは HTML で重ねる（どの幅でも文字の大きさを保つため）。
+import { mapViews } from '../lib/mapLayout';
+import type { MapView } from '../lib/mapLayout';
+import { indexText } from '../lib/format';
+import { STEPS } from '../lib/ramp';
+
+interface Props {
+  /** サイトの根への相対パス */
+  root: string;
+  /** 索引図として使うとき: 目盛りと凡例を省き、現在の職種に印を付ける。 */
+  variant?: 'full' | 'index';
+  currentId?: string;
+  /** 同じページに 2 枚置くときの、SVG 内の id の接頭辞 */
+  idPrefix?: string;
+}
+
+const { root, variant = 'full', currentId, idPrefix = 'map' } = Astro.props;
+const { wide, tall } = mapViews;
+const isIndex = variant === 'index';
+// 索引図は小さいので、等高線は 10 点ごとだけを描く。
+const layersOf = (view: MapView) => (isIndex ? view.layers.filter((layer) => layer.line !== 'minor') : view.layers);
+const views = isIndex ? [wide] : [wide, tall];
+const pct = (value: number): string => `${value.toFixed(2)}%`;
+const peaks = wide.peaks.map((peak, i) => ({ wide: peak, tall: tall.peaks[i]! }));
+const steps = Array.from({ length: STEPS }, (_, i) => i);
+---
+
+<div
+  class:list={['map', isIndex && 'map--index']}
+  style={`--ratio-wide:${wide.width}/${wide.height};--ratio-tall:${tall.width}/${tall.height};--zone:${pct(wide.zone.percent)};--zone-t:${pct(tall.zone.percent)}`}
+>
+  {
+    views.map((view) => (
+      <svg class={`map__svg map__svg--${view.name}`} viewBox={`0 0 ${view.width} ${view.height}`} preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <defs>
+          <pattern id={`${idPrefix}-hatch-${view.name}`} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path class="zone-hatch" d="M0 0V7" />
+          </pattern>
+        </defs>
+        <path class="grat" d={[...view.xTicks.map((tick) => `M${tick.at.toFixed(1)} 0V${view.height}`), ...view.yTicks.map((tick) => `M0 ${tick.at.toFixed(1)}H${view.width}`)].join('')} />
+        <rect x="0" y={view.zone.y.toFixed(1)} width={view.width} height={(view.height - view.zone.y).toFixed(1)} fill={`url(#${idPrefix}-hatch-${view.name})`} />
+        <path class="zone-line" d={`M0 ${view.zone.y.toFixed(1)}H${view.width}`} />
+        {layersOf(view).map((layer) => <path class:list={['t-line', `t-line--${layer.line}`, layer.step !== null && `t-fill-${layer.step}`]} fill-rule="evenodd" d={layer.d} />)}
+        {view.hills.flatMap((hill) => hill.rings.map((d) => <path class="hill" d={d} />))}
+      </svg>
+    ))
+  }
+
+  <ol class="map__peaks" role="list">
+    {
+      peaks.map(({ wide: peak, tall: peakTall }) => {
+        const { job } = peak;
+        const ranked = job.rank !== null;
+        // 狭い版では職種名の前半だけを見せる。前半が正式名の頭と一致しないときは、正式名をそのまま出す。
+        const prefixed = job.displayName.startsWith(job.shortName);
+        const head = prefixed ? job.shortName : job.displayName;
+        const rest = prefixed ? job.displayName.slice(job.shortName.length) : '';
+        return (
+          <li class:list={['peak', job.id === currentId && 'peak--current']} data-wide={peak.side} data-tall={peakTall.side} style={`--x:${pct(peak.left)};--y:${pct(peak.top)};--xt:${pct(peakTall.left)};--yt:${pct(peakTall.top)}`}>
+            <svg class:list={['peak__mark', !ranked && 'peak__mark--none']} viewBox="0 0 16 15" aria-hidden="true" focusable="false">
+              {ranked ? <path d="M8 1.5 14.5 13.5H1.5z" /> : <path d="M8 3a5 5 0 1 0 0 10a5 5 0 1 0 0-10z" />}
+            </svg>
+            <a class:list={['peak__label', !ranked && 'peak__label--none']} href={`${root}jobs/${job.id}/`} aria-current={job.id === currentId ? 'page' : undefined}>
+              {ranked && !isIndex && (
+                <span class="peak__value num">
+                  <span class="vh">恐怖度 </span>
+                  {indexText(job.indexB)}
+                </span>
+              )}
+              <span class="peak__name">
+                {head}
+                {rest !== '' && <span class="peak__rest">{rest}</span>}
+              </span>
+              {!ranked && <span class="tag tag--dashed">データ不足</span>}
+              {!isIndex && <span class="vh">{`（実体験 ${job.experienceCount} 件、関連 ${job.relevantCount} 件）`}</span>}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  {
+    !isIndex && (
+      <div class="map__axis" aria-hidden="true">
+        {wide.xTicks.map((tick, i) => <span class="map__tick map__tick--x num" style={`--p:${pct(tick.percent)};--pt:${pct(tall.xTicks[i]?.percent ?? tick.percent)}`}>{tick.value}</span>)}
+        {wide.yTicks.map((tick, i) => <span class="map__tick map__tick--y num" style={`--p:${pct(tick.percent)};--pt:${pct(tall.yTicks[i]?.percent ?? tick.percent)}`}>{tick.value}</span>)}
+        <span class="map__axis-title map__axis-title--y">↑ 関連（件）</span>
+        <span class="map__axis-title map__axis-title--x">実体験（件）→</span>
+        <span class="map__zone">{`関連 ${wide.zone.minRelevant} 件未満はデータ不足（仮）`}</span>
+        <div class="map__key">
+          <span class="map__key-title">恐怖度（指数 B）</span>
+          <span class="ramp">{steps.map((step) => <span class={`t-bg-${step}`} />)}</span>
+          <span class="ramp__ticks num"><span>0</span><span>50</span><span>100</span></span>
+        </div>
+      </div>
+    )
+  }
+</div>

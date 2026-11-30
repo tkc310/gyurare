@@ -1,0 +1,187 @@
+---
+// トップ: 今週の観測の入口。地形図 → ランキング → 言えること・言えないこと。
+import Base from '../layouts/Base.astro';
+import CellKey from '../components/CellKey.astro';
+import RankTable from '../components/RankTable.astro';
+import TerrainMap from '../components/TerrainMap.astro';
+import { currentWeek, previousMeasuredWeek, rankedCount, scoring, summary } from '../lib/data';
+import { dateTime, indexText, spanDays, zoneLabel } from '../lib/format';
+import { SITE_TAGLINE, rootFrom } from '../lib/site';
+import { figures } from '../lib/typo';
+
+const root = rootFrom(Astro.url.pathname);
+const week = currentWeek;
+const limit = week.sampling.limitPerJob;
+// ランキングの下の注記。事実の範囲だけを書く。
+const rankNotes = [
+  `順位は試作サンプルの指数 B によるもので、確定順位ではありません。各 ${limit} 件は直近に偏り、職種ごとの投稿人口の差も正規化していません。`,
+  ...(previousMeasuredWeek ? [] : ['前週比が「—」なのは、前週の実測を同梱していないためです。']),
+  `仮のルール: ${scoring.minimumRule.text}とし、順位を付けません。${scoring.minimumRule.status === 'tentative' ? '最低件数は未決で、確定値ではありません。' : ''}`,
+  ...summary.unranked.map((job) => `${job.displayName}は順位に入れていません。${job.unrankedReason}`),
+  ...week.notes,
+];
+const description = `日本語の X で、職種ごとに「AI に仕事を奪われる不安」と「実体験」がどれだけ語られているかを週次で見る体感指数です。失業率ではありません。${week.label}。`;
+---
+
+<Base title={SITE_TAGLINE} description={description} styles={['map', 'home']} current="home" home>
+  <div class="obs wrap">
+    <div class="obs__intro">
+      <p class="obs__lede" set:html={figures('日本語の X で、職種ごとに「AI に仕事を奪われる不安」と「実体験」がどれだけ語られているかを、週ごとに見る体感指数です。')} />
+      <p class="fine" set:html={figures('「ギュられる」は、シンギュラリティで AI に仕事を奪われる、を指すスラングです。')} />
+      <div class="obs__period fine">
+        <p>
+          <span class="vh">期間 </span>
+          <time class="nowrap" datetime={week.start}>{dateTime(week.start)}</time>
+          {' 〜 '}
+          <time class="nowrap" datetime={week.end}>{dateTime(week.end)}</time>
+          <span class="nowrap">{`（${zoneLabel(week.timezone)}、直近${spanDays(week.start, week.end)}日）`}</span>
+        </p>
+        <p set:html={figures(week.sampling.note)} />
+      </div>
+    </div>
+
+    <section class="obs__marks marks neatline" aria-labelledby="marks-h">
+      <h2 class="marks__title" id="marks-h">今週の測点</h2>
+      <dl class="marks__list">
+        {
+          summary.highest.length > 0 && (
+            <div class="marks__row">
+              <dt class="marks__label">
+                <span class="nowrap">恐怖度が最も高い</span>
+                <span class="nowrap">{`（順位に入れた ${rankedCount} 職種のうち）`}</span>
+              </dt>
+              {summary.highest.map((job) => (
+                <dd class="marks__entry">
+                  <span class="marks__name">{job.displayName}</span>
+                  <span class="marks__leader" aria-hidden="true" />
+                  <span class="marks__value num">{indexText(job.indexB)}</span>
+                </dd>
+              ))}
+            </div>
+          )
+        }
+        {
+          summary.mostExperience.length > 0 && (
+            <div class="marks__row">
+              <dt class="marks__label">実体験の投稿が最も多い</dt>
+              {summary.mostExperience.map((job) => (
+                <dd class="marks__entry">
+                  <span class="marks__name">{job.displayName}</span>
+                  <span class="marks__leader" aria-hidden="true" />
+                  <span>
+                    <span class="marks__value num">{job.experienceCount}</span>
+                    <span class="marks__unit">件</span>
+                  </span>
+                </dd>
+              ))}
+            </div>
+          )
+        }
+        {
+          summary.unranked.length > 0 && (
+            <div class="marks__row">
+              <dt class="marks__label">データ不足（順位なし）</dt>
+              {summary.unranked.map((job) => (
+                <dd class="marks__entry">
+                  <span class="marks__name">{job.displayName}</span>
+                </dd>
+              ))}
+            </div>
+          )
+        }
+      </dl>
+    </section>
+
+    <figure class="obs__figure sheet" aria-labelledby="map-h">
+      <figcaption class="sheet__cap">
+        <div class="sheet__head">
+          <h2 class="sheet__title" id="map-h">恐怖度の地形図</h2>
+          <span class="tag">{week.label}</span>
+        </div>
+        <p class="fine" set:html={figures('山の高さが恐怖度（指数 B）です。右へ行くほど本人の実体験が多く、上へ行くほど関連する投稿が多い職種です。')} />
+      </figcaption>
+      <TerrainMap root={root} />
+    </figure>
+
+    <section class="obs__guide guide neatline" aria-labelledby="guide-h">
+      <h2 class="guide__title" id="guide-h">図の読み方</h2>
+      <dl class="guide__list">
+        <div class="guide__item">
+          <dt class="guide__term">
+            <svg class="guide__sample" viewBox="0 0 48 28" aria-hidden="true" focusable="false">
+              <path class="s-line t-fill-0" d="M2 26C2 12 12 2 24 2s22 10 22 24z" />
+              <path class="s-line s-thin" d="M7 26c0-11 7-19 17-19s17 8 17 19" />
+              <path class="s-line t-fill-2" d="M12 26c0-8 5-14 12-14s12 6 12 14z" />
+              <path class="s-line t-fill-4" d="M18 26c0-4 2-7 6-7s6 3 6 7z" />
+            </svg>
+            色と等高線
+          </dt>
+          <dd class="guide__text" set:html={figures(`恐怖度（指数 B）を表します。色は 10 点ごと、線は 5 点ごと。目盛りは 0〜100 の絶対値で、今週の最高点は ${summary.highest[0] ? indexText(summary.highest[0].indexB) : '—'} です。`)} />
+        </div>
+        <div class="guide__item">
+          <dt class="guide__term">
+            <svg class="guide__sample" viewBox="0 0 48 28" aria-hidden="true" focusable="false">
+              <path class="s-ink" d="M24 5 34 23H14z" />
+            </svg>
+            頂上の数字
+          </dt>
+          <dd class="guide__text">その職種の恐怖度です。関連する投稿の強さの平均で、件数の多さではありません。</dd>
+        </div>
+        <div class="guide__item">
+          <dt class="guide__term">
+            <svg class="guide__sample" viewBox="0 0 48 28" aria-hidden="true" focusable="false">
+              <path class="s-arrow" d="M10 24V4M6 8l4-4 4 4M10 24h32M38 20l4 4-4 4" />
+            </svg>
+            東西と南北
+          </dt>
+          <dd class="guide__text" set:html={figures(`東西は実体験の件数、南北は関連件数（分類した ${limit} 件から宣伝・無関係を引いた数）です。右上ほど根拠が厚く、左下ほど薄くなります。`)} />
+        </div>
+        <div class="guide__item">
+          <dt class="guide__term">
+            <svg class="guide__sample" viewBox="0 0 48 28" aria-hidden="true" focusable="false">
+              <ellipse class="s-dash" cx="24" cy="14" rx="20" ry="11" />
+              <ellipse class="s-dash" cx="24" cy="14" rx="10" ry="5" />
+            </svg>
+            破線の丘
+          </dt>
+          <dd class="guide__text">データ不足の職種です。高さは描いていません。山の広がりは高さに比例させたもので、形そのものに意味はありません。</dd>
+        </div>
+      </dl>
+    </section>
+  </div>
+
+  <section class="section wrap" aria-labelledby="rank-h">
+    <div class="section__head neatline">
+      <h2 id="rank-h">週次ランキング</h2>
+      <span class="tag">{week.label}</span>
+    </div>
+    <RankTable root={root} labelledby="rank-h" />
+    <div class="rank__key">
+      <CellKey />
+    </div>
+    <ul class="notes fine" role="list">
+      {rankNotes.map((note) => <li set:html={figures(note)} />)}
+    </ul>
+  </section>
+
+  <section class="section wrap" aria-labelledby="claims-h">
+    <div class="section__head neatline">
+      <h2 id="claims-h"><span class="nowrap">この試作で</span><span class="nowrap">言えること、</span><span class="nowrap">言えないこと</span></h2>
+    </div>
+    <div class="claims">
+      <div class="claims__col">
+        <h3 class="claims__title">言えること</h3>
+        <ul class="claims__list">
+          {week.findings.supported.map((text) => <li set:html={figures(text)} />)}
+        </ul>
+      </div>
+      <div class="claims__col claims__col--cannot">
+        <h3 class="claims__title">言えないこと</h3>
+        <ul class="claims__list">
+          {week.findings.unsupported.map((text) => <li set:html={figures(text)} />)}
+        </ul>
+      </div>
+    </div>
+    <p class="section__more"><a href={`${root}method/`}>算出方法と限界を読む</a></p>
+  </section>
+</Base>

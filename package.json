@@ -1,0 +1,27 @@
+{
+  "name": "gyurare-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "ギュられマップ: 日本語の X における「AI に仕事を奪われる不安」の語られ方を職種ごとに見る体感指数の静的サイト",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "dev": "node scripts/astro.mjs dev",
+    "build": "node scripts/astro.mjs build",
+    "preview": "node scripts/astro.mjs preview",
+    "check": "node scripts/astro.mjs check",
+    "og": "node scripts/make-og.mjs"
+  },
+  "dependencies": {
+    "astro": "7.4.13"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@types/node": "22.20.7",
+    "sharp": "0.35.6",
+    "typescript": "6.0.3"
+  }
+}

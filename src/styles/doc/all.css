@@ -1,0 +1,264 @@
+/* 算出方法: 目次、処理の順番、式、表、標本の仕様。 */
+
+/* ---------- 算出方法 ---------- */
+.doc__head {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block: var(--sp-5);
+  max-width: var(--measure-wide);
+}
+
+.doc__head h1 {
+  font-size: clamp(var(--fs-2xl), 7vw, var(--fs-3xl));
+}
+
+.toc {
+  padding-block: var(--sp-3);
+  border-block: var(--rule) solid var(--color-text);
+}
+
+.toc__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  list-style: none;
+  counter-reset: toc;
+}
+
+.toc__list a {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  min-height: var(--tap-md);
+  padding-block: var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-fine);
+}
+
+.toc__list a::before {
+  counter-increment: toc;
+  content: counter(toc);
+  flex: none;
+  width: var(--indent);
+  color: var(--color-text);
+  font-family: var(--font-figure);
+  font-variant-numeric: tabular-nums;
+}
+
+.doc__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-7);
+  padding-top: var(--sp-6);
+}
+
+.doc__body > section {
+  min-width: 0;
+  scroll-margin-top: var(--sp-4);
+}
+
+.doc__body h3 {
+  margin-top: var(--sp-5);
+  margin-bottom: var(--sp-2);
+}
+
+.doc__body p,
+.doc__body .bullets,
+.doc__body .steps,
+.doc__body .specs,
+.doc__body .formulas {
+  max-width: var(--measure-wide);
+}
+
+.doc__after {
+  margin-top: var(--sp-4);
+}
+
+.flow > * + * {
+  margin-top: var(--sp-3);
+}
+
+.bullets {
+  display: grid;
+  gap: var(--sp-2);
+  padding-left: var(--indent);
+}
+
+.bullets--roomy {
+  gap: var(--sp-3);
+}
+
+/* 処理の順番。番号は実際の順序。 */
+.steps {
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps__item {
+  position: relative;
+  padding: var(--sp-3) 0 var(--sp-3) var(--col-rank);
+  border-bottom: var(--rule) solid var(--color-border);
+  counter-increment: step;
+}
+
+.steps__item:first-child {
+  padding-top: 0;
+}
+
+.steps__item::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: var(--sp-3);
+  font-family: var(--font-figure);
+  font-size: var(--fs-2xl);
+  font-weight: 700;
+  line-height: var(--lh-one);
+}
+
+.steps__item:first-child::before {
+  top: 0;
+}
+
+.doc__body .steps__name {
+  margin: 0 0 var(--sp-1);
+  font-size: var(--fs-lg);
+}
+
+/* 式 */
+.formula {
+  padding: var(--sp-3) var(--sp-4);
+  border-left: var(--rule-heavy) solid var(--color-text);
+  background: var(--color-surface);
+  font-size: var(--fs-md);
+  font-weight: 700;
+  line-height: var(--lh-fine);
+}
+
+.formulas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+.formulas dd {
+  margin-top: var(--sp-2);
+}
+
+.rule {
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--rule) dashed var(--color-text);
+  font-weight: 700;
+}
+
+.doc__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2) var(--sp-7);
+}
+
+.doc__pair > div {
+  min-width: 0;
+}
+
+/* 表が入りきらないときだけ、この領域が横に動く。端の影が、続きがあることを示す。 */
+.tablewrap {
+  overflow-x: auto;
+  margin-top: var(--sp-3);
+  background:
+    linear-gradient(to right, var(--color-bg) 40%, transparent) left / var(--col-value) 100% no-repeat local,
+    linear-gradient(to left, var(--color-bg) 40%, transparent) right / var(--col-value) 100% no-repeat local,
+    linear-gradient(to right, var(--color-border), transparent) left / var(--swatch) 100% no-repeat scroll,
+    linear-gradient(to left, var(--color-border), transparent) right / var(--swatch) 100% no-repeat scroll;
+}
+
+.tablewrap:focus-visible {
+  outline-offset: var(--sp-1);
+}
+
+.lexicon th:first-child {
+  width: var(--col-weight);
+  white-space: nowrap;
+}
+
+.lexicon__cond {
+  display: block;
+  font-size: var(--fs-sm);
+}
+
+.ab th {
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  line-height: var(--lh-label);
+}
+
+.ab thead th {
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+}
+
+.ab th a {
+  display: inline-block;
+  padding-block: var(--sp-1);
+  color: var(--color-text);
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--rule-bold);
+}
+
+.ab__tag {
+  margin-left: var(--sp-3);
+  font-family: var(--font-body);
+  vertical-align: var(--nudge);
+}
+
+.ab__mark {
+  margin-left: var(--unit-gap);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+.narrators {
+  max-width: var(--measure-table);
+}
+
+/* 標本の仕様: 見出し語と値の対。 */
+.specs > div {
+  display: grid;
+  gap: var(--sp-1);
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule) solid var(--color-border);
+}
+
+.specs > div:first-child {
+  padding-top: 0;
+}
+
+.specs dt {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.specs__note,
+.specs__line {
+  display: block;
+}
+
+.specs__note {
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+/* 検索式は語の途中で折らず、空白で折り返す。 */
+.query {
+  display: block;
+  padding: var(--sp-3);
+  background: var(--color-surface);
+  border: var(--rule) solid var(--color-border);
+  border-radius: var(--radius);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
+  white-space: pre-wrap;
+  word-break: normal;
+  overflow-wrap: break-word;
+}

@@ -1,0 +1,9 @@
+/* prefers-reduced-motion: reduce。動きを止める。 */
+
+*,
+*::before,
+*::after {
+  transition: none;
+  animation: none;
+  scroll-behavior: auto;
+}
