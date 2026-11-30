@@ -1,0 +1,110 @@
+---
+// 図の別案 C「活字の大きさ」。数字を組んだ活字のボディの高さ = 恐怖度（指数 B）。
+// 1 点 = 1 単位の高さで、100 の活字は枠いっぱいになる。足もとの罫が件数（全長 = 分類した件数）。
+// 小図は、例の職種の 25 件を 25 本の活字として 1 行に組んだもの。指数 B に入らない分類は、字のない込め物にする。
+import { categoriesByStrength } from '../lib/data';
+import { indexText } from '../lib/format';
+import { breakdownText, exemplar, grainsOf, jobs, limit, rankedRange } from '../lib/plates';
+import { figures } from '../lib/typo';
+import PlateJobLink from './PlateJobLink.astro';
+
+interface Props {
+  /** サイトの根への相対パス */
+  root: string;
+}
+
+const { root } = Astro.props;
+const glyph = (label: string): string => [...label][0] ?? '';
+// 小図の見出し語: 字面と分類名と件数を、行のすぐ下に並べる（0 件の分類は出さない）。
+const groups = categoriesByStrength.map((cat) => ({ cat, count: exemplar.classified[cat.id] ?? 0 })).filter((group) => group.count > 0);
+---
+
+<div class="forme" style={`--n:${jobs.length};--half:${Math.ceil(jobs.length / 2)};--of:${limit}`}>
+  <div class="forme__sheet">
+    <div class="forme__gauge" aria-hidden="true">
+      <span class="forme__full">
+        {[100, 50, 0].map((value) => <span class="forme__tick num" style={`--v:${value}`}>{value}</span>)}
+      </span>
+      <span class="forme__note" set:html={figures(`100 の活字は、この枠の高さになります。今週の最大は ${indexText(rankedRange.max)} です。`)} />
+    </div>
+    <span class="forme__lines" aria-hidden="true">{Array.from({ length: 10 }, () => <span />)}</span>
+    <ol class="forme__list" role="list">
+      {
+        jobs.map((job) => {
+          const ranked = job.rank !== null;
+          return (
+            <li class:list={['type', !ranked && 'type--none']} style={`--v:${ranked ? job.indexB : 0};--rel:${job.relevantCount};--exp:${job.experienceCount}`}>
+              <div class="type__slot">
+                {ranked ? (
+                  <span class="type__body"><span class="vh">恐怖度 </span>{indexText(job.indexB)}</span>
+                ) : (
+                  <span class="tag tag--dashed">データ不足</span>
+                )}
+              </div>
+              <span class="type__foot" aria-hidden="true"><span class="type__rel" /><span class="type__exp" /></span>
+              <p class="type__name">
+                <PlateJobLink href={`${root}jobs/${job.id}/`} name={job.displayName} />
+              </p>
+              <dl class="type__counts">
+                <div>
+                  <dt><span class="rulekey rulekey--rel" aria-hidden="true" />関連</dt>
+                  <dd><span class="num">{job.relevantCount}</span><span class="unit">件</span></dd>
+                </div>
+                <div>
+                  <dt><span class="rulekey rulekey--exp" aria-hidden="true" />実体験</dt>
+                  <dd><span class="num">{job.experienceCount}</span><span class="unit">件</span></dd>
+                </div>
+              </dl>
+            </li>
+          );
+        })
+      }
+    </ol>
+  </div>
+
+  <figure class="stick">
+    <figcaption class="plate__cap" set:html={figures(`${exemplar.displayName}の ${exemplar.classifiedCount} 件を、${exemplar.classifiedCount} 本の活字に組む`)} />
+    <div class="stick__line" role="img" aria-label={breakdownText(exemplar)} style={`--n:${exemplar.classifiedCount}`}>
+      {grainsOf(exemplar).map((cat) => <span class={`slug slug--${cat.id}`}>{cat.countedInIndexB ? glyph(cat.label) : ''}</span>)}
+    </div>
+    <ul class="stick__groups" role="list" aria-hidden="true">
+      {
+        groups.map((group) => (
+          <li>
+            <span class={`slug slug--${group.cat.id}`}>{group.cat.countedInIndexB ? glyph(group.cat.label) : ''}</span>
+            {group.cat.label}
+            <span class="num">{group.count}</span><span class="unit">件</span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="fine stick__note">字のない活字は込め物です。行は埋めますが、刷られません。指数 B の平均にも入りません。</p>
+  </figure>
+
+  <div class="key">
+    <h3 class="key__title">凡例</h3>
+    <dl class="key__list">
+      <div class="key__item">
+        <dt>
+          <span class="key__mark key__mark--body" aria-hidden="true"><span class="key__body" /></span>
+          活字の高さ
+        </dt>
+        <dd set:html={figures('恐怖度（指数 B）。高さは点数に比例し、後ろの罫は 10 点ごと。四角（ボディ）の上端が値です。幅に意味はありません。')} />
+      </div>
+      <div class="key__item">
+        <dt>
+          <span class="key__mark key__mark--foot" aria-hidden="true"><span class="type__foot"><span class="type__rel" /><span class="type__exp" /></span></span>
+          足もとの罫
+        </dt>
+        <dd set:html={figures(`全長が分類した ${limit} 件。細い罫が関連件数、太い罫が実体験の件数です。太い罫が長いほど、根拠が厚くなります。`)} />
+      </div>
+      <div class="key__item">
+        <dt>
+          <span class="key__mark key__mark--dash" aria-hidden="true" />
+          破線の札
+        </dt>
+        <dd>データ不足。活字を組みません。</dd>
+      </div>
+    </dl>
+  </div>
+</div>

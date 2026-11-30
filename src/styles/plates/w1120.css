@@ -1,0 +1,165 @@
+/* 図の別案: 1120px 以上。図の本体を全幅に、小図と凡例をその下に並べる。 */
+
+:root {
+  --type-unit: min(0.18vw, 0.2rem); /* 1 点の高さ。1280px で 2.3px。8 本の柱が列に収まる比 */
+}
+
+.plate {
+  padding-block: var(--sp-5) var(--sp-7);
+}
+
+.specimen,
+.forme {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    "figure figure"
+    "mini key";
+  column-gap: var(--sp-7);
+  row-gap: var(--sp-6);
+  align-items: start;
+}
+
+/* C は小図が狭くて済むので、凡例を広く取って 3 列に並べる。 */
+.forme {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+}
+
+.forme .key__list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--sp-5);
+}
+
+.boxes,
+.forme__sheet {
+  grid-area: figure;
+}
+
+.shelf,
+.stick {
+  grid-area: mini;
+  margin-top: 0;
+}
+
+.specimen .key,
+.forme .key {
+  grid-area: key;
+  margin-top: 0;
+}
+
+
+.boxes {
+  gap: var(--sp-6);
+}
+
+/* B: 文字盤 1 枚に、目盛り、週ごとの読み値、凡例を収める */
+.dial {
+  display: grid;
+  grid-template-columns: minmax(0, 42rem) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "main readings"
+    "main key";
+  background: var(--dial-face);
+  color: var(--dial-print);
+}
+
+.dial__main {
+  grid-area: main;
+}
+
+.key--dial .key__list {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.readings {
+  grid-area: readings;
+  margin-top: 0;
+  padding: var(--sp-5) var(--sp-5) var(--sp-4);
+}
+
+.key--dial {
+  grid-area: key;
+  padding: var(--sp-2) var(--sp-5) var(--sp-5);
+}
+
+/* C: 活字を基線に立てて並べる（柱）。左の列が 0〜100 の目盛り */
+.forme__sheet {
+  grid-template-columns: var(--col-axis) minmax(0, 1fr);
+  gap: 0;
+  align-items: start;
+}
+
+.forme__gauge {
+  grid-column: 1;
+  grid-row: 1;
+  margin-left: 0;
+  border: 0;
+  background: none;
+}
+
+/* 10 点ごとの罫。10 段の上端の線で引く（どの幅でも線がにじまない）。いちばん上が 100。 */
+.forme__lines {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-rows: repeat(10, minmax(0, 1fr));
+  height: calc(100 * var(--type-unit));
+}
+
+.forme__lines span {
+  border-top: var(--rule) solid var(--color-border);
+}
+
+.forme__lines span:first-child {
+  border-top-color: var(--color-text);
+}
+
+.forme__full {
+  inset: 0;
+  width: auto;
+}
+
+.forme__note {
+  display: none;
+}
+
+.forme__list {
+  grid-column: 2;
+  grid-row: 1;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: none;
+  grid-auto-flow: row;
+  gap: 0;
+}
+
+.type {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "slot"
+    "foot"
+    "name"
+    "counts";
+  column-gap: 0;
+}
+
+/* 活字は列の左にそろえる。足もとの罫の始まりの真上に立つ。 */
+.type__slot {
+  height: calc(100 * var(--type-unit));
+  padding-left: var(--sp-2);
+}
+
+.type__foot {
+  margin-inline: var(--sp-2);
+}
+
+.type__name {
+  align-self: start;
+  margin: var(--sp-3) var(--sp-2) 0;
+}
+
+.type__counts {
+  flex-direction: column;
+  margin-inline: var(--sp-2);
+}

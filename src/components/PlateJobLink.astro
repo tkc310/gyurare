@@ -1,0 +1,15 @@
+---
+// 職種名のリンク（職種詳細へ）。狭い幅では「／」のあとでだけ折る（語の途中では折らない）。
+import { nameParts } from '../lib/plates';
+
+interface Props {
+  href: string;
+  name: string;
+  class?: string;
+}
+
+const { href, name, class: className } = Astro.props;
+const parts = nameParts(name);
+---
+
+<a class={className} href={href}>{parts.map((part, i) => <Fragment>{i > 0 && <wbr />}<span class="nowrap">{part}</span></Fragment>)}</a>

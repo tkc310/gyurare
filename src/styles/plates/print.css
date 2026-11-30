@@ -1,0 +1,37 @@
+/* 図の別案: 印刷。背景を刷らない設定でも図が読めるようにする。 */
+
+/* 文字盤は反転をやめ、用紙に墨で刷る。 */
+:root {
+  --dial-face: var(--color-bg);
+  --dial-print: var(--color-text);
+  --dial-dim: var(--color-muted);
+}
+
+.box__tray,
+.shelf__box,
+.grain,
+.grain::before,
+.scale100,
+.scale100::before,
+.scale100__pin,
+.scale100__pin::before,
+.type__body,
+.type__foot,
+.type__rel,
+.type__exp,
+.rulekey,
+.key__body,
+.slug {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.box,
+.dial__main,
+.readings,
+.type,
+.shelf,
+.stick,
+.key {
+  break-inside: avoid;
+}

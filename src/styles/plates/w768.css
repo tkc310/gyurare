@@ -1,0 +1,100 @@
+/* 図の別案: 768px 以上。読み方を図の前に戻す。 */
+
+:root {
+  --dial-w: var(--dial-w-wide);
+}
+
+.plates {
+  padding-block: var(--sp-5) var(--sp-6);
+}
+
+.plates__head {
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-4);
+}
+
+/* リードは、記事の前文のように明朝で一段大きく組む。 */
+.plates__lede {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-body);
+  letter-spacing: var(--ls-head);
+}
+
+.plate__read {
+  order: 0;
+  margin-top: 0;
+  margin-bottom: var(--sp-5);
+}
+
+.key__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-6);
+}
+
+/* A 標本箱: 4 列 × 2 段 */
+.boxes {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-6) var(--sp-4);
+}
+
+.box__name {
+  font-size: var(--fs-md);
+}
+
+.shelf__weeks {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+/* B 一本の目盛り: 引出線を広げ、名前を 1 行にする */
+.dial__svg--narrow {
+  display: none;
+}
+
+.dial__svg--wide {
+  display: block;
+}
+
+.dial__main {
+  padding: var(--sp-4) var(--sp-5) var(--sp-4) var(--sp-3);
+}
+
+.dial__label {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--sp-5);
+  padding-left: var(--sp-3);
+}
+
+.dial__name {
+  font-size: var(--fs-md);
+  white-space: nowrap;
+}
+
+/* 1 行に収まる幅なので、「／」でも折らない。 */
+.dial__name wbr {
+  display: none;
+}
+
+.dial__off-item {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  column-gap: var(--sp-5);
+}
+
+.readings,
+.key--dial {
+  padding-inline: var(--sp-5);
+}
+
+/* C 活字の大きさ: 2 列に組む。左の列が上位 */
+.forme__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(var(--half), auto);
+  grid-auto-flow: column;
+  column-gap: var(--sp-6);
+}

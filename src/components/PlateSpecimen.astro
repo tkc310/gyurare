@@ -1,0 +1,137 @@
+---
+// 図の別案 A「標本箱」。25 件を 25 粒として、5×5 の仕切りに並べる。
+// 1 粒 = 分類した 1 投稿。粒の材質が分類。恐怖度は、箱の札の物差し（0〜100）で読む。
+// 小図は、例の職種の箱を週ごとに並べたもの。実測ではない週は破線の空箱で、札名は JSON から受け取る。
+import { categoriesByStrength } from '../lib/data';
+import { indexText, monthDay } from '../lib/format';
+import { breakdownText, exemplar, exemplarWeeks, grainsOf, idleRuns, jobs, limit, pointsText, traySide, weeksText } from '../lib/plates';
+import { figures } from '../lib/typo';
+import PlateJobLink from './PlateJobLink.astro';
+
+interface Props {
+  /** サイトの根への相対パス */
+  root: string;
+}
+
+const { root } = Astro.props;
+const runs = idleRuns(exemplarWeeks);
+const idleCount = runs.reduce((sum, run) => sum + run.to - run.from + 1, 0);
+const sample = jobs.find((job) => job.rank !== null);
+---
+
+<div class="specimen" style={`--side:${traySide}`}>
+  <ol class="boxes" role="list">
+    {
+      jobs.map((job) => {
+        const ranked = job.rank !== null;
+        return (
+          <li class:list={['box', !ranked && 'box--none']}>
+            <div class="box__tray" role="img" aria-label={breakdownText(job)}>
+              {grainsOf(job).map((cat) => <span class={`grain grain--${cat.id}`} />)}
+            </div>
+            <div class="box__label">
+              <p class="box__name">
+                <PlateJobLink href={`${root}jobs/${job.id}/`} name={job.displayName} />
+              </p>
+              <div class="box__index">
+                <span class="box__index-label">恐怖度</span>
+                {ranked ? <span class="box__value num">{indexText(job.indexB)}</span> : <span class="tag tag--dashed">データ不足</span>}
+                <span class="box__ruler" aria-hidden="true">
+                  {ranked ? (
+                    <span class="scale100" style={`--v:${job.indexB}`}><span class="scale100__pin" /></span>
+                  ) : (
+                    <span class="scale100 scale100--none" />
+                  )}
+                  <span class="scale100__ends num"><span>0</span><span>100</span></span>
+                </span>
+              </div>
+              <dl class="box__counts">
+                <div>
+                  <dt>関連</dt>
+                  <dd><span class="num">{job.relevantCount}</span><span class="unit">件</span></dd>
+                </div>
+                <div>
+                  <dt>実体験</dt>
+                  <dd><span class="num">{job.experienceCount}</span><span class="unit">件</span></dd>
+                </div>
+              </dl>
+            </div>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <figure class="shelf">
+    <figcaption class="plate__cap">{`${exemplar.displayName}の箱を、週ごとに並べる`}</figcaption>
+    <div class="shelf__body" role="img" aria-label={`${exemplar.displayName}の週ごとの箱。${weeksText(exemplarWeeks)}。`}>
+      {
+        runs.length > 0 && (
+          <p class="shelf__band">
+            <span class="tag tag--dashed">{runs[0]!.label}</span>
+            <span set:html={figures(`破線の空箱 ${idleCount} 週。人工的な値だけで、分類した標本はありません。`)} />
+          </p>
+        )
+      }
+      <ol class="shelf__weeks" role="list">
+        {
+          exemplarWeeks.map((point) => {
+            const idle = point.kind !== 'measured-sample';
+            return (
+              <li class:list={['shelf__week', idle && 'shelf__week--idle']}>
+                {idle ? (
+                  <span class="shelf__box shelf__box--idle"><span class="shelf__none">標本<wbr />なし</span></span>
+                ) : (
+                  <span class="shelf__box">{grainsOf(exemplar).map((cat) => <span class={`grain grain--${cat.id}`} />)}</span>
+                )}
+                <span class="shelf__line">
+                  <span class="shelf__date num">{monthDay(point.end)}</span>
+                  <span class="shelf__value num">{point.value === null ? '—' : indexText(point.value)}</span>
+                </span>
+                {point.value === null ? (
+                  <span class="scale100 scale100--none" />
+                ) : (
+                  <span class:list={['scale100', idle && 'scale100--idle']} style={`--v:${point.value}`}><span class="scale100__pin" /></span>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </figure>
+
+  <div class="key">
+    <h3 class="key__title">凡例</h3>
+    <p class="key__lead">粒の材質は分類です。数字は分類点で、墨が濃いほど高くなります。</p>
+    <ul class="key__grains" role="list">
+      {
+        categoriesByStrength.map((cat) => (
+          <li>
+            <span class="key__well" aria-hidden="true"><span class={`grain grain--${cat.id}`} /></span>
+            <span class="key__grain-name">{cat.label}</span>
+            {cat.countedInIndexB ? <span class="key__grain-points">{pointsText(cat)}</span> : <span class="key__grain-note">{pointsText(cat)}</span>}
+          </li>
+        ))
+      }
+    </ul>
+    <dl class="key__list">
+      <div class="key__item">
+        <dt>
+          <span class="key__mark key__mark--scale" aria-hidden="true">
+            <span class="scale100" style={`--v:${sample ? sample.indexB : 50}`}><span class="scale100__pin" /></span>
+          </span>
+          札の物差し
+        </dt>
+        <dd set:html={figures('恐怖度（指数 B）。0〜100 の絶対目盛りで、刻みは 10 点ごと。ピンの位置が値です。')} />
+      </div>
+      <div class="key__item">
+        <dt>
+          <span class="key__mark key__mark--dash" aria-hidden="true" />
+          破線の箱
+        </dt>
+        <dd set:html={figures(`データ不足。物差しにピンを立てません。粒は、分類した ${limit} 件をそのまま並べています。`)} />
+      </div>
+    </dl>
+  </div>
+</div>
