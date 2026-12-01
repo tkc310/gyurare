@@ -213,6 +213,7 @@
 }
 
 .card__t--lg {
+  justify-self: start;
   font-size: clamp(var(--fs-4xl), 16vw, 5.5rem);
 }
 
@@ -1025,4 +1026,38 @@
   font-family: var(--font-display);
   font-size: var(--fs-md);
   font-weight: 900;
+}
+
+/* ギュられ度の段の名前。目盛りの数字の横に小さく添える。 */
+.lv {
+  margin-left: var(--sp-1);
+  color: var(--sig-main);
+  font-family: var(--font-display);
+  font-size: var(--fs-tag);
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.lvs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  list-style: none;
+}
+
+.lvs li {
+  white-space: nowrap;
+}
+
+/* エンジニアの図は名前が長い（「フルサイクルエンジニア」など）。狭い画面では折り返す。 */
+.tile--still {
+  min-width: 0;
+}
+
+.tile--still .tile__name {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: var(--lh-tight);
 }

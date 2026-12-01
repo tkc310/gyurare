@@ -2,7 +2,7 @@
 // 月次のギュられ進捗。横は月、縦はギュられ度。職種ごとに 1 本の線。
 // 線は SVG（横だけ伸び縮みし、線の太さは変わらない）。点、目盛り、名札は HTML で重ねる。
 // 月と職種の選択はラジオボタンと CSS だけで切り替える（lib/charts.ts の stateCss）。
-import { Y_MAX, Y_TICKS, VIEW_W, deltaOf, deltaText, endTags, jobs, jobsByLatest, lastMonth, leftOf, months, sample, topOf, traces } from '../lib/charts';
+import { Y_MAX, Y_TICKS, levelAt, VIEW_W, deltaOf, deltaText, endTags, jobs, jobsByLatest, lastMonth, leftOf, months, sample, topOf, traces } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
 // 年の帯。同じ年の月をまとめる。
@@ -18,7 +18,7 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
 <section class="card" id="trend" aria-labelledby="trend-h">
   <header class="card__head">
     <p class="card__no num">FIG.01</p>
-    <h2 id="trend-h"><span class="card__t card__t--sm">月次の</span><span class="card__t card__t--lg">ギュられ進捗</span></h2>
+    <h2 id="trend-h" data-type><span class="card__t card__t--sm">月次の</span><span class="card__t card__t--lg">ギュられ進捗</span></h2>
     <p class="card__unit">線の高さ = ギュられ度</p>
     <span class="stamp">{sample.label}</span>
   </header>
@@ -40,7 +40,7 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
         {traces.map((trace) => <path class="line__area" data-j={trace.job.id} d={trace.area} fill={`url(#wash-${trace.job.id})`} />)}
         {traces.map((trace) => <path class="line__path" data-j={trace.job.id} d={trace.line} />)}
       </svg>
-      {Y_TICKS.filter((tick) => tick > 0).map((tick) => <span class="line__ytick num" style={`top:${pct(topOf(tick))}`} aria-hidden="true">{tick}</span>)}
+      {Y_TICKS.map((tick) => <span class="line__ytick num" style={`top:${pct(topOf(tick))}`} aria-hidden="true">{tick}{levelAt(tick) && <b class="lv">{levelAt(tick)}</b>}</span>)}
       {months.map((month) => <i class:list={['line__cross', month.k === lastMonth.k && 'dflt']} data-m={month.k} style={`left:${pct(leftOf(month.k))}`} />)}
       {
         jobs.flatMap((job) =>

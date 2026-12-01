@@ -71,6 +71,18 @@ export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
 /** 最新月の値が高い順。データ不足は最後。 */
 export const jobsByLatest: ChartJob[] = [...jobs].sort((a, b) => (b.latest ?? -1) - (a.latest ?? -1));
 
+// ---------- ギュられ度の段 ----------
+// 20 点ごとに名前を付ける。数字だけでは高いのか低いのかが伝わりにくいため。
+export const LEVELS = [
+  { from: 0, label: '凪' },
+  { from: 20, label: 'ざわつき' },
+  { from: 40, label: '警戒' },
+  { from: 60, label: '厳戒' },
+  { from: 80, label: '総員退避' },
+] as const;
+/** その値から始まる段の名前。段の境目でなければ null。 */
+export const levelAt = (value: number): string | null => LEVELS.find((level) => level.from === value)?.label ?? null;
+
 // ---------- 折れ線 ----------
 
 const peak = Math.max(...jobs.flatMap((job) => job.values.filter((value): value is number => value !== null)));

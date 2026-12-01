@@ -252,17 +252,28 @@ code {
   transform-origin: left center;
 }
 
-/* 最上部の帯。観測記録の見出し札。 */
+/* 最上部の帯。観測記録の見出し札。動きを許す環境では、点滅しながら横へ流れる（motion.css）。 */
 .masthead__file {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 var(--sp-3);
+  overflow: hidden;
   padding-block: var(--sp-2);
   border-bottom: var(--rule) solid var(--color-accent);
   color: var(--color-accent);
   font-size: var(--fs-tag);
   letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.ticker {
+  display: flex;
+  width: max-content;
+}
+
+/* 同じ並びを 2 組つなぎ、1 組ぶん流れたら頭に戻す。継ぎ目は見えない。 */
+.ticker__set {
+  display: flex;
+  flex: none;
+  gap: var(--sp-6);
+  padding-right: var(--sp-6);
 }
 
 .notice__mark {

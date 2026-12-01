@@ -2,6 +2,7 @@
 // 全ページ共通の枠。CSS はすべてここで HTML に埋め込む。
 // メディア条件は style 要素の media 属性で切り替え、配信物に at-rule を出さない。
 // 見出しの text-wrap: balance と、フォーカスの :focus-visible は src/styles/base/all.css にある。
+import { createHash } from 'node:crypto';
 import tokensCss from '../styles/tokens.css?inline';
 import fontsCss from '../styles/fonts.css?raw';
 import hoverCss from '../styles/hover.css?inline';
@@ -49,7 +50,11 @@ const sheets: Array<{ css: string; media?: string }> = [
   { css: printCss + cssFor('print'), media: 'print' },
 ].filter((sheet) => sheet.css !== '');
 // 本番では、外部への通信とスクリプトをブラウザ側でも禁じる。許すのは、埋め込みの CSS と、同じオリジンの画像・書体・取得だけ。
-const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
+// 見出しのタイピング。画面に入った見出しに 1 度だけ印を付ける（配信する JavaScript はこれだけ）。
+// スクリプトが動かない環境や、動きを減らす設定では、見出しは最初から全部見えている。
+const typeJs = `(()=>{const d=document.documentElement;if(!("IntersectionObserver"in window)||matchMedia("(prefers-reduced-motion: reduce)").matches)return;d.classList.add("js");const o=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add("typed");o.unobserve(e.target)}},{rootMargin:"0px 0px -12% 0px"});for(const h of document.querySelectorAll("[data-type]")){let t=0;const ps=h.querySelectorAll(".card__t");let l=[...ps];if(!l.length){const s=document.createElement("span");s.append(...h.childNodes);h.append(s);l=[s]}for(const p of l){const n=[...p.textContent.trim()].length;p.classList.add("type");p.style.setProperty("--n",n);p.style.setProperty("--d",t);t+=n}o.observe(h)}})()`;
+const typeHash = createHash('sha256').update(typeJs).digest('base64');
+const csp = `default-src 'none'; script-src 'sha256-${typeHash}'; style-src 'unsafe-inline';` + " img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
 ---
 
 <!doctype html>
@@ -87,9 +92,13 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
     <a class="skip" href="#main">本文へ移動</a>
     <header class="masthead">
       <div class="hazard" aria-hidden="true"></div>
-      <p class="masthead__file wrap num" aria-hidden="true"><span>SINGULARITY DYNAMICS</span><span>OBSERVATION LOG</span></p>
+      <p class="masthead__file num" aria-hidden="true">
+        <span class="ticker">
+          {[0, 1].map(() => <span class="ticker__set">{[0, 1, 2, 3].map(() => <><span>SINGULARITY DYNAMICS</span><span class="ticker__blink">OBSERVATION LOG</span></>)}</span>)}
+        </span>
+      </p>
       <div class="masthead__bar wrap">
-        {home ? <h1 class="masthead__name masthead__name--sheet">{SITE_NAME}</h1> : <a class="masthead__name" href={root}>{SITE_NAME}</a>}
+        {home ? <h1 class="masthead__name masthead__name--sheet" data-type>{SITE_NAME}</h1> : <a class="masthead__name" href={root}>{SITE_NAME}</a>}
         <nav class="nav" aria-label="サイト内">
           <ul class="nav__list">
             <li><a class="nav__link" href={root} aria-current={current === 'home' ? 'page' : undefined}>図表</a></li>
@@ -125,5 +134,6 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
         <span>コードは MIT ライセンス</span>
       </div>
     </footer>
+    <script is:inline set:html={typeJs} />
   </body>
 </html>

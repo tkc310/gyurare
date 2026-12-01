@@ -6,7 +6,7 @@ import LineBoard from '../components/LineBoard.astro';
 import ScatterBoard from '../components/ScatterBoard.astro';
 import CloudBoard from '../components/CloudBoard.astro';
 import EngineerBoard from '../components/EngineerBoard.astro';
-import { jobs, playCss, sample, stateCss } from '../lib/charts';
+import { LEVELS, jobs, playCss, roles, sample, stateCss } from '../lib/charts';
 import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
 
@@ -51,11 +51,19 @@ const description = `X の日本語投稿から、AI 失職の推移を職種別
   </div>
 
   <section class="memo wrap" aria-labelledby="memo-h">
-    <h2 id="memo-h" class="memo__title">凡例と注釈</h2>
+    <h2 id="memo-h" class="memo__title" data-type>凡例と注釈</h2>
     <dl class="memo__list">
       <div>
         <dt>ギュられ度</dt>
         <dd set:html={figures('AI に仕事を奪われる不安や実害が、どれだけ強く語られているか。関連する投稿の点数の平均で、0〜100 です。投稿の件数ではありません。')} />
+      </div>
+      <div>
+        <dt>ギュられ度の段</dt>
+        <dd>
+          <ul class="lvs" role="list">
+            {LEVELS.map((level, i) => <li><span class="num">{level.from}〜{LEVELS[i + 1] ? LEVELS[i + 1]!.from : 100}</span><b class="lv">{level.label}</b></li>)}
+          </ul>
+        </dd>
       </div>
       <div>
         <dt>ギュられ量</dt>
@@ -67,7 +75,7 @@ const description = `X の日本語投稿から、AI 失職の推移を職種別
       </div>
       <div>
         <dt>ギュられ分布 エンジニア</dt>
-        <dd set:html={figures('エンジニアを 8 つの領域に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。点の色はすべてエンジニアの色です。')} />
+        <dd set:html={figures(`エンジニアを ${roles.length} つの領域や呼び名に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。点の色はすべてエンジニアの色です。`)} />
       </div>
       <div>
         <dt>ギュられワード</dt>
