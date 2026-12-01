@@ -23,7 +23,7 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
     <span class="stamp">{sample.label}</span>
   </header>
 
-  <div class="line">
+  <div class="line" style={`--months:${months.length}`}>
     <div class="line__plot">
       <svg class="line__svg" viewBox={`0 0 ${VIEW_W} ${Y_MAX}`} preserveAspectRatio="none" role="img" aria-label={`職種ごとの月次のギュられ度。${sample.label}。${lastMonth.text}は、${summary}。`}>
         <defs>
@@ -57,6 +57,13 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
             <span class="vh">{month.text}の値を読む</span>
           </label>
         ))
+      }
+      {
+        months.map((month) =>
+          jobs.every((job) => job.values[month.k] === null) ? (
+            <b class:list={['line__empty', month.k === lastMonth.k && 'dflt']} data-m={month.k}>データ不足</b>
+          ) : null,
+        )
       }
       <div class="line__tags" aria-hidden="true">
         {
