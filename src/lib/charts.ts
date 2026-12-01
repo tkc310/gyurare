@@ -1,0 +1,225 @@
+// 月次の推移と、単語の強度の分布。data/samples/charts.json をビルド時に読み、検査し、図の座標まで作る。
+// 値はすべて人工のサンプル（kind: "dummy"）。同じ形の JSON に差し替えれば、次のビルドで図が置き換わる。
+import raw from '../../data/samples/charts.json';
+import { currentWeek, scoring } from './data';
+import { signed } from './format';
+
+const FILE = 'data/samples/charts.json';
+const fail = (message: string): never => {
+  throw new Error(`${FILE}: ${message}`);
+};
+
+if (raw.kind !== 'dummy') fail('kind は "dummy" にしてください（実測の月次はまだ扱いません）');
+if (typeof raw.label !== 'string' || !raw.label.includes('ダミー')) fail('label に「ダミー」を入れてください');
+if (!raw.months.every((month) => /^\d{4}-\d{2}$/.test(month))) fail('months は YYYY-MM の配列にしてください');
+
+export const sample = { label: raw.label, note: raw.note };
+
+export interface Month {
+  /** 0 始まりの位置。 */
+  k: number;
+  id: string;
+  year: number;
+  month: number;
+  /** "2026年11月" */
+  text: string;
+}
+
+export const months: Month[] = raw.months.map((id, k) => {
+  const year = Number(id.slice(0, 4));
+  const month = Number(id.slice(5, 7));
+  return { k, id, year, month, text: `${year}年${month}月` };
+});
+export const lastMonth = months.at(-1)!;
+
+export interface ChartJob {
+  id: string;
+  name: string;
+  short: string;
+  /** 月ごとの指数 B。データ不足の月は null。 */
+  values: Array<number | null>;
+  /** 最新月の値。 */
+  latest: number | null;
+  /** 強度ごとの該当件数。weights と同じ並び。 */
+  counts: number[];
+  hits: number;
+  /** 該当した語の強度の平均。 */
+  mean: number;
+}
+
+export const weights: number[] = raw.strength.weights;
+/** 横軸の目盛り。重みの最小から最大まで 1 刻み（語の無い 0 も席を取る）。 */
+export const slots: number[] = Array.from({ length: Math.max(...weights) - Math.min(...weights) + 1 }, (_, i) => Math.min(...weights) + i);
+export const classifiedPerJob = raw.strength.classifiedPerJob;
+export const strengthMonth = months.find((month) => month.id === raw.strength.month) ?? fail('strength.month が months にありません');
+
+const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
+const meanOf = (counts: number[]): number => (sum(counts) === 0 ? 0 : sum(counts.map((count, i) => count * weights[i]!)) / sum(counts));
+
+// 職種の一覧と並びは、今週の実測ファイルに合わせる（色もこの並びで固定する）。
+export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
+  const monthly = raw.monthly.find((item) => item.id === job.id) ?? fail(`monthly に ${job.id} がありません`);
+  const strength = raw.strength.jobs.find((item) => item.id === job.id) ?? fail(`strength.jobs に ${job.id} がありません`);
+  if (monthly.indexB.length !== months.length) fail(`monthly.${job.id}.indexB は ${months.length} 個にしてください`);
+  if (strength.counts.length !== weights.length) fail(`strength.jobs.${job.id}.counts は ${weights.length} 個にしてください`);
+  monthly.indexB.forEach((value) => {
+    if (value !== null && (value < 0 || value > 100)) fail(`monthly.${job.id}.indexB は 0〜100 にしてください`);
+  });
+  return {
+    id: job.id,
+    name: job.displayName,
+    short: job.shortName,
+    values: monthly.indexB,
+    latest: monthly.indexB.at(-1) ?? null,
+    counts: strength.counts,
+    hits: sum(strength.counts),
+    mean: meanOf(strength.counts),
+  };
+});
+
+/** 最新月の値が高い順。データ不足は最後。 */
+export const jobsByLatest: ChartJob[] = [...jobs].sort((a, b) => (b.latest ?? -1) - (a.latest ?? -1));
+
+/** 全職種の合計。 */
+export const total = (() => {
+  const counts = weights.map((_, i) => sum(jobs.map((job) => job.counts[i]!)));
+  return { id: 'all', name: '全職種の合計', counts, hits: sum(counts), mean: meanOf(counts) };
+})();
+
+// ---------- 折れ線 ----------
+
+const peak = Math.max(...jobs.flatMap((job) => job.values.filter((value): value is number => value !== null)));
+/** 縦軸の上端。20 点刻みで、最高値の上に余白を残す。基線は 0 のまま。 */
+export const Y_MAX = Math.min(100, Math.ceil((peak + 4) / 20) * 20);
+export const Y_TICKS: number[] = Array.from({ length: Y_MAX / 20 + 1 }, (_, i) => i * 20);
+/** SVG の横幅（viewBox）。1 か月 = 100。縦は Y_MAX。 */
+export const VIEW_W = months.length * 100;
+
+export const xOf = (k: number): number => (k + 0.5) * 100;
+export const leftOf = (k: number): number => ((k + 0.5) / months.length) * 100;
+export const topOf = (value: number): number => (1 - value / Y_MAX) * 100;
+
+type Point = [number, number];
+const r = (n: number): string => String(Math.round(n * 100) / 100);
+
+/** 単調な 3 次補間。点のあいだで値を行き過ぎさせない。 */
+function curve(points: Point[]): string {
+  if (points.length === 1) return `M${r(points[0]![0])} ${r(points[0]![1])}`;
+  const n = points.length;
+  const slope = points.slice(1).map((p, i) => (p[1] - points[i]![1]) / (p[0] - points[i]![0]));
+  const tangent = points.map((_, i) => {
+    if (i === 0) return slope[0]!;
+    if (i === n - 1) return slope[n - 2]!;
+    const a = slope[i - 1]!;
+    const b = slope[i]!;
+    return a * b <= 0 ? 0 : (2 * a * b) / (a + b);
+  });
+  let d = `M${r(points[0]![0])} ${r(points[0]![1])}`;
+  for (let i = 0; i < n - 1; i += 1) {
+    const [x0, y0] = points[i]!;
+    const [x1, y1] = points[i + 1]!;
+    const h = (x1 - x0) / 3;
+    d += `C${r(x0 + h)} ${r(y0 + tangent[i]! * h)} ${r(x1 - h)} ${r(y1 - tangent[i + 1]! * h)} ${r(x1)} ${r(y1)}`;
+  }
+  return d;
+}
+
+/** 値のある月が続く区間ごとに分ける。データ不足の月は線でまたがない。 */
+function runsOf(values: Array<number | null>): Point[][] {
+  const runs: Point[][] = [];
+  let open: Point[] | null = null;
+  values.forEach((value, k) => {
+    if (value === null) {
+      open = null;
+      return;
+    }
+    if (!open) {
+      open = [];
+      runs.push(open);
+    }
+    open.push([xOf(k), Y_MAX - value]);
+  });
+  return runs;
+}
+
+export interface Trace {
+  job: ChartJob;
+  line: string;
+  area: string;
+  /** 線が 1 点だけで終わる月（前後がデータ不足）。点で描く。 */
+  lone: number[];
+}
+
+export const traces: Trace[] = jobs.map((job) => {
+  const runs = runsOf(job.values);
+  return {
+    job,
+    line: runs.filter((run) => run.length > 1).map(curve).join(''),
+    area: runs
+      .filter((run) => run.length > 1)
+      .map((run) => `${curve(run)}L${r(run.at(-1)![0])} ${Y_MAX}L${r(run[0]![0])} ${Y_MAX}Z`)
+      .join(''),
+    lone: runs.filter((run) => run.length === 1).map((run) => Math.round(run[0]![0] / 100 - 0.5)),
+  };
+});
+
+/** 右端の名札の位置（%）。近い値どうしは、最低の間隔だけ上下にずらす。 */
+export const endTags: Array<{ job: ChartJob; top: number }> = (() => {
+  const GAP = 4.6;
+  const list = jobsByLatest.filter((job) => job.latest !== null).map((job) => ({ job, top: topOf(job.latest!) }));
+  list.forEach((item, i) => {
+    if (i > 0) item.top = Math.max(item.top, list[i - 1]!.top + GAP);
+  });
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const limit = i === list.length - 1 ? 100 : list[i + 1]!.top - GAP;
+    list[i]!.top = Math.min(list[i]!.top, limit);
+  }
+  return list;
+})();
+
+/** 前月比。どちらかがデータ不足なら null。 */
+export const deltaOf = (job: ChartJob, k: number): number | null => {
+  const now = job.values[k];
+  const before = k > 0 ? job.values[k - 1] : null;
+  return now === null || now === undefined || before === null || before === undefined ? null : now - before;
+};
+export const deltaText = (delta: number | null): string => (delta === null ? '—' : signed(delta));
+
+// ---------- 分布 ----------
+
+const niceMax = (max: number): number => {
+  const step = max <= 60 ? 10 : 50;
+  return Math.ceil((max * 1.12) / step) * step;
+};
+/** 縦軸の上端。職種の図どうしは同じ目盛りで比べる。合計だけ別の目盛り。 */
+export const COUNT_MAX = niceMax(Math.max(...jobs.flatMap((job) => job.counts)));
+export const TOTAL_MAX = niceMax(Math.max(...total.counts));
+export const countTicks = (max: number): number[] => {
+  const step = max <= 60 ? 10 : 50;
+  return Array.from({ length: max / step + 1 }, (_, i) => i * step);
+};
+
+export const weightText = (weight: number): string => (weight === 0 ? '0' : signed(weight));
+export const meanText = (mean: number): string => `${mean > 0 ? '+' : mean < 0 ? '−' : '±'}${Math.abs(mean).toFixed(1)}`;
+/** 強度の席の中心（%）。平均の印にも使う。 */
+export const slotLeft = (weight: number): number => ((weight - slots[0]! + 0.5) / slots.length) * 100;
+/** 棒の色の段。負は n1・n2、正は p1〜p4。 */
+export const toneOf = (weight: number): string => (weight < 0 ? `n${Math.min(2, -weight)}` : `p${Math.min(4, weight)}`);
+
+/** 凡例に出す語。重みの高い順。 */
+export const lexicon = [...scoring.lexicon.bands]
+  .sort((a, b) => b.weight - a.weight)
+  .map((band) => ({ weight: band.weight, terms: band.terms.slice(0, 4).join('・'), condition: band.condition ?? null }));
+
+// ---------- 選択の状態（CSS だけで切り替える） ----------
+// 職種と月はラジオボタンで選ぶ。:has() で選択を読み、線の強調、月の読み値、分布の大きい図を切り替える。
+// :has() の無いブラウザでは、最初の状態（すべての職種、最新の月）のまま読める。
+export const stateCss = [
+  ...jobs.map((job, i) => `[data-j="${job.id}"]{--c:var(--series-${i + 1})}`),
+  '.viz:has(.pick__job:checked) [data-j]{--on:0}',
+  ...jobs.map((job) => `.viz:has(#j-${job.id}:checked) [data-j="${job.id}"]{--on:2}`),
+  '.viz:has(.pick__any:checked) [data-big]{visibility:hidden}',
+  ...[total, ...jobs].map((item) => `.viz:has(#j-${item.id}:checked) [data-big="${item.id}"]{visibility:visible}`),
+  '.viz:has(.pick__month:checked) [data-m]{visibility:hidden}',
+  ...months.map((month) => `.viz:has(#m-${month.k}:checked) [data-m="${month.k}"]{visibility:visible}`),
+].join('');

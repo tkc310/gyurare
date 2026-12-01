@@ -1,0 +1,78 @@
+/* トップの 2 つの図: 768px 以上。折れ線の右に名札を出し、札の並びを 4 列にする。 */
+
+:root {
+  --plot-h: 26rem;
+  --hist-h: 20rem;
+  --mini-h: 6rem;
+  --line-gutter: 8.75rem;
+  --bar-w-mini: 1rem;
+  --bar-w: 2rem;
+}
+
+.viz__intro {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  padding-block: var(--sp-6) var(--sp-4);
+}
+
+.viz__lede {
+  font-size: var(--fs-xl);
+}
+
+.card__head h2 {
+  flex: none;
+}
+
+.line__tags {
+  position: absolute;
+  inset: 0 auto 0 100%;
+  display: block;
+  width: var(--line-gutter);
+}
+
+.line__tag {
+  position: absolute;
+  left: var(--sp-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  transform: translateY(-50%);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  line-height: var(--lh-one);
+  white-space: nowrap;
+  opacity: calc(0.3 + 0.7 * min(var(--on, 1), 1));
+}
+
+.line__tag b {
+  font-size: var(--fs-md);
+}
+
+.read__list,
+.multi {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-3);
+}
+
+.hist__name {
+  flex: none;
+}
+
+.mini {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.strength__top {
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--sp-7);
+  align-items: start;
+}
+
+.strength__lex .card__h3 {
+  margin-top: 0;
+}
+
+.memo__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--sp-6);
+}

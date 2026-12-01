@@ -12,10 +12,12 @@ a:hover {
   border-bottom-color: var(--color-accent);
 }
 
-.peak__label:hover .peak__name {
-  text-decoration-thickness: var(--rule-bold);
+.line__col:hover {
+  background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--night-text) 7%, transparent));
 }
 
-.rank__row:hover {
-  background: var(--color-surface);
+.chip:hover,
+.tile:hover,
+.mini:hover {
+  border-color: var(--night-muted);
 }

@@ -12,7 +12,7 @@ import { BASE_PATH, NOTICE, SITE_NAME, absoluteUrl, rootFrom } from '../lib/site
 
 // ページの種類ごとのスタイル。src/styles/<範囲>/<幅>.css を、必要なページにだけ埋め込む。
 const scoped = import.meta.glob<string>('../styles/*/*.css', { query: '?inline', import: 'default', eager: true });
-type Scope = 'map' | 'home' | 'job' | 'doc' | 'plates';
+type Scope = 'doc' | 'charts';
 
 interface Props {
   title: string;
@@ -20,7 +20,7 @@ interface Props {
   /** このページで使うスタイルの範囲（共通の部品は常に入る）。 */
   styles?: Scope[];
   /** 現在地。ナビの印に使う。 */
-  current?: 'home' | 'patterns' | 'method';
+  current?: 'home' | 'method';
   /** トップでは図名（h1）をヘッダーに置く。 */
   home?: boolean;
   /** どの深さから配信されるか分からないページ（404）では、根からのパスでリンクする。検索にも載せない。 */
@@ -89,8 +89,7 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
         {home ? <h1 class="masthead__name masthead__name--sheet">{SITE_NAME}</h1> : <a class="masthead__name" href={root}>{SITE_NAME}</a>}
         <nav class="nav" aria-label="サイト内">
           <ul class="nav__list">
-            <li><a class="nav__link" href={root} aria-current={current === 'home' ? 'page' : undefined}>観測図</a></li>
-            <li><a class="nav__link" href={`${root}patterns/`} aria-current={current === 'patterns' ? 'page' : undefined}>図の別案</a></li>
+            <li><a class="nav__link" href={root} aria-current={current === 'home' ? 'page' : undefined}>図表</a></li>
             <li><a class="nav__link" href={`${root}method/`} aria-current={current === 'method' ? 'page' : undefined}>算出方法</a></li>
           </ul>
         </nav>
@@ -118,8 +117,7 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
         </div>
       </div>
       <div class="colophon__end wrap fine">
-        <a href={root}>観測図</a>
-        <a href={`${root}patterns/`}>図の別案</a>
+        <a href={root}>図表</a>
         <a href={`${root}method/`}>算出方法と限界</a>
         <span>コードは MIT ライセンス</span>
       </div>

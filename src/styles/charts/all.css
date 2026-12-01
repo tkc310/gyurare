@@ -1,0 +1,793 @@
+/* トップの 2 つの図（月次の推移、単語の強度の分布）。スマホの幅（320px〜）が基準。
+   図は暗い盤（夜の観測盤）に載せる。このページだけで使う色と寸法は、下の :root に置く。値は DESIGN.md と同じ。 */
+
+:root {
+  /* 盤の色 */
+  --night: #151A18; /* 盤の地 */
+  --night-top: #1C2421; /* 盤の上端（地へ向けて沈む） */
+  --night-raise: #1E2623; /* 盤の上の札 */
+  --night-line: #2B3430; /* 目盛りの線 */
+  --night-rule: #3D4843; /* 基線と枠 */
+  --night-text: #F2F3EF;
+  --night-muted: #A9B1AC;
+  /* 職種の線。並びは固定で、職種が減っても色は変えない。 */
+  --series-1: #338CED;
+  --series-2: #E76624;
+  --series-3: #00A888;
+  --series-4: #D28E05;
+  --series-5: #E24D8B;
+  --series-6: #0AAC23;
+  --series-7: #9887EF;
+  --series-8: #EB6263;
+  /* 棒。藍 = 打ち消す語、琥珀 = 不安や実害の語。強い語ほど明るい。 */
+  --tone-n1: #4E7BA6;
+  --tone-n2: #8CC0F0;
+  --tone-p1: #7A6A3C;
+  --tone-p2: #A98A3A;
+  --tone-p3: #D9A93B;
+  --tone-p4: #FFD27A;
+
+  /* 寸法 */
+  --plot-h: 18.75rem; /* 折れ線の図の高さ */
+  --hist-h: 14rem; /* 分布の大きい図の高さ */
+  --mini-h: 4.5rem;
+  --hist-gutter: 1.75rem; /* 縦の目盛りの数字の幅 */
+  --line-gutter: 0rem; /* 右端の名札の幅（広い画面だけ） */
+  --chip-h: 2.25rem;
+  --tick-h: 2.25rem;
+  --pill: 62.5rem;
+  --dot: 0.625rem;
+  --dot-end: 0.5rem;
+  --key-w: 0.875rem;
+  --key-h: 0.1875rem;
+  --bar-w: 1.5rem;
+  --bar-w-mini: 0.875rem;
+  --bar-r: 4px;
+  --mean: 0.375rem;
+  --tile-fig: 1.75rem;
+  --dim: 0.18; /* 選んでいない職種の濃さ */
+}
+
+[data-m]:not(.dflt),
+[data-big]:not(.dflt) {
+  visibility: hidden;
+}
+
+/* ---------- 盤 ---------- */
+.viz {
+  padding-bottom: var(--sp-7);
+  background: linear-gradient(to bottom, var(--night-top), var(--night) 30rem);
+  color: var(--night-text);
+}
+
+.viz :focus-visible {
+  outline-color: var(--night-text);
+}
+
+.viz__intro {
+  display: grid;
+  gap: var(--sp-3);
+  padding-block: var(--sp-5) var(--sp-3);
+}
+
+.viz__lede {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+.viz__dummy {
+  justify-self: start;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--rule) dashed var(--night-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-label);
+}
+
+.viz__cards {
+  display: grid;
+  gap: var(--sp-8);
+  padding-top: var(--sp-5);
+}
+
+.key {
+  flex: none;
+  display: inline-block;
+  width: var(--key-w);
+  height: var(--key-h);
+  border-radius: var(--key-h);
+  background: var(--c);
+}
+
+/* ---------- 職種を選ぶ ---------- */
+.pick {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--rule) solid var(--night-line);
+  background: var(--night);
+}
+
+.pick__row {
+  display: flex;
+  gap: var(--sp-2);
+  overflow-x: auto;
+  padding-block: var(--sp-2);
+  padding-inline: max(var(--page-pad), (100% - var(--page-max)) / 2);
+  scrollbar-width: none;
+}
+
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: var(--chip-h);
+  padding-inline: var(--sp-3);
+  border: var(--rule) solid var(--night-rule);
+  border-radius: var(--pill);
+  background: var(--night-raise);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-one);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pick__any:checked + .chip {
+  border-color: var(--night-text);
+  background: var(--night-text);
+  color: var(--night);
+}
+
+.pick__any:focus-visible + .chip,
+.pick__month:focus-visible + .line__tick {
+  outline: var(--focus-width) solid var(--night-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* ---------- 図の枠 ---------- */
+.card {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+  scroll-margin-top: var(--sp-8);
+}
+
+.card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.card__head h2 {
+  flex: 0 0 100%;
+  font-size: var(--fs-2xl);
+}
+
+.card__unit {
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.stamp {
+  padding: var(--tag-pad-y) var(--tag-pad-x);
+  border: var(--rule) dashed var(--night-muted);
+  border-radius: var(--radius);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  line-height: var(--lh-label);
+  white-space: nowrap;
+}
+
+.card__sub {
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
+}
+
+.card__sub .num {
+  color: var(--night-text);
+}
+
+.card__h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+  margin-top: var(--sp-4);
+  font-family: var(--font-body);
+  font-size: var(--fs-md);
+}
+
+.card__h3-note {
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+}
+
+/* ---------- 折れ線 ---------- */
+.line {
+  padding-right: var(--line-gutter);
+}
+
+.line__plot {
+  position: relative;
+  margin-top: var(--sp-3);
+  height: var(--plot-h);
+}
+
+.line__svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.line__grid {
+  stroke: var(--night-line);
+  stroke-width: var(--rule);
+  vector-effect: non-scaling-stroke;
+}
+
+.line__grid--base {
+  stroke: var(--night-rule);
+}
+
+.line__path {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: calc(var(--rule-bold) + max(var(--on, 1) - 1, 0) * var(--rule));
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: calc(var(--dim) + (1 - var(--dim)) * min(var(--on, 1), 1));
+}
+
+/* 選んだ職種だけ、線の下を淡く塗る。 */
+.line__area {
+  opacity: max(var(--on, 1) - 1, 0);
+}
+
+.line__wash-top {
+  stop-color: var(--c);
+  stop-opacity: 0.36;
+}
+
+.line__wash-end {
+  stop-color: var(--c);
+  stop-opacity: 0;
+}
+
+.line__ytick {
+  position: absolute;
+  left: 0;
+  padding-bottom: var(--sp-0);
+  transform: translateY(-100%);
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  font-weight: 400;
+  line-height: var(--lh-one);
+}
+
+.line__cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: var(--rule);
+  margin-left: calc(var(--rule) / -2);
+  background: linear-gradient(to bottom, transparent, var(--night-muted) 18%);
+}
+
+.line__dot,
+.line__end {
+  position: absolute;
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 var(--rule-bold) var(--night);
+  opacity: calc(var(--dim) + (1 - var(--dim)) * min(var(--on, 1), 1));
+}
+
+.line__end {
+  --dot: var(--dot-end);
+}
+
+.line__col {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  cursor: pointer;
+}
+
+.line__tags {
+  display: none;
+}
+
+.line__x {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  min-width: 0;
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.line__month {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+}
+
+.line__tick {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: var(--tick-h);
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.line__tick .num {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-sm);
+  height: var(--tap-sm);
+  border-radius: var(--pill);
+  font-weight: 400;
+}
+
+.pick__month:checked + .line__tick .num {
+  background: var(--night-text);
+  color: var(--night);
+  font-weight: 700;
+}
+
+.line__years {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  font-weight: 400;
+  line-height: var(--lh-one);
+}
+
+.line__years span {
+  padding: var(--sp-0) 0 0 var(--sp-1);
+  border-left: var(--rule) solid var(--night-rule);
+  white-space: nowrap;
+}
+
+/* ---------- 月の読み値（凡例を兼ねる） ---------- */
+.read {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.read__stack {
+  display: inline-grid;
+}
+
+.read__stack > * {
+  grid-area: 1 / 1;
+}
+
+.read__when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
+}
+
+.read__when b {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  line-height: var(--lh-tight);
+}
+
+.read__hint {
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+}
+
+.read__list,
+.multi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-2);
+  list-style: none;
+}
+
+.tile,
+.mini {
+  display: grid;
+  border: var(--rule) solid var(--night-line);
+  background: var(--night-raise);
+  box-shadow: 0 0 0 calc(max(var(--on, 1) - 1, 0) * var(--rule-bold)) var(--c);
+  opacity: calc(0.5 + 0.5 * min(var(--on, 1), 1));
+  cursor: pointer;
+}
+
+.tile {
+  grid-template: "name name" auto "delta value" auto / minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--sp-1) var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.tile__name,
+.mini__name {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-flat);
+  white-space: nowrap;
+}
+
+.tile__name {
+  grid-area: name;
+}
+
+.tile__value {
+  grid-area: value;
+  justify-items: end;
+  align-items: center;
+  font-size: var(--tile-fig);
+  line-height: var(--lh-one);
+}
+
+.tile__none {
+  color: var(--night-muted);
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+}
+
+.tile__delta {
+  grid-area: delta;
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  line-height: var(--lh-flat);
+  white-space: nowrap;
+}
+
+.tile__delta b {
+  color: var(--night-text);
+}
+
+/* ---------- 分布（大きい図） ---------- */
+.strength__top,
+.strength__lex {
+  display: grid;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.strength__lex .card__h3 {
+  margin-top: var(--sp-2);
+}
+
+.hist {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.hist__stage {
+  display: grid;
+}
+
+.hist__panel {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: var(--sp-5);
+}
+
+.hist__cap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  align-content: start;
+  gap: var(--sp-1) var(--sp-4);
+}
+
+.hist__name {
+  flex: 0 0 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  line-height: var(--lh-tight);
+}
+
+.hist__stat {
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+}
+
+.hist__stat b {
+  color: var(--night-text);
+  font-size: var(--fs-md);
+}
+
+.hist__plot {
+  position: relative;
+  height: var(--hist-h);
+}
+
+.hist__grid {
+  position: absolute;
+  inset-inline: 0;
+  border-top: var(--rule) solid var(--night-line);
+}
+
+.hist__grid--base {
+  border-top-color: var(--night-rule);
+}
+
+.hist__grid .num {
+  position: absolute;
+  left: 0;
+  bottom: var(--sp-0);
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  font-weight: 400;
+  line-height: var(--lh-one);
+}
+
+.hist__bars {
+  position: absolute;
+  inset: 0 0 0 var(--hist-gutter);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.hist__slot,
+.mini__slot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+}
+
+.hist__bar {
+  position: relative;
+  width: min(100% - var(--sp-2), var(--bar-w));
+  min-height: var(--rule-bold);
+  border-radius: var(--bar-r) var(--bar-r) 0 0;
+  background: linear-gradient(to bottom, var(--tone), color-mix(in oklab, var(--tone) 45%, var(--night)));
+}
+
+.hist__value {
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  padding-bottom: var(--sp-1);
+  transform: translateX(-50%);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-one);
+}
+
+.tone-n1 { --tone: var(--tone-n1); }
+
+.tone-n2 { --tone: var(--tone-n2); }
+
+.tone-p1 { --tone: var(--tone-p1); }
+
+.tone-p2 { --tone: var(--tone-p2); }
+
+.tone-p3 { --tone: var(--tone-p3); }
+
+.tone-p4 { --tone: var(--tone-p4); }
+
+/* 強度の平均。基線のすぐ下の三角。 */
+.hist__mean {
+  position: absolute;
+  top: calc(100% + var(--sp-0));
+  width: 0;
+  height: 0;
+  margin-left: calc(var(--mean) * -1);
+  border: var(--mean) solid transparent;
+  border-top: 0;
+  border-bottom: calc(var(--mean) * 1.4) solid var(--night-text);
+}
+
+.hist__mean--key {
+  position: static;
+  display: inline-block;
+  margin: 0 var(--sp-1) 0 0;
+}
+
+.hist__axis {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-left: var(--hist-gutter);
+  padding-top: var(--sp-3);
+  font-size: var(--fs-sm);
+  text-align: center;
+}
+
+.hist__zero {
+  color: var(--night-muted);
+  font-weight: 400;
+}
+
+.hist__poles {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-left: var(--hist-gutter);
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  white-space: nowrap;
+}
+
+/* ---------- 分布（職種ごとの小さい図） ---------- */
+.mini {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  padding: var(--sp-2) var(--sp-3);
+}
+
+.mini__stat {
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  white-space: nowrap;
+}
+
+.mini__stat b {
+  color: var(--night-text);
+}
+
+.mini__plot {
+  grid-column: 1 / -1;
+  margin-top: var(--sp-1);
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  height: var(--mini-h);
+  border-bottom: var(--rule) solid var(--night-rule);
+}
+
+.mini__bar {
+  width: min(100% - var(--sp-1), var(--bar-w-mini));
+  min-height: var(--rule-bold);
+  border-radius: calc(var(--bar-r) - 1px) calc(var(--bar-r) - 1px) 0 0;
+  background: var(--tone);
+}
+
+.mini__axis {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  font-weight: 400;
+  line-height: var(--lh-one);
+  text-align: center;
+}
+
+.mini__axis > :nth-child(2) {
+  grid-column: 3;
+}
+
+.mini__axis > :nth-child(3) {
+  grid-column: 7;
+}
+
+/* ---------- 強度ごとの語 ---------- */
+.lex {
+  display: grid;
+}
+
+.lex__row {
+  display: grid;
+  grid-template-columns: var(--col-value) minmax(0, 1fr);
+  gap: var(--sp-3);
+  padding-block: var(--sp-2);
+  border-top: var(--rule) solid var(--night-line);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-label);
+}
+
+.lex__row dt {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.lex__chip {
+  width: var(--sp-2);
+  height: var(--sp-4);
+  border-radius: var(--radius);
+  background: var(--tone);
+}
+
+.lex__cond {
+  color: var(--night-muted);
+}
+
+/* ---------- 表で見る ---------- */
+.vt {
+  border-block: var(--rule) solid var(--night-line);
+}
+
+.vt summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-lg);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.vt__scroll {
+  overflow-x: auto;
+  padding-bottom: var(--sp-3);
+}
+
+.vt table {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-label);
+}
+
+.vt th,
+.vt td {
+  padding: var(--sp-1) var(--sp-3) var(--sp-1) 0;
+  border-bottom: var(--rule) solid var(--night-line);
+  white-space: nowrap;
+}
+
+.vt td,
+.vt thead th + th {
+  text-align: right;
+}
+
+.vt thead th {
+  color: var(--night-muted);
+  font-weight: 400;
+}
+
+/* ---------- 凡例と注釈（盤の外、用紙の上） ---------- */
+.memo {
+  display: grid;
+  gap: var(--sp-4);
+  padding-top: var(--sp-7);
+}
+
+.memo__title {
+  font-size: var(--fs-lg);
+}
+
+.memo__list {
+  display: grid;
+  border-bottom: var(--rule) solid var(--color-border);
+}
+
+.memo__list > div {
+  display: grid;
+  gap: var(--sp-0);
+  padding-block: var(--sp-3);
+  border-top: var(--rule) solid var(--color-border);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
+}
+
+.memo__list dt {
+  font-weight: 700;
+}

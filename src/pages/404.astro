@@ -1,20 +1,15 @@
 ---
 // 見つからないページ。どの深さの URL から配信されるか分からないので、根からのパスでリンクする。
 import Base from '../layouts/Base.astro';
-import TerrainMap from '../components/TerrainMap.astro';
 import { BASE_PATH } from '../lib/site';
 ---
 
-<Base title="ページが見つかりません" description="お探しのページは見つかりませんでした。" styles={['map']} rootAbsolute>
+<Base title="ページが見つかりません" description="お探しのページは見つかりませんでした。" rootAbsolute>
   <div class="lost wrap">
     <div class="lost__text">
       <h1>ページが見つかりません</h1>
-      <p>URL が変わったか、入力に誤りがあるかもしれません。観測図に戻るか、索引図から職種を選んでください。</p>
-      <p><a href={BASE_PATH}>観測図へ戻る</a></p>
+      <p>URL が変わったか、入力に誤りがあるかもしれません。</p>
+      <p><a href={BASE_PATH}>図表へ戻る</a></p>
     </div>
-    <figure class="lost__map">
-      <figcaption class="fine">索引図（職種の一覧）</figcaption>
-      <TerrainMap root={BASE_PATH} variant="index" idPrefix="lost" />
-    </figure>
   </div>
 </Base>

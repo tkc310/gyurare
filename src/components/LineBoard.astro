@@ -1,0 +1,156 @@
+---
+// 月次の推移。横は月、縦は恐怖度（指数 B）。職種ごとに 1 本の線。
+// 線は SVG（横だけ伸び縮みし、線の太さは変わらない）。点、目盛り、名札は HTML で重ねる。
+// 月と職種の選択はラジオボタンと CSS だけで切り替える（lib/charts.ts の stateCss）。
+import { Y_MAX, Y_TICKS, VIEW_W, deltaOf, deltaText, endTags, jobs, jobsByLatest, lastMonth, leftOf, months, sample, topOf, traces } from '../lib/charts';
+
+const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
+// 年の帯。同じ年の月をまとめる。
+const years = months.reduce<Array<{ year: number; span: number }>>((list, month) => {
+  const last = list.at(-1);
+  if (last && last.year === month.year) last.span += 1;
+  else list.push({ year: month.year, span: 1 });
+  return list;
+}, []);
+const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'データ不足'}`).join('、');
+---
+
+<section class="card" id="trend" aria-labelledby="trend-h">
+  <header class="card__head">
+    <h2 id="trend-h">月次の推移</h2>
+    <p class="card__unit">線の高さ = 恐怖度（指数 B）</p>
+    <span class="stamp">{sample.label}</span>
+  </header>
+
+  <div class="line">
+    <div class="line__plot">
+      <svg class="line__svg" viewBox={`0 0 ${VIEW_W} ${Y_MAX}`} preserveAspectRatio="none" role="img" aria-label={`職種ごとの月次の恐怖度。${sample.label}。${lastMonth.text}は、${summary}。`}>
+        <defs>
+          {
+            jobs.map((job) => (
+              <linearGradient id={`wash-${job.id}`} data-j={job.id} x1="0" y1="0" x2="0" y2="1">
+                <stop class="line__wash-top" offset="0" />
+                <stop class="line__wash-end" offset="1" />
+              </linearGradient>
+            ))
+          }
+        </defs>
+        {Y_TICKS.map((tick) => <line class:list={['line__grid', tick === 0 && 'line__grid--base']} x1="0" x2={VIEW_W} y1={Y_MAX - tick} y2={Y_MAX - tick} />)}
+        {traces.map((trace) => <path class="line__area" data-j={trace.job.id} d={trace.area} fill={`url(#wash-${trace.job.id})`} />)}
+        {traces.map((trace) => <path class="line__path" data-j={trace.job.id} d={trace.line} />)}
+      </svg>
+      {Y_TICKS.filter((tick) => tick > 0).map((tick) => <span class="line__ytick num" style={`top:${pct(topOf(tick))}`} aria-hidden="true">{tick}</span>)}
+      {months.map((month) => <i class:list={['line__cross', month.k === lastMonth.k && 'dflt']} data-m={month.k} style={`left:${pct(leftOf(month.k))}`} />)}
+      {
+        jobs.flatMap((job) =>
+          job.values.map((value, k) =>
+            value === null ? null : <i class:list={['line__dot', k === lastMonth.k && 'dflt']} data-m={k} data-j={job.id} style={`left:${pct(leftOf(k))};top:${pct(topOf(value))}`} />,
+          ),
+        )
+      }
+      {traces.flatMap((trace) => trace.lone.map((k) => <i class="line__end line__end--lone" data-j={trace.job.id} style={`left:${pct(leftOf(k))};top:${pct(topOf(trace.job.values[k]!))}`} />))}
+      {jobs.map((job) => job.latest !== null && <i class="line__end" data-j={job.id} style={`left:${pct(leftOf(lastMonth.k))};top:${pct(topOf(job.latest))}`} />)}
+      {
+        months.map((month) => (
+          <label class="line__col" for={`m-${month.k}`} style={`left:${pct((month.k / months.length) * 100)};width:${pct(100 / months.length)}`}>
+            <span class="vh">{month.text}の値を読む</span>
+          </label>
+        ))
+      }
+      <div class="line__tags" aria-hidden="true">
+        {
+          endTags.map((tag) => (
+            <span class="line__tag" data-j={tag.job.id} style={`top:${pct(tag.top)}`}>
+              <i class="key" />
+              {tag.job.short}
+              <b class="num">{tag.job.latest}</b>
+            </span>
+          ))
+        }
+      </div>
+    </div>
+
+    <fieldset class="line__x">
+      <legend class="vh">読む月を選ぶ</legend>
+      {
+        months.map((month) => (
+          <div class="line__month">
+            <input class="vh pick__month" type="radio" name="m" id={`m-${month.k}`} checked={month.k === lastMonth.k} />
+            <label class="line__tick" for={`m-${month.k}`}>
+              <span class="num">{month.month}</span>
+              <span class="vh">月（{month.year}年）</span>
+            </label>
+          </div>
+        ))
+      }
+    </fieldset>
+    <div class="line__years num" aria-hidden="true">
+      {years.map((year) => <span style={`grid-column:span ${year.span}`}>{year.span > 1 ? year.year : `’${String(year.year).slice(2)}`}</span>)}
+    </div>
+  </div>
+
+  <div class="read">
+    <p class="read__when">
+      <span class="read__stack">
+        {months.map((month) => <b class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>{month.text}</b>)}
+      </span>
+      <span class="read__hint">月の数字をタップすると、読む月が変わります。</span>
+    </p>
+    <ul class="read__list" role="list">
+      {
+        jobsByLatest.map((job) => (
+          <li>
+            <label class="tile" for={`j-${job.id}`} data-j={job.id}>
+              <span class="tile__name"><i class="key" />{job.short}</span>
+              <span class="tile__value num read__stack">
+                {
+                  months.map((month) => {
+                    const value = job.values[month.k] ?? null;
+                    return (
+                      <span class:list={[month.k === lastMonth.k && 'dflt', value === null && 'tile__none']} data-m={month.k}>
+                        {value ?? '不足'}
+                      </span>
+                    );
+                  })
+                }
+              </span>
+              <span class="tile__delta read__stack">
+                {
+                  months.map((month) => (
+                    <span class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>
+                      前月比 <b class="num">{deltaText(deltaOf(job, month.k))}</b>
+                    </span>
+                  ))
+                }
+              </span>
+            </label>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <details class="vt">
+    <summary>数値を表で見る</summary>
+    <div class="vt__scroll" tabindex="0" role="region" aria-label="月次の恐怖度の表">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">月</th>
+            {jobs.map((job) => <th scope="col">{job.short}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            months.map((month) => (
+              <tr>
+                <th scope="row" class="num">{month.id}</th>
+                {jobs.map((job) => <td class="num">{job.values[month.k] ?? '不足'}</td>)}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>

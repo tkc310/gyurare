@@ -4,10 +4,8 @@
 import Base from '../layouts/Base.astro';
 import { categoriesByStrength, currentWeek, dummyWeeks, previousMeasuredWeek, ranking, scoring } from '../lib/data';
 import { dateTime, indexText, signed, spanDays, zoneLabel } from '../lib/format';
-import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
 
-const root = rootFrom(Astro.url.pathname);
 const week = currentWeek;
 const limit = week.sampling.limitPerJob;
 const rankedJobs = ranking.filter((job) => job.rank !== null);
@@ -189,7 +187,7 @@ const limits = [
             {ranking.map((job) => (
               <tr role="row">
                 <th role="rowheader" scope="row">
-                  <a href={`${root}jobs/${job.id}/`}>{job.displayName}</a>
+                  {job.displayName}
                   {job.rank === null && <span class="tag tag--dashed ab__tag">データ不足</span>}
                 </th>
                 <td role="cell" class="r">
@@ -335,7 +333,7 @@ const limits = [
           {!previousMeasuredWeek && (
             <div>
               <dt>前週比</dt>
-              <dd set:html={figures('前週の実測は同梱していません。そのため、ランキングの前週比は「—」です。')} />
+              <dd set:html={figures('前週の実測は同梱していません。そのため、前週比は出していません。')} />
             </div>
           )}
         </dl>

@@ -1,6 +1,0 @@
-/* 図の別案: 560px 以上。 */
-
-.shelf__weeks {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-

@@ -1,13 +1,13 @@
-/* 印刷。ナビを外し、図と表が途中で切れないようにする。 */
+/* 印刷。ナビと職種の選択を外し、図が途中で切れないようにする。 */
 
 .skip,
-.nav {
+.nav,
+.pick {
   display: none;
 }
 
-.obs__figure,
-.rank__row,
-.claims__col {
+.card,
+.memo__list > div {
   break-inside: avoid;
 }
 
