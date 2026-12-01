@@ -1,9 +1,10 @@
 ---
-// トップ。図は 2 つだけ: 月次の推移（折れ線）と、4 象限の分布。
+// トップ。図は 3 つ: 月次のギュられ進捗（折れ線）、4 象限の分布、語の大きさ。
 // どちらも data/samples/charts.json の人工の値で描く。職種の選択は 2 つの図に共通。
 import Base from '../layouts/Base.astro';
 import LineBoard from '../components/LineBoard.astro';
 import ScatterBoard from '../components/ScatterBoard.astro';
+import CloudBoard from '../components/CloudBoard.astro';
 import { jobs, playCss, sample, stateCss } from '../lib/charts';
 import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
@@ -12,7 +13,7 @@ const root = rootFrom(Astro.url.pathname);
 const description = `X の日本語投稿から、AI による失職の語られ方を職種別に観測しています。失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価した図表です。失業率ではありません。図の値は${sample.label}です。`;
 ---
 
-<Base title="月次のギュられ進捗とギュられ分布" description={description} styles={['charts']} current="home" home>
+<Base title="AI による失職の語られ方の観測" description={description} styles={['charts']} current="home" home>
   <style is:inline set:html={stateCss} />
   <style is:inline media="(prefers-reduced-motion: no-preference)" set:html={playCss} />
   <div class="viz">
@@ -43,6 +44,7 @@ const description = `X の日本語投稿から、AI による失職の語られ
     <div class="viz__cards wrap">
       <LineBoard />
       <ScatterBoard />
+      <CloudBoard />
     </div>
   </div>
 
@@ -62,8 +64,12 @@ const description = `X の日本語投稿から、AI による失職の語られ
         <dd set:html={figures('十字は 1 年間の全職種の平均です。右上ほど、多く、強く語られています。月の数字か「再生」で、過去 1 年の動きを見られます。')} />
       </div>
       <div>
+        <dt>ギュられワード</dt>
+        <dd set:html={figures('全職種を合わせて、語ごとに投稿の件数を数えた図です。文字が大きいほど件数が多く、色は語の重み（赤が +4、緑が打ち消す語）です。')} />
+      </div>
+      <div>
         <dt>色</dt>
-        <dd>職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。</dd>
+        <dd>折れ線と分布の色は職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。</dd>
       </div>
       <div>
         <dt>不足</dt>

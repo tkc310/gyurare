@@ -17,7 +17,8 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
 
 <section class="card" id="trend" aria-labelledby="trend-h">
   <header class="card__head">
-    <h2 id="trend-h">月次のギュられ進捗</h2>
+    <p class="card__no num">FIG.01</p>
+    <h2 id="trend-h"><span class="card__t card__t--sm">月次の</span><span class="card__t card__t--lg">ギュられ進捗</span></h2>
     <p class="card__unit">線の高さ = ギュられ度</p>
     <span class="stamp">{sample.label}</span>
   </header>

@@ -1,0 +1,96 @@
+---
+// 語の大きさの図。職種をまたいで数えた語ごとの件数を、文字の大きさで見せる。
+// 位置は動かさず、月が変わると大きさだけが変わる。月の選択と再生は、ほかの図と共通。
+import { cloud, cloudByCount, lastMonth, months, sample, toneOf, weightText } from '../lib/charts';
+
+const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
+const tones = [4, 3, 2, 1, -1, -2];
+const top = cloudByCount.slice(0, 5).map((word) => `${word.label} ${word.counts.at(-1)} 件`).join('、');
+---
+
+<section class="card" id="words" aria-labelledby="words-h">
+  <header class="card__head">
+    <p class="card__no num">FIG.03</p>
+    <h2 id="words-h"><span class="card__t card__t--lg">ギュられ</span><span class="card__t card__t--sm">ワード</span></h2>
+    <p class="card__unit">文字の大きさ = その語を含む投稿の件数</p>
+    <span class="stamp">{sample.label}</span>
+  </header>
+  <p class="card__sub">全職種の投稿を合わせて、語ごとに数えた想定です。色は語の重みです。</p>
+
+  <div class="play-scope wcw">
+    <div class="sc__bar">
+      <p class="sc__when">
+        <span class="read__stack">
+          {months.map((month) => <b class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>{month.text}</b>)}
+        </span>
+      </p>
+      <label class="chip play" for="play">
+        <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
+        <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
+      </label>
+    </div>
+    <div class="wcw__body">
+    <div class="wc" role="img" aria-label={`語ごとの件数。${sample.label}。${lastMonth.text}に多い語は、${top}。`} style={`aspect-ratio:${Math.round(cloud.ratio * 1000) / 1000}`}>
+      {
+        cloud.words.map((word) => (
+          <span class:list={['wc__w', `tone-${toneOf(word.weight)}`, word.vertical && 'wc__w--v']} data-w={word.i} style={`left:${pct(word.left)};top:${pct(word.top)};font-size:${Math.round(word.size * 100) / 100}cqw`} aria-hidden="true">
+            {word.label}
+          </span>
+        ))
+      }
+    </div>
+    <ol class="wc__top">
+      {
+        cloudByCount.slice(0, 10).map((word) => (
+          <li class={`tone-${toneOf(word.weight)}`}>
+            <span class="wc__topword">{word.label}</span>
+            <span class="read__stack num">
+              {word.counts.map((count, k) => <b class:list={[k === lastMonth.k && 'dflt']} data-m={k}>{count}</b>)}
+            </span>
+          </li>
+        ))
+      }
+    </ol>
+    </div>
+    <ul class="wc__key" role="list">
+      {tones.map((weight) => <li><i class={`wc__chip tone-${toneOf(weight)}`} /><span class="num">{weightText(weight)}</span></li>)}
+      <li class="wc__keynote">語の重み</li>
+    </ul>
+    <div class="sc__months">
+      {
+        months.map((month) => (
+          <label class="sc__mtick" for={`m-${month.k}`} data-mk={month.k}>
+            <span class="num">{month.month}</span>
+            <span class="vh">月（{month.year}年）の語を見る</span>
+          </label>
+        ))
+      }
+    </div>
+  </div>
+
+  <details class="vt">
+    <summary>数値を表で見る</summary>
+    <div class="vt__scroll" tabindex="0" role="region" aria-label="語ごと、月ごとの件数の表">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">語</th>
+            <th scope="col">重み</th>
+            {months.map((month) => <th scope="col" class="num">{month.id}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {
+            cloudByCount.map((word) => (
+              <tr>
+                <th scope="row">{word.label}</th>
+                <td class="num">{weightText(word.weight)}</td>
+                {word.counts.map((count) => <td class="num">{count}</td>)}
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>

@@ -3,13 +3,13 @@
 
 :root {
   /* 盤の色 */
-  --night: #151A18; /* 盤の地 */
-  --night-top: #1C2421; /* 盤の上端（地へ向けて沈む） */
-  --night-raise: #1E2623; /* 盤の上の札 */
-  --night-line: #2B3430; /* 目盛りの線 */
-  --night-rule: #3D4843; /* 基線と枠 */
-  --night-text: #F2F3EF;
-  --night-muted: #A9B1AC;
+  --night: #000000; /* 盤の地 */
+  --night-top: #000000; /* 盤の上端（地へ向けて沈む） */
+  --night-raise: #0D0D0D; /* 盤の上の札 */
+  --night-line: #262624; /* 目盛りの線 */
+  --night-rule: #4A4A46; /* 基線と枠 */
+  --night-text: #F3F1EA;
+  --night-muted: #A9A8A1;
   /* 職種の線。並びは固定で、職種が減っても色は変えない。 */
   --series-1: #338CED;
   --series-2: #E76624;
@@ -19,7 +19,13 @@
   --series-6: #0AAC23;
   --series-7: #9887EF;
   --series-8: #EB6263;
-  --tone-p3: #D9A93B; /* 琥珀。右上の領域の淡い地 */
+  /* 合図の色。語の重みと、図の飾りに使う。 */
+  --sig-red: #F0342B; /* +4。右上の領域の淡い地 */
+  --sig-orange: #FF7A1A; /* +3。選択、十字、図の番号 */
+  --sig-amber: #F5B81C; /* +2 */
+  --sig-white: #F3F1EA; /* +1 */
+  --sig-green: #6BE34A; /* −1。再生 */
+  --sig-dim: #7E8C7B; /* −2 */
 
   /* 寸法 */
   --plot-h: 18.75rem; /* 折れ線の図の高さ */
@@ -47,7 +53,7 @@
 /* ---------- 盤 ---------- */
 .viz {
   padding-bottom: var(--sp-7);
-  background: linear-gradient(to bottom, var(--night-top), var(--night) 30rem);
+  background: var(--night);
   color: var(--night-text);
 }
 
@@ -63,8 +69,8 @@
 
 .viz__lede {
   font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 700;
+  font-size: var(--fs-xl);
+  font-weight: 900;
   line-height: var(--lh-tight);
 }
 
@@ -126,24 +132,25 @@
 
 .chip {
   flex: none;
+  font-family: var(--font-display);
   display: inline-flex;
   align-items: center;
   gap: var(--sp-2);
   min-height: var(--chip-h);
   padding-inline: var(--sp-3);
   border: var(--rule) solid var(--night-rule);
-  border-radius: var(--pill);
+  border-radius: 0;
   background: var(--night-raise);
   font-size: var(--fs-sm);
-  font-weight: 700;
+  font-weight: 900;
   line-height: var(--lh-one);
   white-space: nowrap;
   cursor: pointer;
 }
 
 .pick__any:checked + .chip {
-  border-color: var(--night-text);
-  background: var(--night-text);
+  border-color: var(--sig-orange);
+  background: var(--sig-orange);
   color: var(--night);
 }
 
@@ -156,6 +163,7 @@
 /* ---------- 図の枠 ---------- */
 .card {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-4);
   min-width: 0;
   scroll-margin-top: var(--sp-8);
@@ -166,11 +174,36 @@
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--sp-1) var(--sp-3);
+  padding-top: var(--sp-2);
+  border-top: var(--rule-heavy) solid var(--sig-orange);
 }
 
-.card__head h2 {
+.card__no {
   flex: 0 0 100%;
+  color: var(--sig-orange);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.12em;
+}
+
+/* 図の名前。極太明朝を長体にかけ、大小 2 段に組む。 */
+.card__head h2 {
+  flex: 0 0 calc(100% / var(--jam));
+  min-width: 0;
+  display: grid;
+  white-space: nowrap;
+  width: calc(100% / var(--jam));
+  margin-bottom: var(--sp-2);
+  line-height: var(--lh-one);
+  transform: scaleX(var(--jam));
+  transform-origin: left center;
+}
+
+.card__t--sm {
   font-size: var(--fs-2xl);
+}
+
+.card__t--lg {
+  font-size: clamp(var(--fs-4xl), 16vw, 5.5rem);
 }
 
 .card__unit {
@@ -352,7 +385,7 @@
 }
 
 .pick__month:checked + .line__tick .num {
-  background: var(--night-text);
+  background: var(--sig-orange);
   color: var(--night);
   font-weight: 700;
 }
@@ -428,6 +461,7 @@
 }
 
 .tile__name {
+  font-family: var(--font-display);
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -492,13 +526,15 @@
 }
 
 .sc__when b {
+  font-weight: 900;
   font-family: var(--font-display);
   font-size: var(--fs-xl);
   line-height: var(--lh-tight);
 }
 
 .play {
-  border-color: var(--night-muted);
+  border-color: var(--sig-green);
+  color: var(--sig-green);
 }
 
 .play__stop {
@@ -551,7 +587,7 @@
   min-width: var(--tap-sm);
   height: var(--tap-sm);
   border-radius: var(--pill);
-  background: color-mix(in srgb, var(--night-text) calc(var(--sel, 0) * 100%), transparent);
+  background: color-mix(in srgb, var(--sig-orange) calc(var(--sel, 0) * 100%), transparent);
   color: color-mix(in srgb, var(--night) calc(var(--sel, 0) * 100%), var(--night-muted));
   font-size: var(--fs-sm);
 }
@@ -606,7 +642,7 @@
 .sc__zone--tr {
   inset: 0 0 calc(100% - var(--cy)) var(--cx);
   justify-content: flex-end;
-  background: linear-gradient(to top right, transparent 30%, color-mix(in oklab, var(--tone-p3) 16%, transparent));
+  background: linear-gradient(to top right, transparent 30%, color-mix(in oklab, var(--sig-red) 22%, transparent));
   color: var(--night-text);
   text-align: right;
 }
@@ -650,7 +686,7 @@
 /* 十字。全職種の平均。 */
 .sc__cross {
   position: absolute;
-  background: var(--night-muted);
+  background: var(--sig-orange);
 }
 
 .sc__cross--v {
@@ -723,6 +759,7 @@
 }
 
 .sc__name {
+  font-family: var(--font-display);
   position: absolute;
   left: 50%;
   top: 50%;
@@ -755,6 +792,86 @@
   width: var(--sp-2);
   height: var(--sp-2);
   border-radius: 50%;
+}
+
+/* ---------- 語の大きさ ---------- */
+.wcw {
+  display: grid;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/* 図の幅を基準に、文字の大きさを決める（cqw）。位置は動かさず、scale だけを変える。 */
+.wc {
+  container-type: inline-size;
+  position: relative;
+  width: 100%;
+  max-width: var(--measure-wide);
+  border-block: var(--rule) solid var(--night-rule);
+  overflow: hidden;
+}
+
+.wc__w {
+  position: absolute;
+  translate: -50% -50%;
+  color: var(--tone);
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: var(--lh-one);
+  white-space: nowrap;
+  will-change: scale;
+}
+
+.wc__w--v {
+  writing-mode: vertical-rl;
+}
+
+.tone-p4 { --tone: var(--sig-red); }
+
+.tone-p3 { --tone: var(--sig-orange); }
+
+.tone-p2 { --tone: var(--sig-amber); }
+
+.tone-p1 { --tone: var(--sig-white); }
+
+.tone-n1 { --tone: var(--sig-green); }
+
+.tone-n2 { --tone: var(--sig-dim); }
+
+.wcw__body {
+  display: grid;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+
+/* 件数の多い 10 語。広い画面だけに出す（狭い画面では、下の表で読める）。 */
+.wc__top {
+  display: none;
+}
+
+.wc__key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-1) var(--sp-3);
+  list-style: none;
+  font-size: var(--fs-tag);
+}
+
+.wc__key li {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-1);
+}
+
+.wc__chip {
+  width: var(--sp-3);
+  height: var(--sp-3);
+  background: var(--tone);
+}
+
+.wc__keynote {
+  color: var(--night-muted);
 }
 
 /* ---------- 語の重み ---------- */
@@ -859,7 +976,7 @@
 }
 
 .memo__title {
-  font-size: var(--fs-lg);
+  font-size: var(--fs-2xl);
 }
 
 .memo__list {
@@ -877,5 +994,8 @@
 }
 
 .memo__list dt {
-  font-weight: 700;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: var(--fs-md);
+  font-weight: 900;
 }

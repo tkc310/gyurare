@@ -339,6 +339,92 @@ export const lexiconSize = sum(scoring.lexicon.bands.map((band) => band.terms.le
 // ---------- 選択の状態（CSS だけで切り替える） ----------
 // 職種と月はラジオボタンで選ぶ。:has() で選択を読み、線と点の強調、月の読み値を切り替える。
 // :has() の無いブラウザでは、最初の状態（すべての職種、最新の月）のまま読める。
+// ---------- 語の大きさ ----------
+// 職種をまたいで数えた、語ごとの件数。文字の大きさが件数を表す。位置は 1 年間で最大の大きさのときに重ならないよう、ビルド時に決めて動かさない。
+// 月が変わると、文字はその場で大きさだけを変える。
+
+export interface CloudWord {
+  i: number;
+  term: string;
+  label: string;
+  weight: number;
+  counts: number[];
+  /** 最大のときの文字の大きさ（図の幅に対する割合、cqw）。 */
+  size: number;
+  /** 中心の位置（%）。 */
+  left: number;
+  top: number;
+  vertical: boolean;
+  /** 月ごとの倍率（最大のときを 1 とする）。 */
+  scales: number[];
+}
+
+const CLOUD_W = 358; // 割り付けの基準の幅（px 相当）
+/** 件数から文字の大きさ。面積がおよそ件数に比例するよう、平方根を取る。 */
+const sizeOf = (count: number): number => 10 + 3.1 * Math.sqrt(count);
+const widthOf = (text: string): number => sum([...text].map((ch) => (ch.codePointAt(0)! < 0x2000 ? 0.62 : 1)));
+
+export const cloud: { words: CloudWord[]; ratio: number } = (() => {
+  const known = new Set(scoring.lexicon.bands.flatMap((band) => band.terms));
+  type Box = [number, number, number, number];
+  const hit = (a: Box, b: Box): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const items = raw.words.map((word, i) => {
+    if (!known.has(word.term)) fail(`words[${i}].term「${word.term}」が data/scoring.json の語にありません`);
+    if (word.counts.length !== months.length) fail(`words[${i}].counts は ${months.length} 個にしてください`);
+    const label = 'label' in word && typeof word.label === 'string' ? word.label : word.term;
+    const max = sizeOf(Math.max(...word.counts));
+    return { i, term: word.term, label, weight: word.weight, counts: word.counts, max };
+  });
+  const order = [...items].sort((a, b) => b.max - a.max);
+  const placed: Box[] = [];
+  const spots = new Map<number, { x: number; y: number; vertical: boolean }>();
+  order.forEach((item, n) => {
+    // 3 つに 1 つは縦に組む（いちばん大きい語は横）。
+    const vertical = n % 3 === 2;
+    const long = widthOf(item.label) * item.max * 1.04 + 6;
+    const short = item.max * 1.12 + 4;
+    const [w, h] = vertical ? [short, long] : [long, short];
+    for (let t = 0; t < 4000; t += 1) {
+      const angle = t * 0.35;
+      const radius = t * 0.42;
+      const x = CLOUD_W / 2 + radius * Math.cos(angle) * 0.8;
+      const y = radius * Math.sin(angle) * 1.25;
+      const box: Box = [x - w / 2, y - h / 2, x + w / 2, y + h / 2];
+      if (box[0] < 2 || box[2] > CLOUD_W - 2) continue;
+      if (placed.some((other) => hit(box, other))) continue;
+      placed.push(box);
+      spots.set(item.i, { x, y, vertical });
+      return;
+    }
+    fail(`語「${item.label}」を図に置けませんでした`);
+  });
+  const top = Math.min(...placed.map((box) => box[1])) - 4;
+  const bottom = Math.max(...placed.map((box) => box[3])) + 4;
+  const height = bottom - top;
+  return {
+    ratio: CLOUD_W / height,
+    words: items.map((item) => {
+      const spot = spots.get(item.i)!;
+      return {
+        i: item.i,
+        term: item.term,
+        label: item.label,
+        weight: item.weight,
+        counts: item.counts,
+        size: (item.max / CLOUD_W) * 100,
+        left: (spot.x / CLOUD_W) * 100,
+        top: ((spot.y - top) / height) * 100,
+        vertical: spot.vertical,
+        scales: item.counts.map((count) => sizeOf(count) / item.max),
+      };
+    }),
+  };
+})();
+/** 最新月の件数の多い順。 */
+export const cloudByCount: CloudWord[] = [...cloud.words].sort((a, b) => b.counts.at(-1)! - a.counts.at(-1)!);
+/** 語の色の段。重みで決める。 */
+export const toneOf = (weight: number): string => (weight < 0 ? `n${Math.min(2, -weight)}` : `p${Math.min(4, weight)}`);
+
 // 名前の側は、4 つの変数（自分の幅に対する割合と、点からの距離）で表す。月ごとに切り替えられる。
 const SIDE_VARS: Record<Side, string> = {
   r: '--nx:0%;--ny:-50%;--ox:1;--oy:0',
@@ -370,6 +456,9 @@ export const stateCss = [
   ...jobs.map((job, j) => `.sc__pt[data-j="${job.id}"]{${spotCss(spotsByMonth[lastMonth.k]![j]!)}}`),
   ...months.flatMap((month) => jobs.map((job, j) => `.viz:has(#m-${month.k}:checked) .sc__pt[data-j="${job.id}"]{${spotCss(spotsByMonth[month.k]![j]!)}}`)),
   ...months.map((month) => `.viz:has(#m-${month.k}:checked) .sc__mtick[data-mk="${month.k}"]{--sel:1}`),
+  // 語の大きさ。まず最新月、月を選ぶとその月の大きさへ。
+  ...cloud.words.map((word) => `.wc__w[data-w="${word.i}"]{scale:${r(word.scales.at(-1)!)}}`),
+  ...months.flatMap((month) => cloud.words.map((word) => `.viz:has(#m-${month.k}:checked) .wc__w[data-w="${word.i}"]{scale:${r(word.scales[month.k]!)}}`)),
 ].join('');
 
 // ---------- 再生（CSS のアニメーションだけ） ----------
@@ -417,7 +506,10 @@ export const playCss = [
   showFrames('sc-show', BEAT),
   showFrames('sc-show-last', BEAT + REST),
   ...jobs.map((job, j) => `@keyframes sc-${job.id}{${framesOf(j)}}`),
-  `.viz:has(#play:checked) .spread [data-m]{visibility:hidden;animation:sc-show ${PLAY_SECONDS}s linear infinite}`,
+  ...cloud.words.map((word) => `@keyframes wc-${word.i}{0%{scale:${r(word.scales[0]!)}}${months.map((month) => `${pctAt(stopAt(month.k))}{scale:${r(word.scales[month.k]!)}}`).join('')}to{scale:${r(word.scales.at(-1)!)}}}`),
+  ...cloud.words.map((word) => `.viz:has(#play:checked) .wc__w[data-w="${word.i}"]{animation:wc-${word.i} ${PLAY_SECONDS}s linear infinite}`),
+  '.wc__w{transition:scale var(--dur-move) var(--ease-move)}',
+  `.viz:has(#play:checked) .play-scope [data-m]{visibility:hidden;animation:sc-show ${PLAY_SECONDS}s linear infinite}`,
   ...months.map((month) => `.viz:has(#play:checked) .spread [data-m="${month.k}"]{animation-delay:${r(BEAT * month.k - PLAY_SECONDS)}s}`),
   `.viz:has(#play:checked) .spread [data-m="${lastMonth.k}"]{animation-name:sc-show-last}`,
   ...jobs.map((job) => `.viz:has(#play:checked) .sc__pt[data-j="${job.id}"]{animation:sc-${job.id} ${PLAY_SECONDS}s linear infinite}`),

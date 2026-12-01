@@ -38,7 +38,7 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 900;
   line-height: var(--lh-tight);
   letter-spacing: var(--ls-head);
   text-wrap: balance;
@@ -233,18 +233,47 @@ code {
 .masthead__name {
   font-family: var(--font-display);
   font-size: var(--fs-lg);
-  font-weight: 700;
+  font-weight: 900;
   line-height: var(--lh-tight);
-  letter-spacing: var(--ls-tag);
+  letter-spacing: 0;
   color: var(--color-text);
   text-decoration: none;
   white-space: nowrap;
 }
 
-/* トップでは図名（h1）を兼ねる。 */
+/* トップでは図名（h1）を兼ねる。極太明朝を長体にかけ、大きく組む。 */
 .masthead__name--sheet {
-  font-size: clamp(var(--fs-2xl), 8.5vw, var(--fs-4xl));
-  line-height: var(--lh-flat);
+  display: block;
+  width: calc(100% / var(--jam));
+  font-size: clamp(var(--fs-4xl), 15vw, 6.5rem);
+  line-height: var(--lh-one);
+  letter-spacing: 0;
+  transform: scaleX(var(--jam));
+  transform-origin: left center;
+}
+
+/* 最上部の帯。観測記録の見出し札。 */
+.masthead__file {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--sp-3);
+  padding-block: var(--sp-2);
+  border-bottom: var(--rule) solid var(--color-accent);
+  color: var(--color-accent);
+  font-size: var(--fs-tag);
+  letter-spacing: 0.12em;
+}
+
+.notice__mark {
+  display: inline-block;
+  margin-right: var(--sp-2);
+  padding: 0 var(--sp-2);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-display);
+  font-weight: 900;
+  line-height: var(--lh-label);
 }
 
 .nav__list {
@@ -270,7 +299,7 @@ code {
 }
 
 .notice {
-  border-block: var(--rule-bold) solid var(--color-text);
+  border-block: var(--rule) solid var(--color-accent);
   background: var(--color-surface);
 }
 
@@ -458,7 +487,7 @@ code {
 .colophon {
   margin-top: var(--sp-7);
   background: var(--color-surface);
-  border-top: var(--rule-bold) solid var(--color-text);
+  border-top: var(--rule) solid var(--color-accent);
 }
 
 .colophon__grid {

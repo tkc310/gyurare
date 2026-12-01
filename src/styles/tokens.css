@@ -1,20 +1,20 @@
 /* トークン。色とサイズはここだけで決める。値は DESIGN.md の tokens と同じ。 */
 /* design-nexus: keep R16 because the brief forbids font CDNs and a bundled face would carry its makers' names, so figures use DIN-style faces that ship with the OS (DIN Alternate, Bahnschrift, Roboto Condensed) and fall back to the system gothic */
 :root {
-  /* 色: 地形図の版と、地図帳の段彩から。 */
-  --color-bg: #F7F7F4; /* 用紙 */
-  --color-surface: #ECEBE7; /* 整飾の地 */
-  --color-text: #1D2320; /* 墨 */
-  --color-muted: #545D58; /* 薄墨。用紙と整飾の地の上だけ */
-  --color-accent: #185A95; /* 藍。リンク、現在地、フォーカス */
-  --color-on-accent: #F7F7F4;
-  --color-border: #BFBEB7; /* 罫 */
+  /* 色: 黒地に白の極太明朝。合図の色は橙（図の charts/all.css に赤・緑・琥珀）。 */
+  --color-bg: #000000; /* 地 */
+  --color-surface: #0D0D0D; /* 一段浮かせた地 */
+  --color-text: #F3F1EA; /* 文字 */
+  --color-muted: #A9A8A1; /* 補助の文字 */
+  --color-accent: #FF7A1A; /* 橙。リンク、現在地、フォーカス */
+  --color-on-accent: #000000;
+  --color-border: #3B3B38; /* 罫 */
   --color-tint-low: #D3F2BF; /* 段彩 0〜10 */
   --color-tint-mid: #EDA839; /* 段彩 40〜50 */
   --color-tint-high: #622A1C; /* 段彩 90〜100、等高線 */
 
-  /* 書体: どれも OS 同梱。外部から読み込まない。 */
-  --font-display: "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
+  /* 書体: 見出しは同梱の極太明朝（src/styles/fonts.css）。本文と数字は OS 同梱。外部からは読み込まない。 */
+  --font-display: "Kansoku Mincho", "Hiragino Mincho ProN", "Yu Mincho", "YuMincho", "Noto Serif CJK JP", "Noto Serif JP", serif;
   --font-body: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic", "Noto Sans CJK JP", "Noto Sans JP", Meiryo, sans-serif;
   --font-figure: "DIN Alternate", "Bahnschrift", "Roboto Condensed", "Hiragino Sans", "BIZ UDPGothic", "Yu Gothic", "Noto Sans CJK JP", sans-serif;
 
@@ -37,7 +37,8 @@
   --lh-figure: 1.1;
   --lh-one: 1;
   --ls-body: 0.03em;
-  --ls-head: 0.02em;
+  --ls-head: 0;
+  --jam: 0.84; /* 見出しの長体（横の縮み） */
   --ls-num: 0.01em;
   --ls-tag: 0.04em;
   --underline-offset: 0.22em;

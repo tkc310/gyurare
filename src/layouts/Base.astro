@@ -3,6 +3,7 @@
 // メディア条件は style 要素の media 属性で切り替え、配信物に at-rule を出さない。
 // 見出しの text-wrap: balance と、フォーカスの :focus-visible は src/styles/base/all.css にある。
 import tokensCss from '../styles/tokens.css?inline';
+import fontsCss from '../styles/fonts.css?raw';
 import hoverCss from '../styles/hover.css?inline';
 import motionCss from '../styles/motion.css?inline';
 import reduceCss from '../styles/reduce.css?inline';
@@ -37,7 +38,7 @@ const canonical = rootAbsolute ? null : absoluteUrl(pagePath);
 const ogImage = absoluteUrl('og.png') ?? `${root}og.png`;
 
 const sheets: Array<{ css: string; media?: string }> = [
-  { css: tokensCss + rampCss + cssFor('all') },
+  { css: fontsCss.replaceAll('__ROOT__', root) + tokensCss + rampCss + cssFor('all') },
   { css: cssFor('w560'), media: '(min-width: 35em)' },
   { css: cssFor('w768'), media: '(min-width: 48em)' },
   { css: cssFor('w1120'), media: '(min-width: 70em)' },
@@ -47,8 +48,8 @@ const sheets: Array<{ css: string; media?: string }> = [
   { css: reduceCss, media: '(prefers-reduced-motion: reduce)' },
   { css: printCss + cssFor('print'), media: 'print' },
 ].filter((sheet) => sheet.css !== '');
-// 本番では、外部への通信とスクリプトをブラウザ側でも禁じる。許すのは、埋め込みの CSS と同じオリジンの画像・取得だけ。
-const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'";
+// 本番では、外部への通信とスクリプトをブラウザ側でも禁じる。許すのは、埋め込みの CSS と、同じオリジンの画像・書体・取得だけ。
+const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'";
 ---
 
 <!doctype html>
@@ -61,8 +62,8 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
     {import.meta.env.PROD && <meta http-equiv="Content-Security-Policy" content={csp} />}
     {rootAbsolute && <meta name="robots" content="noindex" />}
     <meta name="referrer" content="no-referrer" />
-    <meta name="color-scheme" content="light" />
-    <meta name="theme-color" content="#F7F7F4" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#000000" />
     <meta name="format-detection" content="telephone=no" />
     <meta property="og:site_name" content={SITE_NAME} />
     <meta property="og:title" content={fullTitle} />
@@ -85,6 +86,7 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
   <body>
     <a class="skip" href="#main">本文へ移動</a>
     <header class="masthead">
+      <p class="masthead__file wrap num" aria-hidden="true"><span>GYURARE OBSERVATORY</span><span>OBSERVATION LOG</span></p>
       <div class="masthead__bar wrap">
         {home ? <h1 class="masthead__name masthead__name--sheet">{SITE_NAME}</h1> : <a class="masthead__name" href={root}>{SITE_NAME}</a>}
         <nav class="nav" aria-label="サイト内">
@@ -95,7 +97,7 @@ const csp = "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:
         </nav>
       </div>
       <div class="notice">
-        <p class="notice__text wrap">{NOTICE.lead}<strong>{NOTICE.strong}</strong></p>
+        <p class="notice__text wrap"><span class="notice__mark">注意</span>{NOTICE.lead}<strong>{NOTICE.strong}</strong></p>
       </div>
     </header>
     <main id="main">

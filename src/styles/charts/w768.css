@@ -13,12 +13,10 @@
 }
 
 .viz__lede {
-  font-size: var(--fs-xl);
+  font-size: var(--fs-2xl);
 }
 
-.card__head h2 {
-  flex: none;
-}
+
 
 .line__tags {
   position: absolute;
@@ -67,4 +65,35 @@
 .memo__list {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   column-gap: var(--sp-6);
+}
+
+.wcw__body {
+  grid-template-columns: minmax(0, 30rem) minmax(0, 1fr);
+  gap: var(--sp-7);
+  align-items: center;
+}
+
+.wc__top {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: top;
+}
+
+.wc__top li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-block: var(--sp-2);
+  border-bottom: var(--rule) solid var(--night-line);
+  font-size: var(--fs-lg);
+}
+
+.wc__topword {
+  color: var(--tone);
+  font-family: var(--font-display);
+  font-weight: 900;
 }

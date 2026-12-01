@@ -22,13 +22,14 @@ const latest = jobsByVolume.flatMap((job) => {
 
 <section class="card" id="spread" aria-labelledby="spread-h">
   <header class="card__head">
-    <h2 id="spread-h">ギュられ分布</h2>
+    <p class="card__no num">FIG.02</p>
+    <h2 id="spread-h"><span class="card__t card__t--lg">ギュられ</span><span class="card__t card__t--sm">分布</span></h2>
     <p class="card__unit">横 = ギュられ量、縦 = ギュられ度</p>
     <span class="stamp">{sample.label}</span>
   </header>
   <p class="card__sub">各職種、月に <span class="num">{classifiedPerJob}</span> 件を分類した想定。十字は、<span class="nowrap">1 年間の</span>全職種の平均です。</p>
 
-  <div class="spread">
+  <div class="spread play-scope">
     <div class="sc">
       <div class="sc__bar">
         <p class="sc__when">
