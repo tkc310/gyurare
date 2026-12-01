@@ -1,0 +1,92 @@
+{
+ "schemaVersion": 1,
+ "kind": "monthly-fill",
+ "startedAt": "2026-12-01T04:23:24Z",
+ "finishedAt": "2026-12-01T04:31:29Z",
+ "targetMonth": "2026-11",
+ "test": true,
+ "calls": {
+  "search_posts_all": 32,
+  "get_posts_counts_recent": 0
+ },
+ "cells": {
+  "attempted": 32,
+  "done": 32,
+  "failed": 0,
+  "expired": 0
+ },
+ "stopReason": "テスト実行のため 2026-11-01 の 32 マスで取得を打ち切り（callsPerRun 400 には未達、429 なし）",
+ "jobs": {
+  "writer": {
+   "cells": 4,
+   "fetched": 96,
+   "kept": 61,
+   "related": 21,
+   "saturated": 2,
+   "relatedRate": 0.344
+  },
+  "video": {
+   "cells": 4,
+   "fetched": 88,
+   "kept": 52,
+   "related": 16,
+   "saturated": 1,
+   "relatedRate": 0.308
+  },
+  "translator": {
+   "cells": 4,
+   "fetched": 25,
+   "kept": 16,
+   "related": 9,
+   "saturated": 0,
+   "relatedRate": 0.562
+  },
+  "designer": {
+   "cells": 4,
+   "fetched": 80,
+   "kept": 49,
+   "related": 24,
+   "saturated": 0,
+   "relatedRate": 0.49
+  },
+  "engineer": {
+   "cells": 4,
+   "fetched": 97,
+   "kept": 61,
+   "related": 14,
+   "saturated": 2,
+   "relatedRate": 0.23
+  },
+  "sales": {
+   "cells": 4,
+   "fetched": 45,
+   "kept": 17,
+   "related": 6,
+   "saturated": 0,
+   "relatedRate": 0.353
+  },
+  "office": {
+   "cells": 4,
+   "fetched": 76,
+   "kept": 45,
+   "related": 22,
+   "saturated": 0,
+   "relatedRate": 0.489
+  },
+  "callcenter": {
+   "cells": 4,
+   "fetched": 50,
+   "kept": 24,
+   "related": 6,
+   "saturated": 0,
+   "relatedRate": 0.25
+  }
+ },
+ "versions": {
+  "collection": 1,
+  "query": 1,
+  "scoring": null,
+  "rubric": 1
+ },
+ "classifier": "grok-bot"
+}

@@ -1,0 +1,351 @@
+{
+ "schemaVersion": 1,
+ "month": "2026-11",
+ "timezone": "Asia/Tokyo",
+ "kind": "measured",
+ "revision": 1,
+ "generatedAt": "2026-12-01T04:31:29Z",
+ "series": 1,
+ "versions": {
+  "collection": 1,
+  "query": 1,
+  "scoring": null,
+  "rubric": 1
+ },
+ "classifiers": [
+  "grok-bot"
+ ],
+ "inputs": {
+  "days": 30,
+  "cellsTotal": 960,
+  "cellsDone": 32,
+  "cellsExpired": 0,
+  "cellsFailed": 0,
+  "posts": 325
+ },
+ "jobMean": null,
+ "jobs": [
+  {
+   "id": "writer",
+   "classified": 61,
+   "related": 21,
+   "relatedRate": 0.344,
+   "indexA": 3.6,
+   "indexBRaw": 10.5,
+   "indexB": 10.5,
+   "sd": 19.6,
+   "ci95": [
+    2.1,
+    18.9
+   ],
+   "shrinkage": null,
+   "volume": 21,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "video",
+   "classified": 52,
+   "related": 16,
+   "relatedRate": 0.308,
+   "indexA": 3.8,
+   "indexBRaw": 12.5,
+   "indexB": 12.5,
+   "sd": 16.1,
+   "ci95": [
+    4.6,
+    20.4
+   ],
+   "shrinkage": null,
+   "volume": 14,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "translator",
+   "classified": 16,
+   "related": 9,
+   "relatedRate": 0.562,
+   "indexA": 5.0,
+   "indexBRaw": 8.9,
+   "indexB": 8.9,
+   "sd": 6.0,
+   "ci95": [
+    5.0,
+    12.8
+   ],
+   "shrinkage": null,
+   "volume": 0,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "designer",
+   "classified": 49,
+   "related": 24,
+   "relatedRate": 0.49,
+   "indexA": 5.9,
+   "indexBRaw": 12.1,
+   "indexB": 12.1,
+   "sd": 15.0,
+   "ci95": [
+    6.1,
+    18.1
+   ],
+   "shrinkage": null,
+   "volume": 16,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "engineer",
+   "classified": 61,
+   "related": 14,
+   "relatedRate": 0.23,
+   "indexA": 1.8,
+   "indexBRaw": 7.9,
+   "indexB": 7.9,
+   "sd": 10.5,
+   "ci95": [
+    2.4,
+    13.4
+   ],
+   "shrinkage": null,
+   "volume": 2,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "sales",
+   "classified": 17,
+   "related": 6,
+   "relatedRate": 0.353,
+   "indexA": 1.2,
+   "indexBRaw": 3.3,
+   "indexB": 3.3,
+   "sd": 8.2,
+   "ci95": [
+    -3.2,
+    9.9
+   ],
+   "shrinkage": null,
+   "volume": 0,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "office",
+   "classified": 45,
+   "related": 22,
+   "relatedRate": 0.489,
+   "indexA": 8.4,
+   "indexBRaw": 17.3,
+   "indexB": 17.3,
+   "sd": 18.8,
+   "ci95": [
+    9.4,
+    25.1
+   ],
+   "shrinkage": null,
+   "volume": 27,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  },
+  {
+   "id": "callcenter",
+   "classified": 24,
+   "related": 6,
+   "relatedRate": 0.25,
+   "indexA": 6.7,
+   "indexBRaw": 26.7,
+   "indexB": 26.7,
+   "sd": 32.0,
+   "ci95": [
+    1.0,
+    52.3
+   ],
+   "shrinkage": null,
+   "volume": 14,
+   "coverage": 0.033,
+   "status": "insufficient",
+   "ranked": false,
+   "rank": null,
+   "delta": null
+  }
+ ],
+ "words": [
+  {
+   "term": "かも",
+   "count": 11
+  },
+  {
+   "term": "なくなる",
+   "count": 9
+  },
+  {
+   "term": "残る",
+   "count": 6
+  },
+  {
+   "term": "代替",
+   "count": 5
+  },
+  {
+   "term": "将来",
+   "count": 5
+  },
+  {
+   "term": "奪われ",
+   "count": 4
+  },
+  {
+   "term": "失業",
+   "count": 3
+  },
+  {
+   "term": "置き換わ",
+   "count": 3
+  },
+  {
+   "term": "増えてい",
+   "count": 3
+  },
+  {
+   "term": "淘汰",
+   "count": 3
+  },
+  {
+   "term": "笑",
+   "count": 3
+  },
+  {
+   "term": "楽になっ",
+   "count": 2
+  },
+  {
+   "term": "いらなくなる",
+   "count": 2
+  },
+  {
+   "term": "廃業",
+   "count": 2
+  },
+  {
+   "term": "生き残れ",
+   "count": 2
+  },
+  {
+   "term": "生き残る",
+   "count": 2
+  },
+  {
+   "term": "奪う",
+   "count": 2
+  },
+  {
+   "term": "不安",
+   "count": 2
+  },
+  {
+   "term": "代替され",
+   "count": 2
+  },
+  {
+   "term": "心配",
+   "count": 1
+  },
+  {
+   "term": "仕事を失",
+   "count": 1
+  },
+  {
+   "term": "取って代わ",
+   "count": 1
+  },
+  {
+   "term": "危機感",
+   "count": 1
+  },
+  {
+   "term": "今後",
+   "count": 1
+  },
+  {
+   "term": "大丈夫",
+   "count": 1
+  },
+  {
+   "term": "消える",
+   "count": 1
+  },
+  {
+   "term": "効率化",
+   "count": 1
+  },
+  {
+   "term": "そのうち",
+   "count": 1
+  },
+  {
+   "term": "ｗ",
+   "count": 1
+  },
+  {
+   "term": "仕事はある",
+   "count": 1
+  },
+  {
+   "term": "オワコン",
+   "count": 1
+  },
+  {
+   "term": "増えた",
+   "count": 1
+  },
+  {
+   "term": "リスク",
+   "count": 1
+  },
+  {
+   "term": "怯えて",
+   "count": 1
+  },
+  {
+   "term": "いずれ",
+   "count": 1
+  },
+  {
+   "term": "職を失",
+   "count": 1
+  },
+  {
+   "term": "置き換え",
+   "count": 1
+  }
+ ],
+ "changes": [
+  "テスト実行（2026-12-01）: 2026-11-01 の 32 マスだけを取得。残り 928 マスは未取得（failed ではない）。全職種が最低件数 140 に届かずデータ不足",
+  "scoring.json に版番号が無いため versions.scoring は null"
+ ]
+}
