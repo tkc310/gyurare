@@ -1,4 +1,4 @@
-/* トップの 2 つの図（月次の推移、単語の強度の分布）。スマホの幅（320px〜）が基準。
+/* トップの 2 つの図（月次の推移、4 象限の分布）。スマホの幅（320px〜）が基準。
    図は暗い盤（夜の観測盤）に載せる。このページだけで使う色と寸法は、下の :root に置く。値は DESIGN.md と同じ。 */
 
 :root {
@@ -19,19 +19,14 @@
   --series-6: #0AAC23;
   --series-7: #9887EF;
   --series-8: #EB6263;
-  /* 棒。藍 = 打ち消す語、琥珀 = 不安や実害の語。強い語ほど明るい。 */
-  --tone-n1: #4E7BA6;
-  --tone-n2: #8CC0F0;
-  --tone-p1: #7A6A3C;
-  --tone-p2: #A98A3A;
-  --tone-p3: #D9A93B;
-  --tone-p4: #FFD27A;
+  --tone-p3: #D9A93B; /* 琥珀。右上の領域の淡い地 */
 
   /* 寸法 */
   --plot-h: 18.75rem; /* 折れ線の図の高さ */
-  --hist-h: 14rem; /* 分布の大きい図の高さ */
-  --mini-h: 4.5rem;
-  --hist-gutter: 1.75rem; /* 縦の目盛りの数字の幅 */
+  --sc-h: 21.25rem; /* 分布の図の高さ */
+  --sc-dot: 0.875rem;
+  --sc-off: 0.75rem; /* 点から名前まで */
+  --sc-diag: 0.4375rem;
   --line-gutter: 0rem; /* 右端の名札の幅（広い画面だけ） */
   --chip-h: 2.25rem;
   --tick-h: 2.25rem;
@@ -40,16 +35,11 @@
   --dot-end: 0.5rem;
   --key-w: 0.875rem;
   --key-h: 0.1875rem;
-  --bar-w: 1.5rem;
-  --bar-w-mini: 0.875rem;
-  --bar-r: 4px;
-  --mean: 0.375rem;
   --tile-fig: 1.75rem;
   --dim: 0.18; /* 選んでいない職種の濃さ */
 }
 
-[data-m]:not(.dflt),
-[data-big]:not(.dflt) {
+[data-m]:not(.dflt) {
   visibility: hidden;
 }
 
@@ -402,16 +392,14 @@
   font-size: var(--fs-sm);
 }
 
-.read__list,
-.multi {
+.read__list {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-2);
   list-style: none;
 }
 
-.tile,
-.mini {
+.tile {
   display: grid;
   border: var(--rule) solid var(--night-line);
   background: var(--night-raise);
@@ -427,8 +415,7 @@
   padding: var(--sp-2) var(--sp-3);
 }
 
-.tile__name,
-.mini__name {
+.tile__name {
   display: flex;
   align-items: center;
   gap: var(--sp-2);
@@ -468,81 +455,101 @@
   color: var(--night-text);
 }
 
-/* ---------- 分布（大きい図） ---------- */
-.strength__top,
-.strength__lex {
+/* 分布の一覧: 量と度を並べる。 */
+.tile__pair {
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  line-height: var(--lh-one);
+  white-space: nowrap;
+}
+
+.tile__pair b {
+  margin-left: var(--sp-0);
+  color: var(--night-text);
+  font-size: var(--fs-lg);
+}
+
+/* ---------- 4 象限の分布 ---------- */
+.spread {
   display: grid;
   gap: var(--sp-4);
   min-width: 0;
 }
 
-.strength__lex .card__h3 {
-  margin-top: var(--sp-2);
-}
-
-.hist {
+.sc {
   display: grid;
   gap: var(--sp-1);
 }
 
-.hist__stage {
-  display: grid;
-}
-
-.hist__panel {
-  grid-area: 1 / 1;
-  display: grid;
-  grid-template-rows: 1fr auto;
-  gap: var(--sp-5);
-}
-
-.hist__cap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  align-content: start;
-  gap: var(--sp-1) var(--sp-4);
-}
-
-.hist__name {
-  flex: 0 0 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-  font-family: var(--font-display);
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  line-height: var(--lh-tight);
-}
-
-.hist__stat {
+.sc__ytitle,
+.sc__xtitle {
   color: var(--night-muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-tag);
+  font-weight: 700;
+  line-height: var(--lh-label);
 }
 
-.hist__stat b {
-  color: var(--night-text);
-  font-size: var(--fs-md);
+.sc__xtitle {
+  text-align: right;
 }
 
-.hist__plot {
+.sc__plot {
   position: relative;
-  height: var(--hist-h);
+  height: var(--sc-h);
+  border: var(--rule) solid var(--night-rule);
 }
 
-.hist__grid {
+/* 4 つの領域。右上（量も度も高い）だけ、琥珀を淡く敷く。 */
+.sc__zone {
   position: absolute;
+  display: flex;
+  padding: var(--sp-1) var(--sp-2);
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
+  line-height: var(--lh-flat);
+}
+
+.sc__zone--tl {
+  inset: 0 calc(100% - var(--cx)) calc(100% - var(--cy)) 0;
+}
+
+.sc__zone--tr {
+  inset: 0 0 calc(100% - var(--cy)) var(--cx);
+  justify-content: flex-end;
+  background: linear-gradient(to top right, transparent 30%, color-mix(in oklab, var(--tone-p3) 16%, transparent));
+  color: var(--night-text);
+  text-align: right;
+}
+
+.sc__zone--bl {
+  inset: var(--cy) calc(100% - var(--cx)) 0 0;
+  align-items: flex-end;
+}
+
+.sc__zone--br {
+  inset: var(--cy) 0 0 var(--cx);
+  align-items: flex-end;
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.sc__grid {
+  position: absolute;
+}
+
+.sc__grid--y {
   inset-inline: 0;
   border-top: var(--rule) solid var(--night-line);
 }
 
-.hist__grid--base {
-  border-top-color: var(--night-rule);
+.sc__grid--x {
+  inset-block: 0;
+  border-left: var(--rule) solid var(--night-line);
 }
 
-.hist__grid .num {
+.sc__grid .num {
   position: absolute;
-  left: 0;
+  left: var(--sp-1);
   bottom: var(--sp-0);
   color: var(--night-muted);
   font-size: var(--fs-tag);
@@ -550,154 +557,167 @@
   line-height: var(--lh-one);
 }
 
-.hist__bars {
+/* 十字。全職種の平均。 */
+.sc__cross {
   position: absolute;
-  inset: 0 0 0 var(--hist-gutter);
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: var(--night-muted);
 }
 
-.hist__slot,
-.mini__slot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  height: 100%;
+.sc__cross--v {
+  inset: 0 auto 0 var(--cx);
+  width: var(--rule);
 }
 
-.hist__bar {
-  position: relative;
-  width: min(100% - var(--sp-2), var(--bar-w));
-  min-height: var(--rule-bold);
-  border-radius: var(--bar-r) var(--bar-r) 0 0;
-  background: linear-gradient(to bottom, var(--tone), color-mix(in oklab, var(--tone) 45%, var(--night)));
+.sc__cross--h {
+  inset: var(--cy) 0 auto 0;
+  height: var(--rule);
 }
 
-.hist__value {
+.sc__avg {
   position: absolute;
-  left: 50%;
-  bottom: 100%;
-  padding-bottom: var(--sp-1);
-  transform: translateX(-50%);
-  font-size: var(--fs-sm);
+  padding: var(--sp-0) var(--sp-1);
+  background: var(--night);
+  color: var(--night-muted);
+  font-size: var(--fs-tag);
   line-height: var(--lh-one);
-}
-
-.tone-n1 { --tone: var(--tone-n1); }
-
-.tone-n2 { --tone: var(--tone-n2); }
-
-.tone-p1 { --tone: var(--tone-p1); }
-
-.tone-p2 { --tone: var(--tone-p2); }
-
-.tone-p3 { --tone: var(--tone-p3); }
-
-.tone-p4 { --tone: var(--tone-p4); }
-
-/* 強度の平均。基線のすぐ下の三角。 */
-.hist__mean {
-  position: absolute;
-  top: calc(100% + var(--sp-0));
-  width: 0;
-  height: 0;
-  margin-left: calc(var(--mean) * -1);
-  border: var(--mean) solid transparent;
-  border-top: 0;
-  border-bottom: calc(var(--mean) * 1.4) solid var(--night-text);
-}
-
-.hist__mean--key {
-  position: static;
-  display: inline-block;
-  margin: 0 var(--sp-1) 0 0;
-}
-
-.hist__axis {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-left: var(--hist-gutter);
-  padding-top: var(--sp-3);
-  font-size: var(--fs-sm);
-  text-align: center;
-}
-
-.hist__zero {
-  color: var(--night-muted);
-  font-weight: 400;
-}
-
-.hist__poles {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--sp-2);
-  margin-left: var(--hist-gutter);
-  color: var(--night-muted);
-  font-size: var(--fs-tag);
   white-space: nowrap;
 }
 
-/* ---------- 分布（職種ごとの小さい図） ---------- */
-.mini {
-  grid-template-columns: minmax(0, 1fr);
-  align-items: baseline;
-  gap: var(--sp-1) var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
-}
-
-.mini__stat {
-  color: var(--night-muted);
-  font-size: var(--fs-tag);
-  white-space: nowrap;
-}
-
-.mini__stat b {
+.sc__avg b {
   color: var(--night-text);
 }
 
-.mini__plot {
-  grid-column: 1 / -1;
-  margin-top: var(--sp-1);
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  height: var(--mini-h);
-  border-bottom: var(--rule) solid var(--night-rule);
+.sc__avg--v {
+  left: var(--cx);
+  bottom: 0;
+  transform: translate(-50%, 50%);
 }
 
-.mini__bar {
-  width: min(100% - var(--sp-1), var(--bar-w-mini));
-  min-height: var(--rule-bold);
-  border-radius: calc(var(--bar-r) - 1px) calc(var(--bar-r) - 1px) 0 0;
-  background: var(--tone);
+.sc__avg--h {
+  top: var(--cy);
+  left: var(--sp-2);
+  transform: translate(0, -50%);
 }
 
-.mini__axis {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+.sc__pt {
+  position: absolute;
+  width: var(--tap);
+  height: var(--tap);
+  margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2);
+  opacity: calc(0.28 + 0.72 * min(var(--on, 1), 1));
+  cursor: pointer;
+}
+
+.sc__dot {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: var(--sc-dot);
+  height: var(--sc-dot);
+  margin: calc(var(--sc-dot) / -2) 0 0 calc(var(--sc-dot) / -2);
+  border-radius: 50%;
+  background: var(--c);
+  box-shadow:
+    0 0 0 var(--rule-bold) var(--night),
+    0 0 0 calc(var(--rule-bold) + max(var(--on, 1) - 1, 0) * var(--rule-heavy)) color-mix(in oklab, var(--c) 45%, transparent);
+}
+
+.sc__name {
+  position: absolute;
+  -webkit-text-stroke: var(--rule-heavy) var(--night);
+  paint-order: stroke fill;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: var(--lh-one);
+  white-space: nowrap;
+}
+
+.sc__name--r {
+  left: calc(50% + var(--sc-off));
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.sc__name--l {
+  right: calc(50% + var(--sc-off));
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.sc__name--t {
+  left: 50%;
+  bottom: calc(50% + var(--sc-off));
+  transform: translateX(-50%);
+}
+
+.sc__name--b {
+  left: 50%;
+  top: calc(50% + var(--sc-off));
+  transform: translateX(-50%);
+}
+
+/* 斜めの 4 方向。込み合った点の名前を逃がす。 */
+.sc__name--tr {
+  left: calc(50% + var(--sc-diag));
+  bottom: calc(50% + var(--sc-diag));
+}
+
+.sc__name--br {
+  left: calc(50% + var(--sc-diag));
+  top: calc(50% + var(--sc-diag));
+}
+
+.sc__name--tl {
+  right: calc(50% + var(--sc-diag));
+  bottom: calc(50% + var(--sc-diag));
+}
+
+.sc__name--bl {
+  right: calc(50% + var(--sc-diag));
+  top: calc(50% + var(--sc-diag));
+}
+
+/* 点の右端にそろえて、上か下へ。右の枠に近い点に使う。 */
+.sc__name--te {
+  right: calc(50% - var(--sc-dot) / 2);
+  bottom: calc(50% + var(--sc-off));
+}
+
+.sc__name--be {
+  right: calc(50% - var(--sc-dot) / 2);
+  top: calc(50% + var(--sc-off));
+}
+
+.sc__x {
+  position: relative;
+  height: var(--tap-sm);
+  margin-top: var(--sp-2);
   color: var(--night-muted);
   font-size: var(--fs-tag);
   font-weight: 400;
   line-height: var(--lh-one);
-  text-align: center;
 }
 
-.mini__axis > :nth-child(2) {
-  grid-column: 3;
+.sc__x span {
+  position: absolute;
+  top: var(--sp-1);
+  transform: translateX(-50%);
 }
 
-.mini__axis > :nth-child(3) {
-  grid-column: 7;
+.key--dot {
+  width: var(--sp-2);
+  height: var(--sp-2);
+  border-radius: 50%;
 }
 
-/* ---------- 強度ごとの語 ---------- */
+/* ---------- 語の重み ---------- */
 .lex {
   display: grid;
+  padding-bottom: var(--sp-3);
 }
 
 .lex__row {
   display: grid;
-  grid-template-columns: var(--col-value) minmax(0, 1fr);
+  grid-template-columns: var(--col-axis) minmax(0, 1fr);
   gap: var(--sp-3);
   padding-block: var(--sp-2);
   border-top: var(--rule) solid var(--night-line);
@@ -705,26 +725,21 @@
   line-height: var(--lh-label);
 }
 
-.lex__row dt {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-2);
-}
-
-.lex__chip {
-  width: var(--sp-2);
-  height: var(--sp-4);
-  border-radius: var(--radius);
-  background: var(--tone);
-}
-
 .lex__cond {
   color: var(--night-muted);
 }
 
 /* ---------- 表で見る ---------- */
+/* 開いても盤の幅は変えない。表だけが、自分の枠の中で横に動く。先頭の列は留める。 */
 .vt {
+  min-width: 0;
+  max-width: 100%;
   border-block: var(--rule) solid var(--night-line);
+}
+
+.vt + .vt {
+  margin-top: calc(var(--sp-4) * -1);
+  border-top: 0;
 }
 
 .vt summary {
@@ -737,20 +752,29 @@
 }
 
 .vt__scroll {
+  max-width: 100%;
   overflow-x: auto;
-  padding-bottom: var(--sp-3);
+  overscroll-behavior-x: contain;
+  margin-bottom: var(--sp-3);
+  border: var(--rule) solid var(--night-line);
 }
 
 .vt table {
+  width: max-content;
+  min-width: 100%;
   font-size: var(--fs-sm);
   line-height: var(--lh-label);
 }
 
 .vt th,
 .vt td {
-  padding: var(--sp-1) var(--sp-3) var(--sp-1) 0;
+  padding: var(--sp-2) var(--sp-3);
   border-bottom: var(--rule) solid var(--night-line);
   white-space: nowrap;
+}
+
+.vt tbody tr:last-child > * {
+  border-bottom: 0;
 }
 
 .vt td,
@@ -759,8 +783,16 @@
 }
 
 .vt thead th {
+  background: var(--night-raise);
   color: var(--night-muted);
   font-weight: 400;
+}
+
+.vt tr > :first-child {
+  position: sticky;
+  left: 0;
+  background: var(--night-raise);
+  border-right: var(--rule) solid var(--night-rule);
 }
 
 /* ---------- 凡例と注釈（盤の外、用紙の上） ---------- */

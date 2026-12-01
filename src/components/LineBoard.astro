@@ -1,5 +1,5 @@
 ---
-// 月次の推移。横は月、縦は恐怖度（指数 B）。職種ごとに 1 本の線。
+// 月次の推移。横は月、縦はギュられ度。職種ごとに 1 本の線。
 // 線は SVG（横だけ伸び縮みし、線の太さは変わらない）。点、目盛り、名札は HTML で重ねる。
 // 月と職種の選択はラジオボタンと CSS だけで切り替える（lib/charts.ts の stateCss）。
 import { Y_MAX, Y_TICKS, VIEW_W, deltaOf, deltaText, endTags, jobs, jobsByLatest, lastMonth, leftOf, months, sample, topOf, traces } from '../lib/charts';
@@ -18,13 +18,13 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
 <section class="card" id="trend" aria-labelledby="trend-h">
   <header class="card__head">
     <h2 id="trend-h">月次の推移</h2>
-    <p class="card__unit">線の高さ = 恐怖度（指数 B）</p>
+    <p class="card__unit">線の高さ = ギュられ度</p>
     <span class="stamp">{sample.label}</span>
   </header>
 
   <div class="line">
     <div class="line__plot">
-      <svg class="line__svg" viewBox={`0 0 ${VIEW_W} ${Y_MAX}`} preserveAspectRatio="none" role="img" aria-label={`職種ごとの月次の恐怖度。${sample.label}。${lastMonth.text}は、${summary}。`}>
+      <svg class="line__svg" viewBox={`0 0 ${VIEW_W} ${Y_MAX}`} preserveAspectRatio="none" role="img" aria-label={`職種ごとの月次のギュられ度。${sample.label}。${lastMonth.text}は、${summary}。`}>
         <defs>
           {
             jobs.map((job) => (
@@ -132,7 +132,7 @@ const summary = jobsByLatest.map((job) => `${job.short} ${job.latest ?? 'デー�
 
   <details class="vt">
     <summary>数値を表で見る</summary>
-    <div class="vt__scroll" tabindex="0" role="region" aria-label="月次の恐怖度の表">
+    <div class="vt__scroll" tabindex="0" role="region" aria-label="月次のギュられ度の表">
       <table>
         <thead>
           <tr>

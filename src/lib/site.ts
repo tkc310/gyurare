@@ -2,7 +2,7 @@
 // 公開ファイルに origin を書かないため、絶対 URL が要るときだけビルド時の環境変数で渡す。
 
 export const SITE_NAME = 'ギュられマップ';
-export const SITE_TAGLINE = 'AI と仕事の語られ方を、職種ごとに見る体感指数';
+export const SITE_TAGLINE = 'AI に仕事を奪われる不安の語られ方を、職種ごとの「ギュられ度」で見る';
 /** 全ページの最上部に出す注意書き。後半を強調する。 */
 export const NOTICE = {
   lead: 'これは日本語の X における語られ方の指数です。',

@@ -1,18 +1,18 @@
 ---
-// トップ。図は 2 つだけ: 月次の推移（折れ線）と、単語の強度の分布。
+// トップ。図は 2 つだけ: 月次の推移（折れ線）と、4 象限の分布。
 // どちらも data/samples/charts.json の人工の値で描く。職種の選択は 2 つの図に共通。
 import Base from '../layouts/Base.astro';
 import LineBoard from '../components/LineBoard.astro';
-import StrengthBoard from '../components/StrengthBoard.astro';
+import ScatterBoard from '../components/ScatterBoard.astro';
 import { jobs, sample, stateCss } from '../lib/charts';
 import { SITE_TAGLINE, rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
 
 const root = rootFrom(Astro.url.pathname);
-const description = `${SITE_TAGLINE}。職種ごとの月次の推移と、単語の強度の分布。失業率ではありません。図の値は${sample.label}です。`;
+const description = `${SITE_TAGLINE}。職種ごとの月次の推移と、ギュられ量とギュられ度の分布。失業率ではありません。図の値は${sample.label}です。`;
 ---
 
-<Base title="月次の推移と単語の強度" description={description} styles={['charts']} current="home" home>
+<Base title="月次の推移とギュられ分布" description={description} styles={['charts']} current="home" home>
   <style is:inline set:html={stateCss} />
   <div class="viz">
     <div class="viz__intro wrap">
@@ -38,7 +38,7 @@ const description = `${SITE_TAGLINE}。職種ごとの月次の推移と、単�
 
     <div class="viz__cards wrap">
       <LineBoard />
-      <StrengthBoard />
+      <ScatterBoard />
     </div>
   </div>
 
@@ -46,24 +46,24 @@ const description = `${SITE_TAGLINE}。職種ごとの月次の推移と、単�
     <h2 id="memo-h" class="memo__title">凡例と注釈</h2>
     <dl class="memo__list">
       <div>
-        <dt>恐怖度（指数 B）</dt>
-        <dd set:html={figures('関連する投稿の強さを点数にして平均した値です。0〜100 で、投稿の件数そのものではありません。')} />
+        <dt>ギュられ度</dt>
+        <dd set:html={figures('AI に仕事を奪われる不安や実害が、どれだけ強く語られているか。関連する投稿の点数の平均で、0〜100 です。投稿の件数ではありません。')} />
       </div>
       <div>
-        <dt>線の色</dt>
-        <dd>職種です。職種の札か一覧をタップすると、その職種だけを強調します。</dd>
+        <dt>ギュられ量</dt>
+        <dd set:html={figures('語の重み（−2〜+4）に、その語を含む投稿の件数を掛けて合計した値です。強い語が多く語られるほど大きくなります。')} />
+      </div>
+      <div>
+        <dt>十字と 4 つの領域</dt>
+        <dd>十字は全職種の平均です。右上ほど、多く、強く語られています。</dd>
+      </div>
+      <div>
+        <dt>色</dt>
+        <dd>職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。</dd>
       </div>
       <div>
         <dt>不足</dt>
         <dd>データ不足の月です。線を描かず、前後の月ともつなぎません。</dd>
-      </div>
-      <div>
-        <dt>棒の色</dt>
-        <dd>単語の強度です。藍が打ち消す語、琥珀が不安や実害の語で、強い語ほど明るくなります。</dd>
-      </div>
-      <div>
-        <dt>該当件数</dt>
-        <dd set:html={figures('1 件の投稿が複数の強度の語を含むと、それぞれに数えます。')} />
       </div>
       <div>
         <dt>{sample.label}</dt>

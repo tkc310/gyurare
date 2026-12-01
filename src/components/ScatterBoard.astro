@@ -1,0 +1,112 @@
+---
+// 4 象限の分布。横 = ギュられ量、縦 = ギュられ度。十字（全職種の平均）で 4 つに区切り、職種を点で置く。
+// 点と名前は HTML で重ねる（どの幅でも文字の大きさが変わらない）。点は職種の選択を兼ねる。
+import { X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, lexicon, sample, spotLeft, spotTop, spotless, spots, spotsByVolume, strengthMonth, weightText } from '../lib/charts';
+
+const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
+const cx = spotLeft(cross.volume);
+const cy = spotTop(cross.level);
+const zones = [
+  { id: 'tl', text: '量は少ないが、度は高い' },
+  { id: 'tr', text: '量も度も高い' },
+  { id: 'bl', text: '量も度も低い' },
+  { id: 'br', text: '量は多いが、度は低い' },
+];
+const summary = spotsByVolume.map((spot) => `${spot.job.short}はギュられ量 ${spot.volume}、ギュられ度 ${spot.level}`).join('。');
+---
+
+<section class="card" id="spread" aria-labelledby="spread-h">
+  <header class="card__head">
+    <h2 id="spread-h">ギュられ分布</h2>
+    <p class="card__unit">横 = ギュられ量、縦 = ギュられ度</p>
+    <span class="stamp">{sample.label}</span>
+  </header>
+  <p class="card__sub">{strengthMonth.text}、各職種 <span class="num">{classifiedPerJob}</span> 件を分類した想定。十字は全職種の平均です。</p>
+
+  <div class="spread">
+  <div class="sc">
+    <p class="sc__ytitle" aria-hidden="true">↑ ギュられ度</p>
+    <div class="sc__plot" role="group" aria-label={`職種ごとのギュられ量とギュられ度。${sample.label}。${summary}。`} style={`--cx:${pct(cx)};--cy:${pct(cy)}`}>
+      {zones.map((zone) => <span class={`sc__zone sc__zone--${zone.id}`}><span>{zone.text}</span></span>)}
+      {Y_TICKS_SPOT.map((tick) => <span class="sc__grid sc__grid--y" style={`top:${pct(spotTop(tick))}`} aria-hidden="true"><span class="num">{tick}</span></span>)}
+      {X_TICKS.map((tick) => <span class="sc__grid sc__grid--x" style={`left:${pct(spotLeft(tick))}`} aria-hidden="true" />)}
+      <i class="sc__cross sc__cross--v" />
+      <i class="sc__cross sc__cross--h" />
+      <span class="sc__avg sc__avg--v" aria-hidden="true">平均 <b class="num">{cross.volume}</b></span>
+      <span class="sc__avg sc__avg--h" aria-hidden="true">平均 <b class="num">{cross.level}</b></span>
+      {
+        spots.map((spot) => (
+          <label class="sc__pt" for={`j-${spot.job.id}`} data-j={spot.job.id} style={`left:${pct(spot.left)};top:${pct(spot.top)}`}>
+            <i class="sc__dot" />
+            <span class={`sc__name sc__name--${spot.side}`}>{spot.job.short}</span>
+          </label>
+        ))
+      }
+    </div>
+    <div class="sc__x num" aria-hidden="true">
+      {X_TICKS.map((tick) => <span style={`left:${pct(spotLeft(tick))}`}>{tick}</span>)}
+    </div>
+    <p class="sc__xtitle" aria-hidden="true">ギュられ量 →</p>
+  </div>
+
+  <ul class="read__list" role="list">
+    {
+      spotsByVolume.map((spot) => (
+        <li>
+          <label class="tile" for={`j-${spot.job.id}`} data-j={spot.job.id}>
+            <span class="tile__name"><i class="key key--dot" />{spot.job.short}</span>
+            <span class="tile__pair">量 <b class="num">{spot.volume}</b></span>
+            <span class="tile__pair">度 <b class="num">{spot.level}</b></span>
+          </label>
+        </li>
+      ))
+    }
+  </ul>
+  </div>
+  {spotless.length > 0 && <p class="card__sub">{spotless.map((job) => job.short).join('、')}は、この月がデータ不足のため点を置いていません。</p>}
+
+  <details class="vt">
+    <summary>語の重みを見る</summary>
+    <dl class="lex">
+      {
+        lexicon.map((band) => (
+          <div class="lex__row">
+            <dt class="num">{weightText(band.weight)}</dt>
+            <dd>{band.terms}{band.condition && <span class="lex__cond">（{band.condition}）</span>}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </details>
+
+  <details class="vt">
+    <summary>数値を表で見る</summary>
+    <div class="vt__scroll" tabindex="0" role="region" aria-label="職種ごとのギュられ量とギュられ度の表">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">職種</th>
+            <th scope="col">ギュられ量</th>
+            <th scope="col">ギュられ度</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            spotsByVolume.map((spot) => (
+              <tr>
+                <th scope="row">{spot.job.short}</th>
+                <td class="num">{spot.volume}</td>
+                <td class="num">{spot.level}</td>
+              </tr>
+            ))
+          }
+          <tr>
+            <th scope="row">平均</th>
+            <td class="num">{cross.volume}</td>
+            <td class="num">{cross.level}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>

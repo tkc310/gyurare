@@ -1,4 +1,4 @@
-// 月次の推移と、単語の強度の分布。data/samples/charts.json をビルド時に読み、検査し、図の座標まで作る。
+// 月次の推移と、4 象限の分布。data/samples/charts.json をビルド時に読み、検査し、図の座標まで作る。
 // 値はすべて人工のサンプル（kind: "dummy"）。同じ形の JSON に差し替えれば、次のビルドで図が置き換わる。
 import raw from '../../data/samples/charts.json';
 import { currentWeek, scoring } from './data';
@@ -40,21 +40,15 @@ export interface ChartJob {
   values: Array<number | null>;
   /** 最新月の値。 */
   latest: number | null;
-  /** 強度ごとの該当件数。weights と同じ並び。 */
+  /** 語の重みごとの該当件数。weights と同じ並び。 */
   counts: number[];
-  hits: number;
-  /** 該当した語の強度の平均。 */
-  mean: number;
 }
 
 export const weights: number[] = raw.strength.weights;
-/** 横軸の目盛り。重みの最小から最大まで 1 刻み（語の無い 0 も席を取る）。 */
-export const slots: number[] = Array.from({ length: Math.max(...weights) - Math.min(...weights) + 1 }, (_, i) => Math.min(...weights) + i);
 export const classifiedPerJob = raw.strength.classifiedPerJob;
 export const strengthMonth = months.find((month) => month.id === raw.strength.month) ?? fail('strength.month が months にありません');
 
 const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
-const meanOf = (counts: number[]): number => (sum(counts) === 0 ? 0 : sum(counts.map((count, i) => count * weights[i]!)) / sum(counts));
 
 // 職種の一覧と並びは、今週の実測ファイルに合わせる（色もこの並びで固定する）。
 export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
@@ -72,19 +66,11 @@ export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
     values: monthly.indexB,
     latest: monthly.indexB.at(-1) ?? null,
     counts: strength.counts,
-    hits: sum(strength.counts),
-    mean: meanOf(strength.counts),
   };
 });
 
 /** 最新月の値が高い順。データ不足は最後。 */
 export const jobsByLatest: ChartJob[] = [...jobs].sort((a, b) => (b.latest ?? -1) - (a.latest ?? -1));
-
-/** 全職種の合計。 */
-export const total = (() => {
-  const counts = weights.map((_, i) => sum(jobs.map((job) => job.counts[i]!)));
-  return { id: 'all', name: '全職種の合計', counts, hits: sum(counts), mean: meanOf(counts) };
-})();
 
 // ---------- 折れ線 ----------
 
@@ -185,41 +171,134 @@ export const deltaOf = (job: ChartJob, k: number): number | null => {
 };
 export const deltaText = (delta: number | null): string => (delta === null ? '—' : signed(delta));
 
-// ---------- 分布 ----------
-
-const niceMax = (max: number): number => {
-  const step = max <= 60 ? 10 : 50;
-  return Math.ceil((max * 1.12) / step) * step;
-};
-/** 縦軸の上端。職種の図どうしは同じ目盛りで比べる。合計だけ別の目盛り。 */
-export const COUNT_MAX = niceMax(Math.max(...jobs.flatMap((job) => job.counts)));
-export const TOTAL_MAX = niceMax(Math.max(...total.counts));
-export const countTicks = (max: number): number[] => {
-  const step = max <= 60 ? 10 : 50;
-  return Array.from({ length: max / step + 1 }, (_, i) => i * step);
-};
+// ---------- 4 象限の分布 ----------
+// 横 = ギュられ量（語の重み × その語を含む投稿の件数、の合計）。縦 = ギュられ度（最新月）。
+// 十字は全職種の平均。目盛りは 0 から始めず、点の広がりに合わせる（位置を読む図で、長さを比べる図ではないため）。
 
 export const weightText = (weight: number): string => (weight === 0 ? '0' : signed(weight));
-export const meanText = (mean: number): string => `${mean > 0 ? '+' : mean < 0 ? '−' : '±'}${Math.abs(mean).toFixed(1)}`;
-/** 強度の席の中心（%）。平均の印にも使う。 */
-export const slotLeft = (weight: number): number => ((weight - slots[0]! + 0.5) / slots.length) * 100;
-/** 棒の色の段。負は n1・n2、正は p1〜p4。 */
-export const toneOf = (weight: number): string => (weight < 0 ? `n${Math.min(2, -weight)}` : `p${Math.min(4, weight)}`);
 
-/** 凡例に出す語。重みの高い順。 */
+export interface Spot {
+  job: ChartJob;
+  /** ギュられ量。 */
+  volume: number;
+  /** ギュられ度。 */
+  level: number;
+  left: number;
+  top: number;
+  /** 名前を点のどちら側に置くか。 */
+  side: 'r' | 'l' | 't' | 'b' | 'tr' | 'tl' | 'br' | 'bl' | 'te' | 'be';
+}
+
+const volumeOf = (job: ChartJob): number => sum(job.counts.map((count, i) => count * weights[i]!));
+const spotJobs = jobs.filter((job) => job.latest !== null);
+const volumes = spotJobs.map(volumeOf);
+const levels = spotJobs.map((job) => job.latest!);
+const STEP = 20;
+export const X_DOMAIN: [number, number] = [Math.floor((Math.min(...volumes) - 10) / STEP) * STEP, Math.ceil((Math.max(...volumes) + 5) / STEP) * STEP];
+export const Y_DOMAIN: [number, number] = [Math.floor((Math.min(...levels) - 10) / STEP) * STEP + 10, Math.ceil((Math.max(...levels) + 7) / STEP) * STEP + 10];
+const ticksIn = ([min, max]: [number, number], step: number): number[] => {
+  const list: number[] = [];
+  for (let v = Math.ceil(min / step) * step; v < max; v += step) if (v > min) list.push(v);
+  return list;
+};
+export const X_TICKS = ticksIn(X_DOMAIN, STEP * 2);
+export const Y_TICKS_SPOT = ticksIn(Y_DOMAIN, STEP);
+export const spotLeft = (volume: number): number => ((volume - X_DOMAIN[0]) / (X_DOMAIN[1] - X_DOMAIN[0])) * 100;
+export const spotTop = (level: number): number => ((Y_DOMAIN[1] - level) / (Y_DOMAIN[1] - Y_DOMAIN[0])) * 100;
+
+const mean = (list: number[]): number => sum(list) / list.length;
+/** 十字の位置。全職種の平均。 */
+export const cross = { volume: Math.round(mean(volumes)), level: Math.round(mean(levels)) };
+
+// 名前の置き場所。いちばん狭い図（幅 288 × 高さ 340 相当）で、ほかの点や名前と重ならない側を選ぶ。
+export const spots: Spot[] = (() => {
+  const W = 288;
+  const H = 340;
+  const DOT = 8;
+  const GAP = 12;
+  const DIAG = 7;
+  type Box = [number, number, number, number];
+  const hit = (a: Box, b: Box): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  const points = spotJobs.map((job, i) => ({ job, volume: volumes[i]!, level: levels[i]!, x: (spotLeft(volumes[i]!) / 100) * W, y: (spotTop(levels[i]!) / 100) * H }));
+  const dots: Box[] = points.map((p) => [p.x - DOT, p.y - DOT, p.x + DOT, p.y + DOT]);
+  // 横の十字の左端に「平均」の札がある。そこは空けておく。
+  // 横の十字の左端に「平均」の札がある。そこは空けておく。
+  const fixed: Box[] = [[0, (spotTop(cross.level) / 100) * H - 10, 64, (spotTop(cross.level) / 100) * H + 10]];
+  const optionsOf = (p: (typeof points)[number]): Array<[Spot['side'], Box]> => {
+    const w = p.job.short.length * 14 + 4;
+    const h = 18;
+    return [
+      ['r', [p.x + GAP, p.y - h / 2, p.x + GAP + w, p.y + h / 2]],
+      ['l', [p.x - GAP - w, p.y - h / 2, p.x - GAP, p.y + h / 2]],
+      ['t', [p.x - w / 2, p.y - GAP - h, p.x + w / 2, p.y - GAP]],
+      ['b', [p.x - w / 2, p.y + GAP, p.x + w / 2, p.y + GAP + h]],
+      ['tr', [p.x + DIAG, p.y - DIAG - h, p.x + DIAG + w, p.y - DIAG]],
+      ['br', [p.x + DIAG, p.y + DIAG, p.x + DIAG + w, p.y + DIAG + h]],
+      ['tl', [p.x - DIAG - w, p.y - DIAG - h, p.x - DIAG, p.y - DIAG]],
+      ['bl', [p.x - DIAG - w, p.y + DIAG, p.x - DIAG, p.y + DIAG + h]],
+      ['te', [p.x + DOT - w, p.y - GAP - h, p.x + DOT, p.y - GAP]],
+      ['be', [p.x + DOT - w, p.y + GAP, p.x + DOT, p.y + GAP + h]],
+    ];
+  };
+  // 全員を右に置いてから、1 人ずつ「いちばん重なりの少ない側」へ動かす。動かなくなるまで繰り返す。
+  const chosen: Array<[Spot['side'], Box]> = points.map((p) => optionsOf(p)[0]!);
+  const cost = (box: Box, self: number): number =>
+    (box[0] < 0 || box[2] > W || box[1] < 22 || box[3] > H - 22 ? 100 : 0) +
+    sum(chosen.map(([, other], i) => (i !== self && hit(box, other) ? 10 : 0))) +
+    sum(fixed.map((other) => (hit(box, other) ? 10 : 0))) +
+    sum(dots.map((dot, i) => (i !== self && hit(box, dot) ? 6 : 0)));
+  for (let pass = 0; pass < 8; pass += 1) {
+    let moved = false;
+    points.forEach((p, i) => {
+      const best = optionsOf(p).sort((a, b) => cost(a[1], i) - cost(b[1], i))[0]!;
+      if (cost(best[1], i) < cost(chosen[i]![1], i)) {
+        chosen[i] = best;
+        moved = true;
+      }
+    });
+    if (!moved) break;
+  }
+  // それでも重なりが残るときは、重なりの無い組み合わせを順に探す（点は 8 つなので、すぐ終わる）。
+  const total = (): number => sum(points.map((_, i) => cost(chosen[i]![1], i)));
+  if (total() > 0) {
+    const keep = chosen.slice();
+    const free = (box: Box, self: number, upTo: number): boolean =>
+      box[0] >= 0 && box[2] <= W && box[1] >= 22 && box[3] <= H - 22 &&
+      !fixed.some((other) => hit(box, other)) &&
+      !dots.some((dot, i) => i !== self && hit(box, dot)) &&
+      !chosen.slice(0, upTo).some(([, other]) => hit(box, other));
+    const search = (i: number): boolean => {
+      if (i === points.length) return true;
+      for (const option of optionsOf(points[i]!)) {
+        if (!free(option[1], i, i)) continue;
+        chosen[i] = option;
+        if (search(i + 1)) return true;
+      }
+      return false;
+    };
+    if (!search(0)) keep.forEach((item, i) => (chosen[i] = item));
+  }
+  const sides = new Map(points.map((p, i) => [p.job.id, chosen[i]![0]] as const));
+  return points.map((p) => ({ job: p.job, volume: p.volume, level: p.level, left: spotLeft(p.volume), top: spotTop(p.level), side: sides.get(p.job.id)! }));
+})();
+
+/** ギュられ量の多い順。 */
+export const spotsByVolume: Spot[] = [...spots].sort((a, b) => b.volume - a.volume);
+/** 点を置けない職種（最新月がデータ不足）。 */
+export const spotless: ChartJob[] = jobs.filter((job) => job.latest === null);
+
+/** 語の重みの一覧。重みの高い順。 */
 export const lexicon = [...scoring.lexicon.bands]
   .sort((a, b) => b.weight - a.weight)
   .map((band) => ({ weight: band.weight, terms: band.terms.slice(0, 4).join('・'), condition: band.condition ?? null }));
 
 // ---------- 選択の状態（CSS だけで切り替える） ----------
-// 職種と月はラジオボタンで選ぶ。:has() で選択を読み、線の強調、月の読み値、分布の大きい図を切り替える。
+// 職種と月はラジオボタンで選ぶ。:has() で選択を読み、線と点の強調、月の読み値を切り替える。
 // :has() の無いブラウザでは、最初の状態（すべての職種、最新の月）のまま読める。
 export const stateCss = [
   ...jobs.map((job, i) => `[data-j="${job.id}"]{--c:var(--series-${i + 1})}`),
   '.viz:has(.pick__job:checked) [data-j]{--on:0}',
   ...jobs.map((job) => `.viz:has(#j-${job.id}:checked) [data-j="${job.id}"]{--on:2}`),
-  '.viz:has(.pick__any:checked) [data-big]{visibility:hidden}',
-  ...[total, ...jobs].map((item) => `.viz:has(#j-${item.id}:checked) [data-big="${item.id}"]{visibility:visible}`),
   '.viz:has(.pick__month:checked) [data-m]{visibility:hidden}',
   ...months.map((month) => `.viz:has(#m-${month.k}:checked) [data-m="${month.k}"]{visibility:visible}`),
 ].join('');

@@ -2,11 +2,8 @@
 
 :root {
   --plot-h: 26rem;
-  --hist-h: 20rem;
-  --mini-h: 6rem;
+  --sc-h: 28rem;
   --line-gutter: 8.75rem;
-  --bar-w-mini: 1rem;
-  --bar-w: 2rem;
 }
 
 .viz__intro {
@@ -48,28 +45,23 @@
   font-size: var(--fs-md);
 }
 
-.read__list,
-.multi {
+.read__list {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--sp-3);
 }
 
-.hist__name {
-  flex: none;
-}
-
-.mini {
-  grid-template-columns: minmax(0, 1fr) auto;
-}
-
-.strength__top {
+.spread {
   grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: var(--sp-7);
-  align-items: start;
+  gap: var(--sp-6);
+  align-items: center;
 }
 
-.strength__lex .card__h3 {
-  margin-top: 0;
+.spread .read__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sc__zone {
+  font-size: var(--fs-sm);
 }
 
 .memo__list {
