@@ -477,3 +477,7 @@ pairs: text/bg, muted/bg, text/surface, muted/surface, on-accent/accent, accent/
 - 帯の点滅は、薄くする方式だとコントラスト不足になる。琥珀の文字と、琥珀地の黒抜きの入れ替えにした。
 - 書体のファイル名に中身のハッシュを入れ、`public/_headers` で 1 年のキャッシュを付ける。
 - 内部 SEO: `sitemap.xml` と、その場所を書いた `robots.txt` をビルドで出す（`src/pages/`）。構造化データ（JSON-LD）は WebSite、WebPage / Article、パンくず。値がダミーのあいだは Dataset を名乗らない。Twitter カードの題、説明、画像も明示する。404 は noindex のまま、サイトマップに入れない。
+
+## 2026-12-01 追記 12: 帯の点滅をやめる
+
+- 最上部の帯は、流すだけにする。「OBSERVATION LOG」の点滅は外した（追記 10、11 の点滅の記述は、ここで取り消す）。

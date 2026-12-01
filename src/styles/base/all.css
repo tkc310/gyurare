@@ -252,7 +252,7 @@ code {
   transform-origin: left center;
 }
 
-/* 最上部の帯。観測記録の見出し札。動きを許す環境では、点滅しながら横へ流れる（motion.css）。 */
+/* 最上部の帯。観測記録の見出し札。動きを許す環境では、横へ流れる（motion.css）。 */
 .masthead__file {
   overflow: hidden;
   padding-block: var(--sp-2);
