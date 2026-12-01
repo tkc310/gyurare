@@ -2,11 +2,13 @@
 // エンジニアに絞った 4 象限の分布。エンジニアを領域に分けて、横 = ギュられ量、縦 = ギュられ度に置く。
 // 目盛りと十字はこの図の中だけで決める（十字 = 1 年間の全領域の平均）。月の選択と再生は、ほかの図と共通。
 // 点はすべてエンジニアの色。領域は名前で見分ける（職種の色と混ざらないようにするため）。
-import { levelAt, classifiedPerRole, engineer, lastMonth, months, roles, rolesByVolume, sample } from '../lib/charts';
+import { classifiedPerRole, levelAt, engineer, engineerLast, engineerLinked, engineerMonths, engineerSample, lastMonth, months, roles, rolesByVolume, sample, sourceKind } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
-const cx = engineer.left(engineer.cross.volume);
-const cy = engineer.top(engineer.cross.level);
+const timeline = engineerLinked ? months : engineerMonths;
+const end = engineerLinked ? lastMonth : engineerLast;
+const cx = engineer.cross ? engineer.left(engineer.cross.volume) : 50;
+const cy = engineer.cross ? engineer.top(engineer.cross.level) : 50;
 const zones = [
   { id: 'tl', text: '量は少ないが、度は高い' },
   { id: 'tr', text: '量も度も高い' },
@@ -15,7 +17,7 @@ const zones = [
 ];
 const indexOf = (id: string): number => roles.findIndex((role) => role.id === id);
 const latest = rolesByVolume.flatMap((role) => {
-  const spot = engineer.spots[lastMonth.k]![indexOf(role.id)];
+  const spot = engineer.spots[end.k]?.[indexOf(role.id)];
   return spot ? [`${role.name}はギュられ量 ${spot.volume}、ギュられ度 ${spot.level}`] : [];
 });
 ---
@@ -25,32 +27,50 @@ const latest = rolesByVolume.flatMap((role) => {
     <p class="card__no num">FIG.03</p>
     <h2 id="engineer-h" data-type><span class="card__t card__t--lg">ギュられ</span><span class="card__t card__t--sm">分布 エンジニア</span></h2>
     <p class="card__unit">横 = ギュられ量、縦 = ギュられ度</p>
-    <span class="stamp">{sample.label}</span>
+    <span class="stamp">{sourceKind === 'measured' ? engineerSample.label : sample.label}</span>
   </header>
-  <p class="card__sub">エンジニアを <span class="num">{roles.length}</span> つの領域や呼び名に分け、それぞれ月に <span class="num">{classifiedPerRole}</span> 件を分類した想定。十字は、<span class="nowrap">1 年間の</span>全領域の平均です。</p>
+  {
+    sourceKind === 'measured' ? (
+      <p class="card__sub">この図だけは{engineerSample.label}です。月次の実測に領域の内訳が無いため、従来のダミーを出しています。{engineerLinked ? '月の選択は職種の図と共通です。' : '月の選択は職種の図とは別です。'}</p>
+    ) : (
+      <p class="card__sub">エンジニアを <span class="num">{roles.length}</span> つの領域や呼び名に分け、それぞれ月に <span class="num">{classifiedPerRole}</span> 件を分類した想定。十字は、<span class="nowrap">1 年間の</span>全領域の平均です。</p>
+    )
+  }
 
-  <div class="spread spread--eng play-scope">
+  <div class={engineerLinked ? 'spread spread--eng play-scope' : 'spread spread--eng eng-play'}>
     <div class="sc">
       <div class="sc__bar">
         <p class="sc__when">
           <span class="read__stack">
-            {months.map((month) => <b class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>{month.text}</b>)}
+            {timeline.map((month) => <b class:list={[month.k === end.k && 'dflt']} {...(engineerLinked ? { 'data-m': month.k } : { 'data-em': month.k })}>{month.text}</b>)}
           </span>
         </p>
-        <label class="chip play" for="play">
-          <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
-          <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
-        </label>
+        {
+          engineerLinked ? (
+            <label class="chip play" for="play">
+              <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
+              <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
+            </label>
+          ) : (
+            <>
+              <input class="vh pick__play" type="checkbox" id="eplay" />
+              <label class="chip play" for="eplay">
+                <span class="eng-play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
+                <span class="eng-play__stop"><span aria-hidden="true">■</span> 止める</span>
+              </label>
+            </>
+          )
+        }
       </div>
       <p class="sc__ytitle" aria-hidden="true">↑ ギュられ度</p>
-      <div class="sc__plot" role="img" aria-label={`エンジニアの領域ごとのギュられ量とギュられ度。${sample.label}。${lastMonth.text}は、${latest.join('。')}。`} style={`--cx:${pct(cx)};--cy:${pct(cy)}`}>
+      <div class="sc__plot" role="img" aria-label={`エンジニアの領域ごとのギュられ量とギュられ度。${sourceKind === 'measured' ? engineerSample.label : sample.label}。${end.text}は、${latest.join('。')}。`} style={`--cx:${pct(cx)};--cy:${pct(cy)}`}>
         {zones.map((zone) => <span class={`sc__zone sc__zone--${zone.id}`}><span>{zone.text}</span></span>)}
         {engineer.yTicks.map((tick) => <span class="sc__grid sc__grid--y" style={`top:${pct(engineer.top(tick))}`}><span class="num">{tick}{levelAt(tick) && <b class="lv">{levelAt(tick)}</b>}</span></span>)}
         {engineer.xTicks.map((tick) => <span class="sc__grid sc__grid--x" style={`left:${pct(engineer.left(tick))}`} />)}
-        <i class="sc__cross sc__cross--v" />
-        <i class="sc__cross sc__cross--h" />
-        <span class="sc__avg sc__avg--v">平均 <b class="num">{engineer.cross.volume}</b></span>
-        <span class="sc__avg sc__avg--h">平均 <b class="num">{engineer.cross.level}</b></span>
+        {engineer.cross && <i class="sc__cross sc__cross--v" />}
+        {engineer.cross && <i class="sc__cross sc__cross--h" />}
+        {engineer.cross && <span class="sc__avg sc__avg--v">平均 <b class="num">{engineer.cross.volume}</b></span>}
+        {engineer.cross && <span class="sc__avg sc__avg--h">平均 <b class="num">{engineer.cross.level}</b></span>}
         <svg class="sc__trails sc__trails--all" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
           {engineer.trails.map((trail) => <path class="sc__trail" d={trail.d} />)}
         </svg>
@@ -69,10 +89,14 @@ const latest = rolesByVolume.flatMap((role) => {
         {engineer.xTicks.map((tick) => <span style={`left:${pct(engineer.left(tick))}`}>{tick}</span>)}
       </div>
       <p class="sc__xtitle" aria-hidden="true">ギュられ量 →</p>
-      <div class="sc__months">
+      {
+        !engineerLinked &&
+          timeline.map((month) => <input class="vh pick__emonth" type="radio" name="em" id={`em-${month.k}`} checked={month.k === end.k} />)
+      }
+      <div class="sc__months" style={`--months:${timeline.length}`}>
         {
-          months.map((month) => (
-            <label class="sc__mtick" for={`m-${month.k}`} data-mk={month.k}>
+          timeline.map((month) => (
+            <label class="sc__mtick" for={`${engineerLinked ? 'm' : 'em'}-${month.k}`} {...(engineerLinked ? { 'data-mk': month.k } : { 'data-emk': month.k })}>
               <span class="num">{month.month}</span>
               <span class="vh">月（{month.year}年）の分布を見る</span>
             </label>
@@ -90,13 +114,13 @@ const latest = rolesByVolume.flatMap((role) => {
               <span class="tile__pair">
                 量
                 <span class="read__stack">
-                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{engineer.spots[month.k]![indexOf(role.id)]?.volume ?? '—'}</b>)}
+                  {timeline.map((month) => <b class:list={['num', month.k === end.k && 'dflt']} {...(engineerLinked ? { 'data-m': month.k } : { 'data-em': month.k })}>{engineer.spots[month.k]?.[indexOf(role.id)]?.volume ?? '—'}</b>)}
                 </span>
               </span>
               <span class="tile__pair">
                 度
                 <span class="read__stack">
-                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{engineer.spots[month.k]![indexOf(role.id)]?.level ?? '—'}</b>)}
+                  {timeline.map((month) => <b class:list={['num', month.k === end.k && 'dflt']} {...(engineerLinked ? { 'data-m': month.k } : { 'data-em': month.k })}>{engineer.spots[month.k]?.[indexOf(role.id)]?.level ?? '—'}</b>)}
                 </span>
               </span>
             </div>
@@ -118,12 +142,12 @@ const latest = rolesByVolume.flatMap((role) => {
         </thead>
         <tbody>
           {
-            months.map((month) => (
+            timeline.map((month) => (
               <tr>
                 <th scope="row" class="num">{month.id}</th>
                 {
                   roles.map((_, j) => {
-                    const spot = engineer.spots[month.k]![j];
+                    const spot = engineer.spots[month.k]?.[j];
                     return <td class="num">{spot ? `${spot.volume} / ${spot.level}` : '不足'}</td>;
                   })
                 }

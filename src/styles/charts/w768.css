@@ -7,7 +7,9 @@
 }
 
 .viz__intro {
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* 断り書きが長くても、導入文の幅を食わないように上限を置く。 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  column-gap: var(--sp-5);
   align-items: center;
   padding-block: var(--sp-6) var(--sp-4);
 }
@@ -108,9 +110,9 @@
 }
 
 #words {
-  --est: 97rem;
+  --est: 62rem;
 }
 
 .memo {
-  --est: 50rem;
+  --est: 46rem;
 }

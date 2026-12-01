@@ -2,11 +2,12 @@
 // 4 象限の分布。横 = ギュられ量、縦 = ギュられ度。十字（1 年間の全職種の平均）で 4 つに区切り、職種を点で置く。
 // 点の位置は月ごとに変わる。月の選択は折れ線と共通で、「再生」を入れると 12 か月を順にたどる（CSS のアニメーション）。
 // 点と名前は HTML で重ねる（どの幅でも文字の大きさが変わらない）。点は職種の選択を兼ねる。
-import { levelAt, X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, jobs, jobsByVolume, lastMonth, lexicon, lexiconSize, months, sample, spotLeft, spotTop, spotsByMonth, trails, weightText } from '../lib/charts';
+import { levelAt, X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, jobs, jobsByVolume, lastMonth, lexicon, lexiconSize, months, sample, sourceKind, spotLeft, spotTop, spotsByMonth, trails, weightText } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
-const cx = spotLeft(cross.volume);
-const cy = spotTop(cross.level);
+const cx = cross ? spotLeft(cross.volume) : 50;
+const cy = cross ? spotTop(cross.level) : 50;
+const gap = sourceKind === 'measured' ? '不足' : '—';
 const zones = [
   { id: 'tl', text: '量は少ないが、度は高い' },
   { id: 'tr', text: '量も度も高い' },
@@ -27,7 +28,13 @@ const latest = jobsByVolume.flatMap((job) => {
     <p class="card__unit">横 = ギュられ量、縦 = ギュられ度</p>
     <span class="stamp">{sample.label}</span>
   </header>
-  <p class="card__sub">各職種、月に <span class="num">{classifiedPerJob}</span> 件を分類した想定。十字は、<span class="nowrap">1 年間の</span>全職種の平均です。</p>
+  {
+    sourceKind === 'measured' ? (
+      <p class="card__sub">実測です。データ不足の職種は点を置かず、ギュられ度とギュられ量も出しません。</p>
+    ) : (
+      <p class="card__sub">各職種、月に <span class="num">{classifiedPerJob}</span> 件を分類した想定。十字は、<span class="nowrap">1 年間の</span>全職種の平均です。</p>
+    )
+  }
 
   <div class="spread play-scope">
     <div class="sc">
@@ -39,7 +46,7 @@ const latest = jobsByVolume.flatMap((job) => {
         </p>
         <input class="vh pick__play" type="checkbox" id="play" />
         <label class="chip play" for="play">
-          <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
+          <span class="play__go"><span aria-hidden="true">▶</span> {months.length === 12 ? '1 年の動きを再生' : '月の動きを再生'}</span>
           <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
         </label>
       </div>
@@ -48,10 +55,17 @@ const latest = jobsByVolume.flatMap((job) => {
         {zones.map((zone) => <span class={`sc__zone sc__zone--${zone.id}`}><span>{zone.text}</span></span>)}
         {Y_TICKS_SPOT.map((tick) => <span class="sc__grid sc__grid--y" style={`top:${pct(spotTop(tick))}`} aria-hidden="true"><span class="num">{tick}{levelAt(tick) && <b class="lv">{levelAt(tick)}</b>}</span></span>)}
         {X_TICKS.map((tick) => <span class="sc__grid sc__grid--x" style={`left:${pct(spotLeft(tick))}`} aria-hidden="true" />)}
-        <i class="sc__cross sc__cross--v" />
-        <i class="sc__cross sc__cross--h" />
-        <span class="sc__avg sc__avg--v" aria-hidden="true">平均 <b class="num">{cross.volume}</b></span>
-        <span class="sc__avg sc__avg--h" aria-hidden="true">平均 <b class="num">{cross.level}</b></span>
+        {cross && <i class="sc__cross sc__cross--v" />}
+        {cross && <i class="sc__cross sc__cross--h" />}
+        {cross && <span class="sc__avg sc__avg--v" aria-hidden="true">平均 <b class="num">{cross.volume}</b></span>}
+        {cross && <span class="sc__avg sc__avg--h" aria-hidden="true">平均 <b class="num">{cross.level}</b></span>}
+        {
+          months.map((month) =>
+            spotsByMonth[month.k]?.some((spot) => spot !== null) ? null : (
+              <b class:list={['sc__empty', month.k === lastMonth.k && 'dflt']} data-m={month.k}>データ不足</b>
+            ),
+          )
+        }
         <svg class="sc__trails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           {trails.map((trail) => <path class="sc__trail" data-j={trail.id} d={trail.d} />)}
         </svg>
@@ -70,7 +84,7 @@ const latest = jobsByVolume.flatMap((job) => {
         {X_TICKS.map((tick) => <span style={`left:${pct(spotLeft(tick))}`}>{tick}</span>)}
       </div>
       <p class="sc__xtitle" aria-hidden="true">ギュられ量 →</p>
-      <div class="sc__months">
+      <div class="sc__months" style={`--months:${months.length}`}>
         {
           months.map((month) => (
             <label class="sc__mtick" for={`m-${month.k}`} data-mk={month.k}>
@@ -91,13 +105,13 @@ const latest = jobsByVolume.flatMap((job) => {
               <span class="tile__pair">
                 量
                 <span class="read__stack">
-                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{spotsByMonth[month.k]![indexOf(job.id)]?.volume ?? '—'}</b>)}
+                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{spotsByMonth[month.k]?.[indexOf(job.id)]?.volume ?? gap}</b>)}
                 </span>
               </span>
               <span class="tile__pair">
                 度
                 <span class="read__stack">
-                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{spotsByMonth[month.k]![indexOf(job.id)]?.level ?? '—'}</b>)}
+                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{spotsByMonth[month.k]?.[indexOf(job.id)]?.level ?? gap}</b>)}
                 </span>
               </span>
             </label>

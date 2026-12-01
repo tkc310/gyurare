@@ -1,7 +1,7 @@
 ---
 // 語の大きさの図。職種をまたいで数えた語ごとの件数を、文字の大きさで見せる。
 // 位置は動かさず、月が変わると大きさだけが変わる。月の選択と再生は、ほかの図と共通。
-import { cloud, cloudByCount, lastMonth, months, sample, toneOf, weightText } from '../lib/charts';
+import { cloud, cloudByCount, lastMonth, months, sample, sourceKind, toneOf, weightText } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
 const tones = [4, 3, 2, 1, -1, -2];
@@ -15,7 +15,13 @@ const top = cloudByCount.slice(0, 5).map((word) => `${word.label} ${word.counts.
     <p class="card__unit">文字の大きさ = その語を含む投稿の件数</p>
     <span class="stamp">{sample.label}</span>
   </header>
-  <p class="card__sub">全職種の投稿を合わせて、語ごとに数えた想定です。色は語の重みです。</p>
+  {
+    sourceKind === 'measured' ? (
+      <p class="card__sub">実測です。語は採点の語彙にあるものだけで、重みもその語彙から引いています。文字の大きさは、その語を含む投稿の件数です。</p>
+    ) : (
+      <p class="card__sub">全職種の投稿を合わせて、語ごとに数えた想定です。色は語の重みです。</p>
+    )
+  }
 
   <div class="play-scope wcw">
     <div class="sc__bar">
@@ -25,7 +31,7 @@ const top = cloudByCount.slice(0, 5).map((word) => `${word.label} ${word.counts.
         </span>
       </p>
       <label class="chip play" for="play">
-        <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
+        <span class="play__go"><span aria-hidden="true">▶</span> {months.length === 12 ? '1 年の動きを再生' : '月の動きを再生'}</span>
         <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
       </label>
     </div>
@@ -56,7 +62,7 @@ const top = cloudByCount.slice(0, 5).map((word) => `${word.label} ${word.counts.
       {tones.map((weight) => <li><i class={`wc__chip tone-${toneOf(weight)}`} /><span class="num">{weightText(weight)}</span></li>)}
       <li class="wc__keynote">語の重み</li>
     </ul>
-    <div class="sc__months">
+    <div class="sc__months" style={`--months:${months.length}`}>
       {
         months.map((month) => (
           <label class="sc__mtick" for={`m-${month.k}`} data-mk={month.k}>

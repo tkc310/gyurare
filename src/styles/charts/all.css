@@ -47,7 +47,8 @@
   --dim: 0.18; /* 選んでいない職種の濃さ */
 }
 
-[data-m]:not(.dflt) {
+[data-m]:not(.dflt),
+[data-em]:not(.dflt) {
   visibility: hidden;
 }
 
@@ -363,7 +364,7 @@
 
 .line__x {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--months, 12), minmax(0, 1fr));
   min-width: 0;
   margin: var(--sp-1) 0 0;
   padding: 0;
@@ -404,7 +405,7 @@
 
 .line__years {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--months, 12), minmax(0, 1fr));
   color: var(--night-muted);
   font-size: var(--fs-tag);
   font-weight: 400;
@@ -550,8 +551,26 @@
   color: var(--sig-main);
 }
 
-.play__stop {
+.play__stop,
+.eng-play__stop {
   display: none;
+}
+
+.line__empty,
+.sc__empty {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  transform: translate(-50%, -50%);
+  padding: var(--sp-1) var(--sp-3);
+  border: var(--rule) dashed var(--night-muted);
+  color: var(--night-text);
+  font-weight: 700;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-label);
+  white-space: nowrap;
+  pointer-events: none;
 }
 
 .pick__play:focus-visible + .play {
@@ -593,7 +612,7 @@
 /* 月を選ぶ。折れ線の月と同じ選択を動かす。 */
 .sc__months {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--months, 12), minmax(0, 1fr));
   margin-top: var(--sp-1);
   border-top: var(--rule) solid var(--night-line);
 }
@@ -1079,9 +1098,9 @@
 }
 
 #words {
-  --est: 84rem;
+  --est: 52rem;
 }
 
 .memo {
-  --est: 78rem;
+  --est: 85rem;
 }

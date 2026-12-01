@@ -1,17 +1,19 @@
 ---
 // トップ。図は 4 つ: 月次のギュられ進捗（折れ線）、4 象限の分布、エンジニアの中の分布、語の大きさ。
-// どちらも data/samples/charts.json の人工の値で描く。職種の選択は 2 つの図に共通。
+// 月次ファイルがあれば実測、無ければ data/samples/charts.json のダミー。職種の選択は折れ線と分布に共通。
 import Base from '../layouts/Base.astro';
 import LineBoard from '../components/LineBoard.astro';
 import ScatterBoard from '../components/ScatterBoard.astro';
 import CloudBoard from '../components/CloudBoard.astro';
 import EngineerBoard from '../components/EngineerBoard.astro';
-import { LEVELS, jobs, playCss, roles, sample, stateCss } from '../lib/charts';
+import { LEVELS, engineerSample, jobs, playCss, roles, sample, sourceKind, stateCss } from '../lib/charts';
 import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
 
 const root = rootFrom(Astro.url.pathname);
-const description = `X の日本語投稿から、AI 失職の推移を職種別に分析しています。失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価した図表です。失業率ではありません。図の値は${sample.label}です。`;
+const description = sourceKind === 'measured'
+  ? 'X の日本語投稿から、AI 失職の推移を職種別に分析しています。失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価した図表です。失業率ではありません。月次の図は実測で、データ不足の職種は数値を出していません。'
+  : `X の日本語投稿から、AI 失職の推移を職種別に分析しています。失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価した図表です。失業率ではありません。図の値は${sample.label}です。`;
 ---
 
 <Base title="AI 失職の推移を分析" description={description} styles={['charts']} current="home" home>
@@ -23,7 +25,13 @@ const description = `X の日本語投稿から、AI 失職の推移を職種別
         <p class="viz__lede">X の日本語投稿から、<span class="nowrap">AI 失職の推移を</span><span class="nowrap">職種別に</span>分析しています。</p>
         <p class="viz__how">失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価して図表にしました。</p>
       </div>
-      <p class="viz__dummy"><strong>図の値はすべて{sample.label}です。</strong>実測ではありません。</p>
+      {
+        sourceKind === 'measured' ? (
+          <p class="viz__dummy"><strong>月次の推移、分布、語は実測です。</strong>データ不足の職種はギュられ度とギュられ量を出していません。エンジニアの領域分けは月次データに無いため、{engineerSample.label}のままです。</p>
+        ) : (
+          <p class="viz__dummy"><strong>図の値はすべて{sample.label}です。</strong>実測ではありません。</p>
+        )
+      }
     </div>
 
     <fieldset class="pick">
@@ -71,7 +79,7 @@ const description = `X の日本語投稿から、AI 失職の推移を職種別
       </div>
       <div>
         <dt>十字と 4 つの領域</dt>
-        <dd set:html={figures('十字は 1 年間の全職種の平均です。右上ほど、多く、強く語られています。月の数字か「再生」で、過去 1 年の動きを見られます。')} />
+        <dd set:html={figures(sourceKind === 'measured' ? '十字は、値のある月の全職種の平均です。データ不足の月は点を置きません。右上ほど、多く、強く語られています。' : '十字は 1 年間の全職種の平均です。右上ほど、多く、強く語られています。月の数字か「再生」で、過去 1 年の動きを見られます。')} />
       </div>
       <div>
         <dt>ギュられ分布 エンジニア</dt>
@@ -90,8 +98,27 @@ const description = `X の日本語投稿から、AI 失職の推移を職種別
         <dd>データ不足の月です。線を描かず、前後の月ともつなぎません。</dd>
       </div>
       <div>
-        <dt>{sample.label}</dt>
-        <dd>図の形を確かめるための人工の値です。順位や前月比の根拠にはなりません。</dd>
+        {
+          sourceKind === 'measured' ? (
+            <>
+              <dt>実測</dt>
+              <dd>月次の推移、分布、語は実測です。データ不足の月は線も点も引きません。</dd>
+            </>
+          ) : (
+            <>
+              <dt>{sample.label}</dt>
+              <dd>図の形を確かめるための人工の値です。順位や前月比の根拠にはなりません。</dd>
+            </>
+          )
+        }
+        {
+          sourceKind === 'measured' && (
+            <>
+              <dt>{engineerSample.label}</dt>
+              <dd>エンジニアの領域分けだけは、月次データに内訳が無いため、この人工の値のままです。</dd>
+            </>
+          )
+        }
       </div>
     </dl>
     <p class="memo__more"><a href={`${root}method/`}>算出方法と限界を読む</a></p>

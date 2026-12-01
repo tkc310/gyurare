@@ -2,7 +2,7 @@
 // 単体の SVG ファイルには名前空間の宣言が要る。配信物に URL の形の文字列を残さないため、
 // コロンを文字参照（&#58;）で書いている。XML としては同じ名前空間に解決される。
 // PNG にするときは、作者の手元の書体で描かれる（scripts/make-og.mjs）。Noto Serif JP Black を入れておくこと。
-import { cross, jobs, lastMonth, sample, spotLeft, spotTop, spotsByMonth } from './charts';
+import { cross, jobs, lastMonth, sample, sourceKind, spotLeft, spotTop, spotsByMonth } from './charts';
 import { NOTICE, SITE_NAME } from './site';
 
 const SVG_NS = 'http&#58;//www.w3.org/2000/svg';
@@ -26,8 +26,8 @@ export function buildOgSvg(): string {
   const box = { x: 700, y: 170, w: 446, h: 258 };
   const px = (left: number): number => box.x + (left / 100) * box.w;
   const py = (top: number): number => box.y + (top / 100) * box.h;
-  const cx = px(spotLeft(cross.volume));
-  const cy = py(spotTop(cross.level));
+  const cx = cross ? px(spotLeft(cross.volume)) : box.x + box.w / 2;
+  const cy = cross ? py(spotTop(cross.level)) : box.y + box.h / 2;
   const dots = jobs
     .map((job, j) => {
       const spot = spotsByMonth[lastMonth.k]![j];
@@ -57,10 +57,10 @@ export function buildOgSvg(): string {
     `<text x="166" y="503" fill="${BLACK}" font-family="${MINCHO}" font-size="30" font-weight="900">${NOTICE.strong}</text>`,
     // 分布。
     `<path d="M${box.x} ${box.y}H${box.x + box.w}V${box.y + box.h}H${box.x}Z" fill="none" stroke="${LINE}" stroke-width="2"/>`,
-    `<path d="M${r(cx)} ${box.y}V${box.y + box.h}M${box.x} ${r(cy)}H${box.x + box.w}" stroke="${AMBER}" stroke-width="2"/>`,
+    cross ? `<path d="M${r(cx)} ${box.y}V${box.y + box.h}M${box.x} ${r(cy)}H${box.x + box.w}" stroke="${AMBER}" stroke-width="2"/>` : '',
     dots,
-    `<text x="${box.x}" y="${box.y - 14}" fill="${MUTED}" font-family="${GOTHIC}" font-size="18" font-weight="700">ギュられ分布 ${lastMonth.text}（${sample.label}）</text>`,
-    `<text x="56" y="590" fill="${MUTED}" font-family="${GOTHIC}" font-size="20" font-weight="700">図の値はすべて${sample.label}です。実測ではありません。</text>`,
+    `<text x="${box.x}" y="${box.y - 14}" fill="${MUTED}" font-family="${GOTHIC}" font-size="18" font-weight="700">${sourceKind === 'measured' ? `ギュられ分布 ${lastMonth.text}（実測${cross ? '' : '・データ不足'}）` : `ギュられ分布 ${lastMonth.text}（${sample.label}）`}</text>`,
+    `<text x="56" y="590" fill="${MUTED}" font-family="${GOTHIC}" font-size="20" font-weight="700">${sourceKind === 'measured' ? '月次の推移と分布は実測です。データ不足の職種は数値を出していません。' : `図の値はすべて${sample.label}です。実測ではありません。`}</text>`,
     '</svg>',
   ].join('');
 }

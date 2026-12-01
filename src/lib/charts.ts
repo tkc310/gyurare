@@ -1,19 +1,34 @@
-// 月次の推移と、4 象限の分布。data/samples/charts.json をビルド時に読み、検査し、図の座標まで作る。
-// 値はすべて人工のサンプル（kind: "dummy"）。同じ形の JSON に差し替えれば、次のビルドで図が置き換わる。
-import raw from '../../data/samples/charts.json';
+// 月次の推移と、4 象限の分布。ビルド時に読み、検査し、図の座標まで作る。
+// data/months/*.json（kind: "measured"）があればそれを使い、無ければ data/samples/charts.json（kind: "dummy"）に戻る。
+// エンジニアの領域分けは月次ファイルに無いので、常にダミーの engineer を使う。
+import dummy from '../../data/samples/charts.json';
 import { currentWeek, scoring } from './data';
 import { signed } from './format';
+import { loadMeasuredMonths } from './months';
 
-const FILE = 'data/samples/charts.json';
-const fail = (message: string): never => {
-  throw new Error(`${FILE}: ${message}`);
+const DUMMY_FILE = 'data/samples/charts.json';
+const failDummy = (message: string): never => {
+  throw new Error(`${DUMMY_FILE}: ${message}`);
 };
 
-if (raw.kind !== 'dummy') fail('kind は "dummy" にしてください（実測の月次はまだ扱いません）');
-if (typeof raw.label !== 'string' || !raw.label.includes('ダミー')) fail('label に「ダミー」を入れてください');
-if (!raw.months.every((month) => /^\d{4}-\d{2}$/.test(month))) fail('months は YYYY-MM の配列にしてください');
+if (dummy.kind !== 'dummy') failDummy('kind は "dummy" にしてください');
+if (typeof dummy.label !== 'string' || !dummy.label.includes('ダミー')) failDummy('label に「ダミー」を入れてください');
+if (!dummy.months.every((month) => /^\d{4}-\d{2}$/.test(month))) failDummy('months は YYYY-MM の配列にしてください');
 
-export const sample = { label: raw.label, note: raw.note };
+const measured = loadMeasuredMonths();
+/** 画面に出している月次の出どころ。月次ファイルがあれば実測、無ければダミー。 */
+export const sourceKind: 'measured' | 'dummy' = measured ? 'measured' : 'dummy';
+const seriesMonths = measured ? measured.months : dummy.months;
+const seriesMonthly = measured ? measured.monthly : dummy.monthly;
+const seriesWords = measured ? measured.words : dummy.words;
+const SERIES_FILE = measured ? 'data/months' : DUMMY_FILE;
+const fail = (message: string): never => {
+  throw new Error(`${SERIES_FILE}: ${message}`);
+};
+
+export const sample = measured ? { label: measured.label, note: measured.note } : { label: dummy.label, note: dummy.note };
+/** エンジニアの図の札。月次に領域が無いあいだは、実測の月があってもダミーの札。 */
+export const engineerSample = { label: dummy.label, note: dummy.engineer.note };
 
 export interface Month {
   /** 0 始まりの位置。 */
@@ -25,12 +40,20 @@ export interface Month {
   text: string;
 }
 
-export const months: Month[] = raw.months.map((id, k) => {
-  const year = Number(id.slice(0, 4));
-  const month = Number(id.slice(5, 7));
-  return { k, id, year, month, text: `${year}年${month}月` };
-});
+const toMonths = (ids: readonly string[]): Month[] =>
+  ids.map((id, k) => {
+    const year = Number(id.slice(0, 4));
+    const month = Number(id.slice(5, 7));
+    return { k, id, year, month, text: `${year}年${month}月` };
+  });
+
+export const months: Month[] = toMonths(seriesMonths);
 export const lastMonth = months.at(-1)!;
+/** エンジニアの図の月。職種の月と並びが違うときは、ダミーの月をそのまま使う。 */
+export const engineerMonths: Month[] = measured ? toMonths(dummy.months) : months;
+export const engineerLast = engineerMonths.at(-1)!;
+/** 職種の図とエンジニアの図が、同じ月の選択を共有しているか。 */
+export const engineerLinked = engineerMonths.length === months.length && engineerMonths.every((month, i) => month.id === months[i]?.id);
 
 export interface ChartJob {
   id: string;
@@ -44,13 +67,14 @@ export interface ChartJob {
   volumes: Array<number | null>;
 }
 
-export const classifiedPerJob = raw.classifiedPerJob;
+/** ダミーの「月に何件分類した想定」。実測にはこの一定の件数が無い。 */
+export const classifiedPerJob = sourceKind === 'dummy' ? dummy.classifiedPerJob : null;
 
 const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
 
 // 職種の一覧と並びは、今週の実測ファイルに合わせる（色もこの並びで固定する）。
 export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
-  const monthly = raw.monthly.find((item) => item.id === job.id) ?? fail(`monthly に ${job.id} がありません`);
+  const monthly = seriesMonthly.find((item) => item.id === job.id) ?? fail(`monthly に ${job.id} がありません`);
   if (monthly.volume.length !== months.length) fail(`monthly.${job.id}.volume は ${months.length} 個にしてください`);
   monthly.volume.forEach((value, k) => {
     if ((value === null) !== (monthly.indexB[k] === null)) fail(`monthly.${job.id} の ${months[k]!.id} は、indexB と volume のデータ不足がそろっていません`);
@@ -85,9 +109,10 @@ export const levelAt = (value: number): string | null => LEVELS.find((level) => 
 
 // ---------- 折れ線 ----------
 
-const peak = Math.max(...jobs.flatMap((job) => job.values.filter((value): value is number => value !== null)));
-/** 縦軸の上端。20 点刻みで、最高値の上に余白を残す。基線は 0 のまま。 */
-export const Y_MAX = Math.min(100, Math.ceil((peak + 4) / 20) * 20);
+const peaks = jobs.flatMap((job) => job.values.filter((value): value is number => value !== null));
+const peak = peaks.length > 0 ? Math.max(...peaks) : null;
+/** 縦軸の上端。20 点刻みで、最高値の上に余白を残す。基線は 0 のまま。値が 1 つも無い月次は 0〜100。 */
+export const Y_MAX = peak === null ? 100 : Math.min(100, Math.ceil((peak + 4) / 20) * 20);
 export const Y_TICKS: number[] = Array.from({ length: Y_MAX / 20 + 1 }, (_, i) => i * 20);
 /** SVG の横幅（viewBox）。1 か月 = 100。縦は Y_MAX。 */
 export const VIEW_W = months.length * 100;
@@ -222,7 +247,9 @@ const SIDE_VARS: Record<Side, string> = {
 const BEAT = 0.8; // 1 か月の秒数
 const REST = 1.6; // 最後の月で止まる秒数
 const SUB = 8; // 1 か月の曲線を、いくつに刻んで渡すか
-export const PLAY_SECONDS = Math.round((BEAT * months.length + REST) * 10) / 10;
+const playSecondsOf = (count: number): number => Math.round((BEAT * count + REST) * 10) / 10;
+export const PLAY_SECONDS = playSecondsOf(months.length);
+const engineerPlaySeconds = engineerLinked ? PLAY_SECONDS : playSecondsOf(engineerMonths.length);
 const pctAt = (seconds: number): string => `${r((seconds / PLAY_SECONDS) * 100)}%`;
 const stopAt = (k: number): number => BEAT / 2 + BEAT * k;
 
@@ -247,8 +274,8 @@ export interface Spread {
   yTicks: number[];
   left: (volume: number) => number;
   top: (level: number) => number;
-  /** 十字の位置。1 年間の全点の平均。 */
-  cross: { volume: number; level: number };
+  /** 十字の位置。値のある点の平均。点が 1 つも無ければ null（平均の数を作らない）。 */
+  cross: { volume: number; level: number } | null;
   /** spots[月][点の並び]。データ不足の月は null。 */
   spots: Array<Array<Spot | null>>;
   /** 1 年間の足あと（点の通り道）。viewBox は 0〜100 の正方形。データ不足の月では切る。 */
@@ -259,10 +286,35 @@ export interface Spread {
   play: string[];
 }
 
-/** 分布を 1 枚ぶん作る。attr は点の属性名（data-j / data-e）、key はアニメーション名の頭。 */
-function makeSpread(items: Dot[], attr: string, key: string): Spread {
+/** 分布を 1 枚ぶん作る。attr は点の属性名（data-j / data-e）、key はアニメーション名の頭。timeline はその図の月。 */
+function makeSpread(items: Dot[], attr: string, key: string, timeline: Month[], inputPrefix: string, playId: string, playSeconds: number): Spread {
+  const localPct = (seconds: number): string => `${r((seconds / playSeconds) * 100)}%`;
+  const end = timeline[timeline.length - 1];
+  if (!end) fail('月が 1 つもありません');
+  const pt = (id: string): string => `.sc__pt[data-${attr}="${id}"]`;
   const allVolumes = items.flatMap((item) => item.volumes.filter((value): value is number => value !== null));
   const allLevels = items.flatMap((item) => item.values.filter((value): value is number => value !== null));
+  // 職種が全部データ不足の月だけ、という実測でも図の枠は出す。平均の数は作らない。
+  if (allVolumes.length === 0 || allLevels.length === 0) {
+    const hidden = 'visibility:hidden';
+    return {
+      xTicks: [],
+      yTicks: [],
+      left: () => 50,
+      top: () => 50,
+      cross: null,
+      spots: timeline.map(() => items.map(() => null)),
+      trails: items.map((item) => ({ id: item.id, d: '' })),
+      css: [
+        ...items.map((item) => `${pt(item.id)}{${hidden}}`),
+        ...timeline.flatMap((month) => items.map((item) => `.viz:has(#${inputPrefix}-${month.k}:checked) ${pt(item.id)}{${hidden}}`)),
+      ],
+      play: [
+        ...items.map((item) => `@keyframes ${key}-${item.id}{0%{${hidden}}to{${hidden}}}`),
+        ...items.map((item) => `.viz:has(#${playId}:checked) ${pt(item.id)}{animation:${key}-${item.id} ${playSeconds}s linear infinite}`),
+      ],
+    };
+  }
   const xDomain: [number, number] = [Math.floor((Math.min(...allVolumes) - 8) / STEP) * STEP, Math.ceil((Math.max(...allVolumes) + 5) / STEP) * STEP];
   const yDomain: [number, number] = [Math.max(0, Math.floor((Math.min(...allLevels) - 8) / STEP) * STEP), Math.ceil((Math.max(...allLevels) + 8) / STEP) * STEP];
   const left = (volume: number): number => ((volume - xDomain[0]) / (xDomain[1] - xDomain[0])) * 100;
@@ -336,7 +388,7 @@ function makeSpread(items: Dot[], attr: string, key: string): Spread {
     return new Map(points.map((p, i) => [p.id, chosen[i]![0]] as const));
   }
 
-  const spots: Array<Array<Spot | null>> = months.map((month) => {
+  const spots: Array<Array<Spot | null>> = timeline.map((month) => {
     const present = items.flatMap((item) => {
       const volume = item.volumes[month.k];
       const level = item.values[month.k];
@@ -372,7 +424,7 @@ function makeSpread(items: Dot[], attr: string, key: string): Spread {
   const trails = items.map((item, j) => {
     let d = '';
     let open = false;
-    months.forEach((month) => {
+    timeline.forEach((month) => {
       const curve = bezier(j, month.k);
       if (!curve) {
         open = false;
@@ -387,16 +439,15 @@ function makeSpread(items: Dot[], attr: string, key: string): Spread {
 
   // 点は図と同じ大きさの透明な層に載せ、層ごと translate で動かす（% が図の幅と高さになる。配置の計算をやり直さないので、動きがなめらか）。
   const spotCss = (spot: Spot | null): string => (spot ? `translate:${r(spot.left)}% ${r(spot.top)}%;visibility:visible;${SIDE_VARS[spot.side]}` : 'visibility:hidden');
-  const pt = (id: string): string => `.sc__pt[data-${attr}="${id}"]`;
   const css = [
     // まず最新月の位置に置き、月を選ぶとその月の位置へ動く。
-    ...items.map((item, j) => `${pt(item.id)}{${spotCss(spots[lastMonth.k]![j]!)}}`),
-    ...months.flatMap((month) => items.map((item, j) => `.viz:has(#m-${month.k}:checked) ${pt(item.id)}{${spotCss(spots[month.k]![j]!)}}`)),
+    ...items.map((item, j) => `${pt(item.id)}{${spotCss(spots[end.k]![j]!)}}`),
+    ...timeline.flatMap((month) => items.map((item, j) => `.viz:has(#${inputPrefix}-${month.k}:checked) ${pt(item.id)}{${spotCss(spots[month.k]![j]!)}}`)),
   ];
 
   /** データ不足の月は、前後の値のある月の位置で待つ。 */
   const holdOf = (j: number, k: number): Spot | null => {
-    for (let step = 0; step < months.length; step += 1) {
+    for (let step = 0; step < timeline.length; step += 1) {
       const after = spots[k + step]?.[j];
       if (after) return after;
       const before = spots[k - step]?.[j];
@@ -412,28 +463,28 @@ function makeSpread(items: Dot[], attr: string, key: string): Spread {
   };
   const framesOf = (j: number): string => {
     let frames = `0%{${frameCss(j, 0)}}`;
-    months.forEach((month) => {
-      frames += `${pctAt(stopAt(month.k))}{${frameCss(j, month.k)}}`;
+    timeline.forEach((month) => {
+      frames += `${localPct(stopAt(month.k))}{${frameCss(j, month.k)}}`;
       const curve = bezier(j, month.k);
       if (!curve) return;
       // 月と月のあいだは、曲線の上の点を細かく渡す。名前の側は月の位置だけで決め、あいだは自動でつながる。
       for (let step = 1; step < SUB; step += 1) {
         const [x, y] = onBezier(curve, step / SUB);
-        frames += `${pctAt(stopAt(month.k) + (BEAT * step) / SUB)}{translate:${r(x)}% ${r(y)}%}`;
+        frames += `${localPct(stopAt(month.k) + (BEAT * step) / SUB)}{translate:${r(x)}% ${r(y)}%}`;
       }
     });
-    return `${frames}to{${frameCss(j, lastMonth.k)}}`;
+    return `${frames}to{${frameCss(j, end.k)}}`;
   };
   const play = [
     ...items.map((item, j) => `@keyframes ${key}-${item.id}{${framesOf(j)}}`),
-    ...items.map((item) => `.viz:has(#play:checked) ${pt(item.id)}{animation:${key}-${item.id} ${PLAY_SECONDS}s linear infinite}`),
+    ...items.map((item) => `.viz:has(#${playId}:checked) ${pt(item.id)}{animation:${key}-${item.id} ${playSeconds}s linear infinite}`),
   ];
 
   return { xTicks: ticksIn(xDomain, STEP * 2), yTicks: ticksIn(yDomain, STEP), left, top, cross, spots, trails, css, play };
 }
 
 /** 職種の分布。 */
-export const spread = makeSpread(jobs, 'j', 'sc');
+export const spread = makeSpread(jobs, 'j', 'sc', months, 'm', 'play', PLAY_SECONDS);
 export const X_TICKS = spread.xTicks;
 export const Y_TICKS_SPOT = spread.yTicks;
 export const spotLeft = spread.left;
@@ -454,14 +505,14 @@ export interface Role extends Dot {
 }
 const engineerJob = jobs.findIndex((job) => job.id === 'engineer');
 if (engineerJob < 0) fail('職種に engineer がありません');
-export const roles: Role[] = raw.engineer.roles.map((role) => {
-  if (!/^[a-z]+$/.test(role.id)) fail(`engineer.roles の id「${role.id}」は英小文字にしてください`);
-  if (role.indexB.length !== months.length || role.volume.length !== months.length) fail(`engineer.roles.${role.id} は ${months.length} 個ずつにしてください`);
-  if (role.indexB.some((value) => value < 0 || value > 100)) fail(`engineer.roles.${role.id}.indexB は 0〜100 にしてください`);
+export const roles: Role[] = dummy.engineer.roles.map((role) => {
+  if (!/^[a-z]+$/.test(role.id)) failDummy(`engineer.roles の id「${role.id}」は英小文字にしてください`);
+  if (role.indexB.length !== engineerMonths.length || role.volume.length !== engineerMonths.length) failDummy(`engineer.roles.${role.id} は ${engineerMonths.length} 個ずつにしてください`);
+  if (role.indexB.some((value) => value < 0 || value > 100)) failDummy(`engineer.roles.${role.id}.indexB は 0〜100 にしてください`);
   return { id: role.id, name: role.name, short: role.short, values: role.indexB, volumes: role.volume };
 });
-export const classifiedPerRole = raw.engineer.classifiedPerRole;
-export const engineer = makeSpread(roles, 'e', 'se');
+export const classifiedPerRole = dummy.engineer.classifiedPerRole;
+export const engineer = makeSpread(roles, 'e', 'se', engineerMonths, engineerLinked ? 'm' : 'em', engineerLinked ? 'play' : 'eplay', engineerPlaySeconds);
 /** 最新月のギュられ量の多い順。 */
 export const rolesByVolume: Role[] = [...roles].sort((a, b) => b.volumes.at(-1)! - a.volumes.at(-1)!);
 
@@ -502,13 +553,14 @@ export const cloud: { words: CloudWord[]; ratio: number } = (() => {
   const known = new Set(scoring.lexicon.bands.flatMap((band) => band.terms));
   type Box = [number, number, number, number];
   const hit = (a: Box, b: Box): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const items = raw.words.map((word, i) => {
+  const items = seriesWords.map((word, i) => {
     if (!known.has(word.term)) fail(`words[${i}].term「${word.term}」が data/scoring.json の語にありません`);
     if (word.counts.length !== months.length) fail(`words[${i}].counts は ${months.length} 個にしてください`);
     const label = 'label' in word && typeof word.label === 'string' ? word.label : word.term;
     const max = sizeOf(Math.max(...word.counts));
     return { i, term: word.term, label, weight: word.weight, counts: word.counts, max };
   });
+  if (items.length === 0) return { ratio: 1, words: [] };
   const order = [...items].sort((a, b) => b.max - a.max);
   const placed: Box[] = [];
   const spots = new Map<number, { x: number; y: number; vertical: boolean }>();
@@ -578,6 +630,13 @@ export const stateCss = [
   // 語の大きさ。まず最新月、月を選ぶとその月の大きさへ。
   ...cloud.words.map((word) => `.wc__w[data-w="${word.i}"]{scale:${r(word.scales.at(-1)!)}}`),
   ...months.flatMap((month) => cloud.words.map((word) => `.viz:has(#m-${month.k}:checked) .wc__w[data-w="${word.i}"]{scale:${r(word.scales[month.k]!)}}`)),
+  ...(engineerLinked
+    ? []
+    : [
+        '.viz:has(.pick__emonth:checked) [data-em]{visibility:hidden}',
+        ...engineerMonths.map((month) => `.viz:has(#em-${month.k}:checked) [data-em="${month.k}"]{visibility:visible}`),
+        ...engineerMonths.map((month) => `.viz:has(#em-${month.k}:checked) .spread--eng .sc__mtick[data-emk="${month.k}"]{--sel:1}`),
+      ]),
 ].join('');
 
 // ---------- 再生（CSS のアニメーションだけ） ----------
@@ -598,4 +657,14 @@ export const playCss = [
   '.viz:has(#play:checked) .play__go{display:none}',
   '.viz:has(#play:checked) .play__stop{display:inline}',
   '.sc__pt{transition:translate var(--dur-move) var(--ease-move),--nx var(--dur-move) var(--ease-move),--ny var(--dur-move) var(--ease-move),--ox var(--dur-move) var(--ease-move),--oy var(--dur-move) var(--ease-move)}',
+  ...(engineerLinked
+    ? []
+    : [
+        `.viz:has(#eplay:checked) .eng-play [data-em]{visibility:hidden;animation:sc-show ${engineerPlaySeconds}s linear infinite}`,
+        ...engineerMonths.map((month) => `.viz:has(#eplay:checked) .eng-play [data-em="${month.k}"]{animation-delay:${r(BEAT * month.k - engineerPlaySeconds)}s}`),
+        `.viz:has(#eplay:checked) .eng-play [data-em="${engineerLast.k}"]{animation-name:sc-show-last}`,
+        '.viz:has(#eplay:checked) .spread--eng .sc__mtick[data-emk]{--sel:0}',
+        '.viz:has(#eplay:checked) .eng-play__go{display:none}',
+        '.viz:has(#eplay:checked) .eng-play__stop{display:inline}',
+      ]),
 ].join('');

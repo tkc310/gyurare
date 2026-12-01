@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "series": 1,
+  "timezone": "Asia/Tokyo",
+  "lookbackDays": 40,
+  "windows": [[0, 6], [6, 12], [12, 18], [18, 24]],
+  "targets": { "perCell": 25, "minRelatedPerMonth": 140 },
+  "limits": { "callsPerRun": 400, "minIntervalSeconds": 2.5 },
+  "versions": { "query": 1, "rubric": 1 },
+  "common": {
+    "suffix": "lang:ja -is:retweet -is:nullcast"
+  },
+  "jobs": [
+    { "id": "writer", "query": "(ライター OR ライティング OR コピーライター OR 記者 OR 編集者) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "video", "query": "(動画編集 OR 映像編集 OR 動画クリエイター OR 映像クリエイター) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "translator", "query": "(翻訳者 OR 翻訳家 OR 翻訳業 OR \"翻訳の仕事\" OR 通訳者 OR 字幕翻訳) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "designer", "query": "(デザイナー OR グラフィックデザイン OR Webデザイン OR UIデザイン) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "engineer", "query": "(エンジニア OR プログラマー OR プログラマ OR 開発者 OR コーダー) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "sales", "query": "(営業職 OR 営業マン OR \"営業の仕事\" OR 法人営業 OR インサイドセールス) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "office", "query": "(事務職 OR 一般事務 OR 事務員 OR \"事務の仕事\" OR 経理 OR バックオフィス) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" },
+    { "id": "callcenter", "query": "(コールセンター OR コルセン OR カスタマーサポート OR テレオペ OR テレアポ) (AI OR 生成AI OR ChatGPT OR LLM OR 人工知能 OR Claude OR Gemini OR Copilot)" }
+  ],
+  "calibration": {
+    "status": "pending",
+    "detectableDiff": 5,
+    "note": "2026-12-01 の検証では、関連率の目視はエンジニア約12%（3/25）、ライター約25%（6/24）。n は小さい。4割前提は使わない。"
+  }
+}
