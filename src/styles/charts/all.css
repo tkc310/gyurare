@@ -89,7 +89,8 @@
 .viz__dummy {
   justify-self: start;
   padding: var(--sp-2) var(--sp-3);
-  border: var(--rule) dashed var(--night-muted);
+  background: var(--color-alert-deep);
+  color: var(--night-text);
   font-size: var(--fs-sm);
   line-height: var(--lh-label);
 }
@@ -180,8 +181,11 @@
 }
 
 .card__no {
-  flex: 0 0 100%;
-  color: var(--sig-main);
+  flex: 0 0 auto;
+  padding: 0 var(--sp-2);
+  background: var(--sig-main);
+  color: var(--night);
+  font-weight: 700;
   font-size: var(--fs-sm);
   letter-spacing: 0.12em;
 }
@@ -199,7 +203,12 @@
   transform-origin: left center;
 }
 
+/* 小さいほうの段は、琥珀の地に黒抜き。 */
 .card__t--sm {
+  justify-self: start;
+  padding: var(--sp-0) var(--sp-2);
+  background: var(--sig-main);
+  color: var(--night);
   font-size: var(--fs-2xl);
 }
 
@@ -215,7 +224,8 @@
 
 .stamp {
   padding: var(--tag-pad-y) var(--tag-pad-x);
-  border: var(--rule) dashed var(--night-muted);
+  background: var(--color-alert-deep);
+  color: var(--night-text);
   border-radius: var(--radius);
   font-size: var(--fs-tag);
   font-weight: 700;
@@ -527,6 +537,7 @@
 }
 
 .sc__when b {
+  color: var(--sig-main);
   font-weight: 900;
   font-family: var(--font-display);
   font-size: var(--fs-xl);
@@ -988,6 +999,10 @@
 }
 
 .memo__title {
+  width: fit-content;
+  padding: var(--sp-0) var(--sp-3);
+  background: var(--sig-main);
+  color: var(--night);
   font-size: var(--fs-2xl);
 }
 
