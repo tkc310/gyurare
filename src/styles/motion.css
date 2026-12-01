@@ -12,7 +12,7 @@ a,
   transition: transform var(--dur) var(--ease-out);
 }
 
-/* 最上部の帯。1 組ぶんを一定の速さで流し、片方の語をゆっくり点滅させる。 */
+/* 最上部の帯。1 組ぶんを一定の速さで流し、片方の語を点滅させる。 */
 .ticker {
   animation: ticker 28s linear infinite;
 }
@@ -27,9 +27,11 @@ a,
   }
 }
 
+/* 点滅は、琥珀の文字と、琥珀地の黒抜きの入れ替え。どちらの瞬間も読める濃さを保つ。 */
 @keyframes blink {
   to {
-    opacity: 0.25;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
   }
 }
 

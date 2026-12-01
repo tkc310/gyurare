@@ -62,7 +62,7 @@ npm run check   # 型検査
 npm ci && npm run build
 ```
 
-`dist/` に出るのは、HTML と画像と書体（woff2）、それに `robots.txt` と `.nojekyll` だけです。JavaScript のファイルは配信しません。見出しのタイピング表示のための短いスクリプトを 1 つ、各 HTML に埋め込みます（CSP ではそのハッシュだけを許可）。CSS も各 HTML に埋め込みます。
+`dist/` に出るのは、HTML と画像と書体（woff2）、それに `robots.txt`、`sitemap.xml`、`_headers`（Cloudflare 用のキャッシュ設定）、`.nojekyll` だけです。JavaScript のファイルは配信しません。見出しのタイピング表示のための短いスクリプトを 1 つ、各 HTML に埋め込みます（CSP ではそのハッシュだけを許可）。CSS も各 HTML に埋め込みます。
 
 リンクと画像の参照はすべて相対パスです。ルート配信でも、サブパス配信（プロジェクトサイト）でも、設定なしで動きます。
 

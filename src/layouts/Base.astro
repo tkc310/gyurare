@@ -10,7 +10,7 @@ import motionCss from '../styles/motion.css?inline';
 import reduceCss from '../styles/reduce.css?inline';
 import printCss from '../styles/print.css?inline';
 import { rampCss } from '../lib/ramp';
-import { BASE_PATH, NOTICE, SITE_NAME, absoluteUrl, rootFrom } from '../lib/site';
+import { BASE_PATH, NOTICE, SITE_NAME, SITE_TAGLINE, absoluteUrl, rootFrom } from '../lib/site';
 
 // ページの種類ごとのスタイル。src/styles/<範囲>/<幅>.css を、必要なページにだけ埋め込む。
 const scoped = import.meta.glob<string>('../styles/*/*.css', { query: '?inline', import: 'default', eager: true });
@@ -36,6 +36,30 @@ const root = rootAbsolute ? BASE_PATH : rootFrom(Astro.url.pathname);
 const pagePath = Astro.url.pathname.replace(/^\/+/, '');
 const fullTitle = home ? `${SITE_NAME} — ${title}` : `${title} | ${SITE_NAME}`;
 const canonical = rootAbsolute ? null : absoluteUrl(pagePath);
+// 検索エンジン向けの構造化データ（JSON-LD）。絶対 URL が要るので、公開先が分かっているビルドでだけ出す。
+// 実行されるスクリプトではなく、ただのデータ。図の値はダミーなので、Dataset としては名乗らない。
+const siteUrl = absoluteUrl('');
+const ld =
+  canonical && siteUrl
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebSite', '@id': `${siteUrl}#site`, url: siteUrl, name: SITE_NAME, description: SITE_TAGLINE, inLanguage: 'ja' },
+          { '@type': home ? 'WebPage' : 'Article', '@id': `${canonical}#page`, url: canonical, [home ? 'name' : 'headline']: fullTitle, description, inLanguage: 'ja', isPartOf: { '@id': `${siteUrl}#site` } },
+          ...(home
+            ? []
+            : [
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: SITE_NAME, item: siteUrl },
+                    { '@type': 'ListItem', position: 2, name: title, item: canonical },
+                  ],
+                },
+              ]),
+        ],
+      }).replaceAll('<', '\\u003c')
+    : null;
 const ogImage = absoluteUrl('og.png') ?? `${root}og.png`;
 
 const sheets: Array<{ css: string; media?: string }> = [
@@ -82,7 +106,11 @@ const csp = `default-src 'none'; script-src 'sha256-${typeHash}'; style-src 'uns
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="ギュられ動態。X の日本語投稿から、AI 失職の推移を職種別に分析する。これは失業者数や失業率ではありません。" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
     {canonical && <link rel="canonical" href={canonical} />}
+    {ld && <script type="application/ld+json" is:inline set:html={ld} />}
     <link rel="icon" href={`${root}favicon.svg`} type="image/svg+xml" />
     <link rel="icon" href={`${root}favicon.png`} type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href={`${root}apple-touch-icon.png`} />

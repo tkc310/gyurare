@@ -1061,3 +1061,27 @@
   overflow-wrap: anywhere;
   line-height: var(--lh-tight);
 }
+
+/* 画面の外にある図は、近づくまで組まない（最初の表示を軽くする）。
+   高さは実寸に近い見込み（--est）を置き、1 度組んだあとは実寸を覚える。見込みが外れても、ずれるのは画面の外だけ。 */
+.card + .card,
+.memo {
+  content-visibility: auto;
+  contain-intrinsic-size: auto var(--est, 60rem);
+}
+
+#spread {
+  --est: 74rem;
+}
+
+#engineer {
+  --est: 89rem;
+}
+
+#words {
+  --est: 84rem;
+}
+
+.memo {
+  --est: 78rem;
+}

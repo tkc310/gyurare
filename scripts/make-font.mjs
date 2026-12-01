@@ -1,8 +1,9 @@
 // 見出し用の極太明朝（Noto Serif JP Black、SIL Open Font License 1.1）を、このサイトで使う文字だけに絞って同梱する。
 // 作者の手元で実行する補助スクリプト。画面の文言やデータの語を変えたら、もう一度実行する。
 //   npm run font
-// 入力: src/ と data/ にある文字。出力: public/fonts/display-<n>.woff2 と src/styles/fonts.css。
+// 入力: src/ と data/ にある文字。出力: public/fonts/display-<n>.<ハッシュ>.woff2 と src/styles/fonts.css。
 // 取得先は Google Fonts（text= で文字を指定すると、その文字だけの woff2 を返す）。サイトの実行時には、外部へ何も取りに行かない。
+import { createHash } from 'node:crypto';
 import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
@@ -40,9 +41,11 @@ for (let i = 0; i * CHUNK < list.length; i += 1) {
   const url = sheet.match(/url\((https:[^)]+)\)\s*format\('woff2'\)/)?.[1];
   if (!url) throw new Error(`woff2 の URL が見つかりません（${i} 番目）:\n${sheet.slice(0, 300)}`);
   const bytes = Buffer.from(await (await fetch(url)).arrayBuffer());
-  await writeFile(join(outDir, `display-${i}.woff2`), bytes);
+  // ファイル名に中身のハッシュを入れる。中身が変われば名前も変わるので、長いキャッシュを付けられる（public/_headers）。
+  const name = `display-${i}.${createHash('sha256').update(bytes).digest('hex').slice(0, 8)}.woff2`;
+  await writeFile(join(outDir, name), bytes);
   const range = part.map((ch) => `U+${ch.codePointAt(0).toString(16)}`).join(',');
-  css += `@font-face{font-family:"Kansoku Mincho";font-style:normal;font-weight:900;font-display:swap;src:url(__ROOT__fonts/display-${i}.woff2) format("woff2");unicode-range:${range}}\n`;
-  console.log(`display-${i}.woff2  ${part.length} 字  ${(bytes.length / 1024).toFixed(0)} KB`);
+  css += `@font-face{font-family:"Kansoku Mincho";font-style:normal;font-weight:900;font-display:swap;src:url(__ROOT__fonts/${name}) format("woff2");unicode-range:${range}}\n`;
+  console.log(`${name}  ${part.length} 字  ${(bytes.length / 1024).toFixed(0)} KB`);
 }
 await writeFile(join(root, 'src/styles/fonts.css'), css);

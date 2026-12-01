@@ -97,3 +97,20 @@
   font-family: var(--font-display);
   font-weight: 900;
 }
+
+/* 画面の外の図の、高さの見込み（広い画面）。 */
+#spread {
+  --est: 61rem;
+}
+
+#engineer {
+  --est: 62rem;
+}
+
+#words {
+  --est: 97rem;
+}
+
+.memo {
+  --est: 50rem;
+}
