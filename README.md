@@ -335,5 +335,6 @@ MIT（`LICENSE`）。
 
 - Cloudflare のダッシュボードで「Workers & Pages」→「作成」→「リポジトリをインポート」から、このリポジトリをつなぎます。
 - ビルドコマンドは `npm run build`、デプロイコマンドは `npx wrangler deploy`、本番ブランチは `main` です。
+- 公開先の URL（OGP 画像と canonical に使う）は `scripts/astro.mjs` の `PUBLIC_ORIGIN` です。ドメインを変えたらここも変えます。
 - 手元から出すときは `npm run build && npx wrangler deploy`（Cloudflare へのログインが要ります）。
 - OGP 画像は `npm run build && npm run og && npm run build` で作り直します。PNG の文字は手元の書体で描かれるので、Noto Serif JP Black を入れておいてください。
