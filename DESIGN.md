@@ -438,3 +438,7 @@ pairs: text/bg, muted/bg, text/surface, muted/surface, on-accent/accent, accent/
 - 点の色はすべてエンジニアの色。職種の 8 色を領域に使い回すと、同じ色が別の意味になるため。領域は名前で見分ける。
 - 領域は選べないので、1 年間の足あとは全領域を薄く常に見せる。
 - 分布を作る処理は `makeSpread`（`src/lib/charts.ts`）にまとめ、職種の図と共有する。値は `data/samples/charts.json` の `engineer.roles`（ダミー）。
+
+## 2026-12-01 追記 6: サービス名を「ギュられ動態」に変更
+
+- 画面、title、README の名前を置き換えた。本文の「観測しています」などの言い回しはそのまま。書体の内部名（Kansoku Mincho）は画面に出ないので変えていない。

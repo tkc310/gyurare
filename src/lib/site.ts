@@ -1,7 +1,7 @@
 // サイトの共通情報と、相対パスの組み立て。
 // 公開ファイルに origin を書かないため、絶対 URL が要るときだけビルド時の環境変数で渡す。
 
-export const SITE_NAME = 'ギュられ観測所';
+export const SITE_NAME = 'ギュられ動態';
 export const SITE_TAGLINE = 'X の日本語投稿から、AI による失職の語られ方を職種別に観測する';
 /** 全ページの最上部に出す注意書き。後半を強調する。 */
 export const NOTICE = {
