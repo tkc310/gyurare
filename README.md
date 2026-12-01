@@ -328,3 +328,12 @@ rg -n -i "@[A-Za-z0-9_]{2,}|https?://" dist/   # 何も出なければよい
 ## ライセンス
 
 MIT（`LICENSE`）。
+
+## 公開（Cloudflare Workers）
+
+`wrangler.jsonc` で、`dist/` を Workers の静的アセットとして配信します（Worker のコードはありません）。
+
+- Cloudflare のダッシュボードで「Workers & Pages」→「作成」→「リポジトリをインポート」から、このリポジトリをつなぎます。
+- ビルドコマンドは `npm run build`、デプロイコマンドは `npx wrangler deploy`、本番ブランチは `main` です。
+- 手元から出すときは `npm run build && npx wrangler deploy`（Cloudflare へのログインが要ります）。
+- OGP 画像は `npm run build && npm run og && npm run build` で作り直します。PNG の文字は手元の書体で描かれるので、Noto Serif JP Black を入れておいてください。
