@@ -48,8 +48,8 @@ export function buildOgSvg(): string {
     `<path d="M56 106H620" stroke="${AMBER}" stroke-width="2"/>`,
     `<text x="52" y="240" fill="${AMBER}" font-family="${MINCHO}" font-size="104" font-weight="900">${SITE_NAME}</text>`,
     `<rect x="56" y="292" width="336" height="48" fill="${AMBER}"/>`,
-    `<text x="72" y="327" fill="${BLACK}" font-family="${MINCHO}" font-size="30" font-weight="900">AI と失職の語られ方</text>`,
-    `<text x="56" y="392" fill="${WHITE}" font-family="${GOTHIC}" font-size="28" font-weight="700">X の日本語投稿から、職種別に観測する</text>`,
+    `<text x="72" y="327" fill="${BLACK}" font-family="${MINCHO}" font-size="30" font-weight="900">AI 失職の推移を分析</text>`,
+    `<text x="56" y="392" fill="${WHITE}" font-family="${GOTHIC}" font-size="28" font-weight="700">X の日本語投稿を、職種別に分析する</text>`,
     // 赤い注意の帯。
     `<rect y="452" width="1200" height="78" fill="${RED}"/>`,
     `<rect x="56" y="470" width="92" height="42" fill="${AMBER}"/>`,

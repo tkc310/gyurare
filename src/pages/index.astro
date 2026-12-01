@@ -11,16 +11,16 @@ import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
 
 const root = rootFrom(Astro.url.pathname);
-const description = `X の日本語投稿から、AI による失職の語られ方を職種別に観測しています。失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価した図表です。失業率ではありません。図の値は${sample.label}です。`;
+const description = `X の日本語投稿から、AI 失職の推移を職種別に分析しています。失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価した図表です。失業率ではありません。図の値は${sample.label}です。`;
 ---
 
-<Base title="AI による失職の語られ方の観測" description={description} styles={['charts']} current="home" home>
+<Base title="AI 失職の推移を分析" description={description} styles={['charts']} current="home" home>
   <style is:inline set:html={stateCss} />
   <style is:inline media="(prefers-reduced-motion: no-preference)" set:html={playCss} />
   <div class="viz">
     <div class="viz__intro wrap">
       <div class="viz__say">
-        <p class="viz__lede">X の日本語投稿から、<span class="nowrap">AI による失職の</span>語られ方を<span class="nowrap">職種別に</span>観測しています。</p>
+        <p class="viz__lede">X の日本語投稿から、<span class="nowrap">AI 失職の推移を</span><span class="nowrap">職種別に</span>分析しています。</p>
         <p class="viz__how">失職に関する投稿を集め、職種ごとに投稿数と単語の重みを評価して図表にしました。</p>
       </div>
       <p class="viz__dummy"><strong>図の値はすべて{sample.label}です。</strong>実測ではありません。</p>
