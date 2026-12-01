@@ -1,5 +1,5 @@
 ---
-// トップ。図は 4 つ: 月次のギュられ進捗（折れ線）、4 象限の分布、語の大きさ、エンジニアの中の分布。
+// トップ。図は 4 つ: 月次のギュられ進捗（折れ線）、4 象限の分布、エンジニアの中の分布、語の大きさ。
 // どちらも data/samples/charts.json の人工の値で描く。職種の選択は 2 つの図に共通。
 import Base from '../layouts/Base.astro';
 import LineBoard from '../components/LineBoard.astro';
@@ -45,8 +45,8 @@ const description = `X の日本語投稿から、AI による失職の語られ
     <div class="viz__cards wrap">
       <LineBoard />
       <ScatterBoard />
-      <CloudBoard />
       <EngineerBoard />
+      <CloudBoard />
     </div>
   </div>
 
@@ -66,12 +66,12 @@ const description = `X の日本語投稿から、AI による失職の語られ
         <dd set:html={figures('十字は 1 年間の全職種の平均です。右上ほど、多く、強く語られています。月の数字か「再生」で、過去 1 年の動きを見られます。')} />
       </div>
       <div>
-        <dt>ギュられワード</dt>
-        <dd set:html={figures('全職種を合わせて、語ごとに投稿の件数を数えた図です。文字が大きいほど件数が多く、色は語の重み（赤が +4、緑が打ち消す語）です。')} />
+        <dt>エンジニア細分</dt>
+        <dd set:html={figures('エンジニアを 8 つの領域に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。点の色はすべてエンジニアの色です。')} />
       </div>
       <div>
-        <dt>エンジニア分布</dt>
-        <dd set:html={figures('エンジニアを 8 つの領域に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。点の色はすべてエンジニアの色です。')} />
+        <dt>ギュられワード</dt>
+        <dd set:html={figures('全職種を合わせて、語ごとに投稿の件数を数えた図です。文字が大きいほど件数が多く、色は語の重み（赤が +4、緑が打ち消す語）です。')} />
       </div>
       <div>
         <dt>色</dt>

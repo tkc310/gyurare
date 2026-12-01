@@ -3,11 +3,11 @@
 
 :root {
   /* 盤の色 */
-  --night: #000000; /* 盤の地 */
-  --night-top: #000000; /* 盤の上端（地へ向けて沈む） */
-  --night-raise: #0D0D0D; /* 盤の上の札 */
-  --night-line: #262624; /* 目盛りの線 */
-  --night-rule: #4A4A46; /* 基線と枠 */
+  --night: #111111; /* 盤の地 */
+  --night-top: #111111; /* 盤の上端（地へ向けて沈む） */
+  --night-raise: #1B1B1B; /* 盤の上の札 */
+  --night-line: #2E2E2B; /* 目盛りの線 */
+  --night-rule: #55554F; /* 基線と枠 */
   --night-text: #F3F1EA;
   --night-muted: #A9A8A1;
   /* 職種の線。並びは固定で、職種が減っても色は変えない。 */
@@ -20,11 +20,12 @@
   --series-7: #9887EF;
   --series-8: #EB6263;
   /* 合図の色。語の重みと、図の飾りに使う。 */
-  --sig-red: #F0342B; /* +4。右上の領域の淡い地 */
-  --sig-orange: #FF7A1A; /* +3。選択、十字、図の番号 */
-  --sig-amber: #F5B81C; /* +2 */
+  --sig-main: #FFE600; /* 選択、十字、図の番号、再生 */
+  --sig-red: #E60012; /* +4。右上の領域の淡い地 */
+  --sig-orange: #FF8A1F; /* +3 */
+  --sig-amber: #FFD700; /* +2 */
   --sig-white: #F3F1EA; /* +1 */
-  --sig-green: #6BE34A; /* −1。再生 */
+  --sig-green: #6BE34A; /* −1 */
   --sig-dim: #7E8C7B; /* −2 */
 
   /* 寸法 */
@@ -149,8 +150,8 @@
 }
 
 .pick__any:checked + .chip {
-  border-color: var(--sig-orange);
-  background: var(--sig-orange);
+  border-color: var(--sig-main);
+  background: var(--sig-main);
   color: var(--night);
 }
 
@@ -175,12 +176,12 @@
   align-items: baseline;
   gap: var(--sp-1) var(--sp-3);
   padding-top: var(--sp-2);
-  border-top: var(--rule-heavy) solid var(--sig-orange);
+  border-top: var(--rule-heavy) solid var(--sig-main);
 }
 
 .card__no {
   flex: 0 0 100%;
-  color: var(--sig-orange);
+  color: var(--sig-main);
   font-size: var(--fs-sm);
   letter-spacing: 0.12em;
 }
@@ -385,7 +386,7 @@
 }
 
 .pick__month:checked + .line__tick .num {
-  background: var(--sig-orange);
+  background: var(--sig-main);
   color: var(--night);
   font-weight: 700;
 }
@@ -533,8 +534,8 @@
 }
 
 .play {
-  border-color: var(--sig-green);
-  color: var(--sig-green);
+  border-color: var(--sig-main);
+  color: var(--sig-main);
 }
 
 .play__stop {
@@ -598,7 +599,7 @@
   min-width: var(--tap-sm);
   height: var(--tap-sm);
   border-radius: var(--pill);
-  background: color-mix(in srgb, var(--sig-orange) calc(var(--sel, 0) * 100%), transparent);
+  background: color-mix(in srgb, var(--sig-main) calc(var(--sel, 0) * 100%), transparent);
   color: color-mix(in srgb, var(--night) calc(var(--sel, 0) * 100%), var(--night-muted));
   font-size: var(--fs-sm);
 }
@@ -697,7 +698,7 @@
 /* 十字。全職種の平均。 */
 .sc__cross {
   position: absolute;
-  background: var(--sig-orange);
+  background: var(--sig-main);
 }
 
 .sc__cross--v {

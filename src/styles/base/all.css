@@ -269,8 +269,8 @@ code {
   display: inline-block;
   margin-right: var(--sp-2);
   padding: 0 var(--sp-2);
-  background: var(--color-accent);
-  color: var(--color-on-accent);
+  background: var(--color-alert);
+  color: var(--color-on-alert);
   font-family: var(--font-display);
   font-weight: 900;
   line-height: var(--lh-label);
@@ -299,7 +299,7 @@ code {
 }
 
 .notice {
-  border-block: var(--rule) solid var(--color-accent);
+  border-block: var(--rule) solid var(--color-alert);
   background: var(--color-surface);
 }
 

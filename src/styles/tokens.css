@@ -2,12 +2,14 @@
 /* design-nexus: keep R16 because the brief forbids font CDNs and a bundled face would carry its makers' names, so figures use DIN-style faces that ship with the OS (DIN Alternate, Bahnschrift, Roboto Condensed) and fall back to the system gothic */
 :root {
   /* 色: 黒地に白の極太明朝。合図の色は橙（図の charts/all.css に赤・緑・琥珀）。 */
-  --color-bg: #000000; /* 地 */
-  --color-surface: #0D0D0D; /* 一段浮かせた地 */
+  --color-bg: #111111; /* 地 */
+  --color-surface: #1B1B1B; /* 一段浮かせた地 */
   --color-text: #F3F1EA; /* 文字 */
   --color-muted: #A9A8A1; /* 補助の文字 */
-  --color-accent: #FF7A1A; /* 橙。リンク、現在地、フォーカス */
-  --color-on-accent: #000000;
+  --color-accent: #FFE600; /* 信号の黄。リンク、現在地、フォーカス */
+  --color-on-accent: #111111;
+  --color-alert: #E60012; /* 警告の赤。注意の札 */
+  --color-on-alert: #FFFFFF;
   --color-border: #3B3B38; /* 罫 */
   --color-tint-low: #D3F2BF; /* 段彩 0〜10 */
   --color-tint-mid: #EDA839; /* 段彩 40〜50 */
