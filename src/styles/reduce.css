@@ -7,3 +7,8 @@
   animation: none;
   scroll-behavior: auto;
 }
+
+/* 再生のボタンは、動きを減らす設定では出さない。月の数字で 1 か月ずつ見られる。 */
+.play {
+  display: none;
+}

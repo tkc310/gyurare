@@ -15,6 +15,8 @@ export interface LexiconBand {
   weight: number;
   terms: string[];
   condition?: string;
+  /** この重みに振り分ける基準。 */
+  basis?: string;
 }
 
 export interface Scoring {
@@ -182,6 +184,7 @@ export function parseScoring(raw: unknown, file: string): Scoring {
       terms: c.texts(band.terms, `lexicon.bands[${i}].terms`),
     };
     if (band.condition !== undefined) out.condition = c.text(band.condition, `lexicon.bands[${i}].condition`);
+    if (band.basis !== undefined) out.basis = c.text(band.basis, `lexicon.bands[${i}].basis`);
     return out;
   });
 

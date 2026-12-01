@@ -26,7 +26,7 @@
   --sc-h: 21.25rem; /* 分布の図の高さ */
   --sc-dot: 0.875rem;
   --sc-off: 0.75rem; /* 点から名前まで */
-  --sc-diag: 0.4375rem;
+  --dur-move: 520ms; /* 月を切り替えたときの、点の移動 */
   --line-gutter: 0rem; /* 右端の名札の幅（広い画面だけ） */
   --chip-h: 2.25rem;
   --tick-h: 2.25rem;
@@ -65,6 +65,17 @@
   font-size: var(--fs-lg);
   font-weight: 700;
   line-height: var(--lh-tight);
+}
+
+.viz__say {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.viz__how {
+  color: var(--night-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-fine);
 }
 
 .viz__dummy {
@@ -470,6 +481,80 @@
 }
 
 /* ---------- 4 象限の分布 ---------- */
+.sc__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.sc__when b {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  line-height: var(--lh-tight);
+}
+
+.play {
+  border-color: var(--night-muted);
+}
+
+.play__stop {
+  display: none;
+}
+
+.pick__play:focus-visible + .play {
+  outline: var(--focus-width) solid var(--night-text);
+  outline-offset: var(--focus-offset);
+}
+
+/* 選んだ職種の、1 年間の足あと。 */
+.sc__trails {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.sc__trail {
+  fill: none;
+  stroke: var(--c);
+  stroke-width: var(--rule-bold);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: calc(max(var(--on, 1) - 1, 0) * 0.55);
+}
+
+/* 月を選ぶ。折れ線の月と同じ選択を動かす。 */
+.sc__months {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  margin-top: var(--sp-1);
+  border-top: var(--rule) solid var(--night-line);
+}
+
+.sc__mtick {
+  display: grid;
+  place-items: center;
+  min-height: var(--tick-h);
+  cursor: pointer;
+}
+
+.sc__mtick .num {
+  display: grid;
+  place-items: center;
+  min-width: var(--tap-sm);
+  height: var(--tap-sm);
+  border-radius: var(--pill);
+  background: color-mix(in srgb, var(--night-text) calc(var(--sel, 0) * 100%), transparent);
+  color: color-mix(in srgb, var(--night) calc(var(--sel, 0) * 100%), var(--night-muted));
+  font-size: var(--fs-sm);
+}
+
 .spread {
   display: grid;
   gap: var(--sp-4);
@@ -623,68 +708,15 @@
 
 .sc__name {
   position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(calc(var(--nx, 0%) + var(--ox, 1) * var(--sc-off)), calc(var(--ny, -50%) + var(--oy, 0) * var(--sc-off)));
   -webkit-text-stroke: var(--rule-heavy) var(--night);
   paint-order: stroke fill;
   font-size: var(--fs-sm);
   font-weight: 700;
   line-height: var(--lh-one);
   white-space: nowrap;
-}
-
-.sc__name--r {
-  left: calc(50% + var(--sc-off));
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.sc__name--l {
-  right: calc(50% + var(--sc-off));
-  top: 50%;
-  transform: translateY(-50%);
-}
-
-.sc__name--t {
-  left: 50%;
-  bottom: calc(50% + var(--sc-off));
-  transform: translateX(-50%);
-}
-
-.sc__name--b {
-  left: 50%;
-  top: calc(50% + var(--sc-off));
-  transform: translateX(-50%);
-}
-
-/* 斜めの 4 方向。込み合った点の名前を逃がす。 */
-.sc__name--tr {
-  left: calc(50% + var(--sc-diag));
-  bottom: calc(50% + var(--sc-diag));
-}
-
-.sc__name--br {
-  left: calc(50% + var(--sc-diag));
-  top: calc(50% + var(--sc-diag));
-}
-
-.sc__name--tl {
-  right: calc(50% + var(--sc-diag));
-  bottom: calc(50% + var(--sc-diag));
-}
-
-.sc__name--bl {
-  right: calc(50% + var(--sc-diag));
-  top: calc(50% + var(--sc-diag));
-}
-
-/* 点の右端にそろえて、上か下へ。右の枠に近い点に使う。 */
-.sc__name--te {
-  right: calc(50% - var(--sc-dot) / 2);
-  bottom: calc(50% + var(--sc-off));
-}
-
-.sc__name--be {
-  right: calc(50% - var(--sc-dot) / 2);
-  top: calc(50% + var(--sc-off));
 }
 
 .sc__x {
@@ -727,6 +759,14 @@
 
 .lex__cond {
   color: var(--night-muted);
+}
+
+.lex__basis {
+  display: block;
+}
+
+.vt__sub {
+  font-size: var(--fs-tag);
 }
 
 /* ---------- 表で見る ---------- */

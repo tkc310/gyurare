@@ -262,3 +262,7 @@
   word-break: normal;
   overflow-wrap: break-word;
 }
+
+.lexicon__basis {
+  display: block;
+}

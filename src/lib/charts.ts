@@ -40,22 +40,21 @@ export interface ChartJob {
   values: Array<number | null>;
   /** 最新月の値。 */
   latest: number | null;
-  /** 語の重みごとの該当件数。weights と同じ並び。 */
-  counts: number[];
+  /** 月ごとのギュられ量（語の重み × その語を含む投稿の件数、の合計）。データ不足の月は null。 */
+  volumes: Array<number | null>;
 }
 
-export const weights: number[] = raw.strength.weights;
-export const classifiedPerJob = raw.strength.classifiedPerJob;
-export const strengthMonth = months.find((month) => month.id === raw.strength.month) ?? fail('strength.month が months にありません');
+export const classifiedPerJob = raw.classifiedPerJob;
 
 const sum = (list: number[]): number => list.reduce((a, b) => a + b, 0);
 
 // 職種の一覧と並びは、今週の実測ファイルに合わせる（色もこの並びで固定する）。
 export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
   const monthly = raw.monthly.find((item) => item.id === job.id) ?? fail(`monthly に ${job.id} がありません`);
-  const strength = raw.strength.jobs.find((item) => item.id === job.id) ?? fail(`strength.jobs に ${job.id} がありません`);
-  if (monthly.indexB.length !== months.length) fail(`monthly.${job.id}.indexB は ${months.length} 個にしてください`);
-  if (strength.counts.length !== weights.length) fail(`strength.jobs.${job.id}.counts は ${weights.length} 個にしてください`);
+  if (monthly.volume.length !== months.length) fail(`monthly.${job.id}.volume は ${months.length} 個にしてください`);
+  monthly.volume.forEach((value, k) => {
+    if ((value === null) !== (monthly.indexB[k] === null)) fail(`monthly.${job.id} の ${months[k]!.id} は、indexB と volume のデータ不足がそろっていません`);
+  });
   monthly.indexB.forEach((value) => {
     if (value !== null && (value < 0 || value > 100)) fail(`monthly.${job.id}.indexB は 0〜100 にしてください`);
   });
@@ -65,7 +64,7 @@ export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
     short: job.shortName,
     values: monthly.indexB,
     latest: monthly.indexB.at(-1) ?? null,
-    counts: strength.counts,
+    volumes: monthly.volume,
   };
 });
 
@@ -172,13 +171,15 @@ export const deltaOf = (job: ChartJob, k: number): number | null => {
 export const deltaText = (delta: number | null): string => (delta === null ? '—' : signed(delta));
 
 // ---------- 4 象限の分布 ----------
-// 横 = ギュられ量（語の重み × その語を含む投稿の件数、の合計）。縦 = ギュられ度（最新月）。
-// 十字は全職種の平均。目盛りは 0 から始めず、点の広がりに合わせる（位置を読む図で、長さを比べる図ではないため）。
+// 横 = ギュられ量、縦 = ギュられ度。月ごとに 1 枚で、12 か月ぶんを同じ目盛りに置く。
+// 十字は 1 年間の全職種の平均（月を動かしても動かない基準）。
+// 目盛りは 0 から始めず、点の広がりに合わせる（位置を読む図で、長さを比べる図ではないため）。
 
 export const weightText = (weight: number): string => (weight === 0 ? '0' : signed(weight));
 
+type Side = 'r' | 'l' | 't' | 'b' | 'tr' | 'tl' | 'br' | 'bl' | 'te' | 'be';
+
 export interface Spot {
-  job: ChartJob;
   /** ギュられ量。 */
   volume: number;
   /** ギュられ度。 */
@@ -186,16 +187,14 @@ export interface Spot {
   left: number;
   top: number;
   /** 名前を点のどちら側に置くか。 */
-  side: 'r' | 'l' | 't' | 'b' | 'tr' | 'tl' | 'br' | 'bl' | 'te' | 'be';
+  side: Side;
 }
 
-const volumeOf = (job: ChartJob): number => sum(job.counts.map((count, i) => count * weights[i]!));
-const spotJobs = jobs.filter((job) => job.latest !== null);
-const volumes = spotJobs.map(volumeOf);
-const levels = spotJobs.map((job) => job.latest!);
+const allVolumes = jobs.flatMap((job) => job.volumes.filter((value): value is number => value !== null));
+const allLevels = jobs.flatMap((job) => job.values.filter((value): value is number => value !== null));
 const STEP = 20;
-export const X_DOMAIN: [number, number] = [Math.floor((Math.min(...volumes) - 10) / STEP) * STEP, Math.ceil((Math.max(...volumes) + 5) / STEP) * STEP];
-export const Y_DOMAIN: [number, number] = [Math.floor((Math.min(...levels) - 10) / STEP) * STEP + 10, Math.ceil((Math.max(...levels) + 7) / STEP) * STEP + 10];
+export const X_DOMAIN: [number, number] = [Math.floor((Math.min(...allVolumes) - 8) / STEP) * STEP, Math.ceil((Math.max(...allVolumes) + 5) / STEP) * STEP];
+export const Y_DOMAIN: [number, number] = [Math.floor((Math.min(...allLevels) - 8) / STEP) * STEP, Math.ceil((Math.max(...allLevels) + 8) / STEP) * STEP];
 const ticksIn = ([min, max]: [number, number], step: number): number[] => {
   const list: number[] = [];
   for (let v = Math.ceil(min / step) * step; v < max; v += step) if (v > min) list.push(v);
@@ -207,11 +206,11 @@ export const spotLeft = (volume: number): number => ((volume - X_DOMAIN[0]) / (X
 export const spotTop = (level: number): number => ((Y_DOMAIN[1] - level) / (Y_DOMAIN[1] - Y_DOMAIN[0])) * 100;
 
 const mean = (list: number[]): number => sum(list) / list.length;
-/** 十字の位置。全職種の平均。 */
-export const cross = { volume: Math.round(mean(volumes)), level: Math.round(mean(levels)) };
+/** 十字の位置。1 年間の全職種の平均。 */
+export const cross = { volume: Math.round(mean(allVolumes)), level: Math.round(mean(allLevels)) };
 
 // 名前の置き場所。いちばん狭い図（幅 288 × 高さ 340 相当）で、ほかの点や名前と重ならない側を選ぶ。
-export const spots: Spot[] = (() => {
+function placeNames(points: Array<{ id: string; chars: number; x: number; y: number }>): Map<string, Side> {
   const W = 288;
   const H = 340;
   const DOT = 8;
@@ -219,13 +218,12 @@ export const spots: Spot[] = (() => {
   const DIAG = 7;
   type Box = [number, number, number, number];
   const hit = (a: Box, b: Box): boolean => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  const points = spotJobs.map((job, i) => ({ job, volume: volumes[i]!, level: levels[i]!, x: (spotLeft(volumes[i]!) / 100) * W, y: (spotTop(levels[i]!) / 100) * H }));
   const dots: Box[] = points.map((p) => [p.x - DOT, p.y - DOT, p.x + DOT, p.y + DOT]);
+  const crossY = (spotTop(cross.level) / 100) * H;
   // 横の十字の左端に「平均」の札がある。そこは空けておく。
-  // 横の十字の左端に「平均」の札がある。そこは空けておく。
-  const fixed: Box[] = [[0, (spotTop(cross.level) / 100) * H - 10, 64, (spotTop(cross.level) / 100) * H + 10]];
-  const optionsOf = (p: (typeof points)[number]): Array<[Spot['side'], Box]> => {
-    const w = p.job.short.length * 14 + 4;
+  const fixed: Box[] = [[0, crossY - 10, 64, crossY + 10]];
+  const optionsOf = (p: (typeof points)[number]): Array<[Side, Box]> => {
+    const w = p.chars * 14 + 4;
     const h = 18;
     return [
       ['r', [p.x + GAP, p.y - h / 2, p.x + GAP + w, p.y + h / 2]],
@@ -240,10 +238,11 @@ export const spots: Spot[] = (() => {
       ['be', [p.x + DOT - w, p.y + GAP, p.x + DOT, p.y + GAP + h]],
     ];
   };
+  const outside = (box: Box): boolean => box[0] < 0 || box[2] > W || box[1] < 22 || box[3] > H - 22;
   // 全員を右に置いてから、1 人ずつ「いちばん重なりの少ない側」へ動かす。動かなくなるまで繰り返す。
-  const chosen: Array<[Spot['side'], Box]> = points.map((p) => optionsOf(p)[0]!);
+  const chosen: Array<[Side, Box]> = points.map((p) => optionsOf(p)[0]!);
   const cost = (box: Box, self: number): number =>
-    (box[0] < 0 || box[2] > W || box[1] < 22 || box[3] > H - 22 ? 100 : 0) +
+    (outside(box) ? 100 : 0) +
     sum(chosen.map(([, other], i) => (i !== self && hit(box, other) ? 10 : 0))) +
     sum(fixed.map((other) => (hit(box, other) ? 10 : 0))) +
     sum(dots.map((dot, i) => (i !== self && hit(box, dot) ? 6 : 0)));
@@ -259,18 +258,14 @@ export const spots: Spot[] = (() => {
     if (!moved) break;
   }
   // それでも重なりが残るときは、重なりの無い組み合わせを順に探す（点は 8 つなので、すぐ終わる）。
-  const total = (): number => sum(points.map((_, i) => cost(chosen[i]![1], i)));
-  if (total() > 0) {
+  if (sum(points.map((_, i) => cost(chosen[i]![1], i))) > 0) {
     const keep = chosen.slice();
-    const free = (box: Box, self: number, upTo: number): boolean =>
-      box[0] >= 0 && box[2] <= W && box[1] >= 22 && box[3] <= H - 22 &&
-      !fixed.some((other) => hit(box, other)) &&
-      !dots.some((dot, i) => i !== self && hit(box, dot)) &&
-      !chosen.slice(0, upTo).some(([, other]) => hit(box, other));
+    const free = (box: Box, self: number): boolean =>
+      !outside(box) && !fixed.some((other) => hit(box, other)) && !dots.some((dot, i) => i !== self && hit(box, dot)) && !chosen.slice(0, self).some(([, other]) => hit(box, other));
     const search = (i: number): boolean => {
       if (i === points.length) return true;
       for (const option of optionsOf(points[i]!)) {
-        if (!free(option[1], i, i)) continue;
+        if (!free(option[1], i)) continue;
         chosen[i] = option;
         if (search(i + 1)) return true;
       }
@@ -278,27 +273,111 @@ export const spots: Spot[] = (() => {
     };
     if (!search(0)) keep.forEach((item, i) => (chosen[i] = item));
   }
-  const sides = new Map(points.map((p, i) => [p.job.id, chosen[i]![0]] as const));
-  return points.map((p) => ({ job: p.job, volume: p.volume, level: p.level, left: spotLeft(p.volume), top: spotTop(p.level), side: sides.get(p.job.id)! }));
-})();
+  return new Map(points.map((p, i) => [p.id, chosen[i]![0]] as const));
+}
 
-/** ギュられ量の多い順。 */
-export const spotsByVolume: Spot[] = [...spots].sort((a, b) => b.volume - a.volume);
-/** 点を置けない職種（最新月がデータ不足）。 */
-export const spotless: ChartJob[] = jobs.filter((job) => job.latest === null);
+/** 月ごと、職種ごとの点。データ不足の月は null。spotsByMonth[月][職種の並び]。 */
+export const spotsByMonth: Array<Array<Spot | null>> = months.map((month) => {
+  const present = jobs.flatMap((job) => {
+    const volume = job.volumes[month.k];
+    const level = job.values[month.k];
+    return volume === null || volume === undefined || level === null || level === undefined ? [] : [{ job, volume, level }];
+  });
+  const sides = placeNames(present.map((p) => ({ id: p.job.id, chars: p.job.short.length, x: (spotLeft(p.volume) / 100) * 288, y: (spotTop(p.level) / 100) * 340 })));
+  return jobs.map((job) => {
+    const p = present.find((item) => item.job.id === job.id);
+    return p ? { volume: p.volume, level: p.level, left: spotLeft(p.volume), top: spotTop(p.level), side: sides.get(job.id)! } : null;
+  });
+});
+
+/** 最新月のギュられ量の多い順。データ不足は最後。 */
+export const jobsByVolume: ChartJob[] = [...jobs].sort((a, b) => (b.volumes.at(-1) ?? -1) - (a.volumes.at(-1) ?? -1));
+
+/** 1 年間の足あと（点の通り道）。viewBox は 0〜100 の正方形。データ不足の月では切る。 */
+export const trails: Array<{ job: ChartJob; d: string }> = jobs.map((job, j) => {
+  let d = '';
+  let open = false;
+  months.forEach((month) => {
+    const spot = spotsByMonth[month.k]![j];
+    if (!spot) {
+      open = false;
+      return;
+    }
+    d += `${open ? 'L' : 'M'}${r(spot.left)} ${r(spot.top)}`;
+    open = true;
+  });
+  return { job, d };
+});
 
 /** 語の重みの一覧。重みの高い順。 */
 export const lexicon = [...scoring.lexicon.bands]
   .sort((a, b) => b.weight - a.weight)
-  .map((band) => ({ weight: band.weight, terms: band.terms.slice(0, 4).join('・'), condition: band.condition ?? null }));
+  .map((band) => ({ weight: band.weight, basis: band.basis ?? null, terms: band.terms.slice(0, 8).join('・'), more: Math.max(0, band.terms.length - 8), condition: band.condition ?? null }));
+export const lexiconSize = sum(scoring.lexicon.bands.map((band) => band.terms.length));
 
 // ---------- 選択の状態（CSS だけで切り替える） ----------
 // 職種と月はラジオボタンで選ぶ。:has() で選択を読み、線と点の強調、月の読み値を切り替える。
 // :has() の無いブラウザでは、最初の状態（すべての職種、最新の月）のまま読める。
+// 名前の側は、4 つの変数（自分の幅に対する割合と、点からの距離）で表す。月ごとに切り替えられる。
+const SIDE_VARS: Record<Side, string> = {
+  r: '--nx:0%;--ny:-50%;--ox:1;--oy:0',
+  l: '--nx:-100%;--ny:-50%;--ox:-1;--oy:0',
+  t: '--nx:-50%;--ny:-100%;--ox:0;--oy:-1',
+  b: '--nx:-50%;--ny:0%;--ox:0;--oy:1',
+  tr: '--nx:0%;--ny:-100%;--ox:0.6;--oy:-0.6',
+  br: '--nx:0%;--ny:0%;--ox:0.6;--oy:0.6',
+  tl: '--nx:-100%;--ny:-100%;--ox:-0.6;--oy:-0.6',
+  bl: '--nx:-100%;--ny:0%;--ox:-0.6;--oy:0.6',
+  te: '--nx:-100%;--ny:-100%;--ox:0.6;--oy:-1',
+  be: '--nx:-100%;--ny:0%;--ox:0.6;--oy:1',
+};
+const spotCss = (spot: Spot | null): string => (spot ? `left:${r(spot.left)}%;top:${r(spot.top)}%;visibility:visible;${SIDE_VARS[spot.side]}` : 'visibility:hidden');
+
 export const stateCss = [
   ...jobs.map((job, i) => `[data-j="${job.id}"]{--c:var(--series-${i + 1})}`),
   '.viz:has(.pick__job:checked) [data-j]{--on:0}',
   ...jobs.map((job) => `.viz:has(#j-${job.id}:checked) [data-j="${job.id}"]{--on:2}`),
   '.viz:has(.pick__month:checked) [data-m]{visibility:hidden}',
   ...months.map((month) => `.viz:has(#m-${month.k}:checked) [data-m="${month.k}"]{visibility:visible}`),
+  // 分布の点。まず最新月の位置に置き、月を選ぶとその月の位置へ動く。
+  ...jobs.map((job, j) => `.sc__pt[data-j="${job.id}"]{${spotCss(spotsByMonth[lastMonth.k]![j]!)}}`),
+  ...months.flatMap((month) => jobs.map((job, j) => `.viz:has(#m-${month.k}:checked) .sc__pt[data-j="${job.id}"]{${spotCss(spotsByMonth[month.k]![j]!)}}`)),
+  ...months.map((month) => `.viz:has(#m-${month.k}:checked) .sc__mtick[data-mk="${month.k}"]{--sel:1}`),
+].join('');
+
+// ---------- 再生（CSS のアニメーションだけ） ----------
+// 「再生」のチェックが入っているあいだ、点が 12 か月を順にたどり、月の表示と一覧の数字も同じ拍で切り替わる。
+// prefers-reduced-motion: no-preference のときにだけ読み込む（index.astro）。
+const BEAT = 0.8; // 1 か月の秒数
+export const PLAY_SECONDS = Math.round(BEAT * months.length * 10) / 10;
+const stopOf = (k: number): number => ((BEAT / 2 + BEAT * k) / PLAY_SECONDS) * 100;
+/** データ不足の月は、前後の値のある月の位置で待つ。 */
+const holdOf = (j: number, k: number): Spot | null => {
+  for (let step = 0; step < months.length; step += 1) {
+    const after = spotsByMonth[k + step]?.[j];
+    if (after) return after;
+    const before = spotsByMonth[k - step]?.[j];
+    if (before) return before;
+  }
+  return null;
+};
+const frameCss = (j: number, k: number): string => {
+  const spot = spotsByMonth[k]![j];
+  const hold = spot ?? holdOf(j, k);
+  if (!hold) return 'visibility:hidden';
+  return `left:${r(hold.left)}%;top:${r(hold.top)}%;visibility:${spot ? 'visible' : 'hidden'};${SIDE_VARS[hold.side]}`;
+};
+export const playCss = [
+  `@keyframes sc-show{0%{visibility:visible}${r(100 / months.length)}%{visibility:hidden}to{visibility:hidden}}`,
+  ...jobs.map(
+    (job, j) =>
+      `@keyframes sc-${job.id}{0%{${frameCss(j, 0)}}${months.map((month) => `${r(stopOf(month.k))}%{${frameCss(j, month.k)}}`).join('')}to{${frameCss(j, lastMonth.k)}}}`,
+  ),
+  `.viz:has(#play:checked) .spread [data-m]{visibility:hidden;animation:sc-show ${PLAY_SECONDS}s linear infinite}`,
+  ...months.map((month) => `.viz:has(#play:checked) .spread [data-m="${month.k}"]{animation-delay:${r(BEAT * month.k - PLAY_SECONDS)}s}`),
+  ...jobs.map((job) => `.viz:has(#play:checked) .sc__pt[data-j="${job.id}"]{animation:sc-${job.id} ${PLAY_SECONDS}s linear infinite}`),
+  '.viz:has(#play:checked) .sc__mtick[data-mk]{--sel:0}',
+  '.viz:has(#play:checked) .play__go{display:none}',
+  '.viz:has(#play:checked) .play__stop{display:inline}',
+  '.sc__pt{transition:left var(--dur-move) var(--ease-out),top var(--dur-move) var(--ease-out)}',
 ].join('');

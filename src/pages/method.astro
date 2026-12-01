@@ -106,7 +106,7 @@ const limits = [
                 <thead>
                   <tr>
                     <th scope="col">重み</th>
-                    <th scope="col">語の例</th>
+                    <th scope="col">基準と語</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -114,6 +114,7 @@ const limits = [
                     <tr>
                       <th scope="row" class="num">{signedPoints(band.weight)}</th>
                       <td>
+                        {band.basis && <strong class="lexicon__basis">{band.basis}</strong>}
                         {band.terms.join('、')}
                         {band.condition && <span class="lexicon__cond">{`（${band.condition}）`}</span>}
                       </td>

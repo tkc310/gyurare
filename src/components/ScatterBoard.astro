@@ -1,7 +1,8 @@
 ---
-// 4 象限の分布。横 = ギュられ量、縦 = ギュられ度。十字（全職種の平均）で 4 つに区切り、職種を点で置く。
+// 4 象限の分布。横 = ギュられ量、縦 = ギュられ度。十字（1 年間の全職種の平均）で 4 つに区切り、職種を点で置く。
+// 点の位置は月ごとに変わる。月の選択は折れ線と共通で、「再生」を入れると 12 か月を順にたどる（CSS のアニメーション）。
 // 点と名前は HTML で重ねる（どの幅でも文字の大きさが変わらない）。点は職種の選択を兼ねる。
-import { X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, lexicon, sample, spotLeft, spotTop, spotless, spots, spotsByVolume, strengthMonth, weightText } from '../lib/charts';
+import { X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, jobs, jobsByVolume, lastMonth, lexicon, lexiconSize, months, sample, spotLeft, spotTop, spotsByMonth, trails, weightText } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
 const cx = spotLeft(cross.volume);
@@ -12,7 +13,11 @@ const zones = [
   { id: 'bl', text: '量も度も低い' },
   { id: 'br', text: '量は多いが、度は低い' },
 ];
-const summary = spotsByVolume.map((spot) => `${spot.job.short}はギュられ量 ${spot.volume}、ギュられ度 ${spot.level}`).join('。');
+const indexOf = (id: string): number => jobs.findIndex((job) => job.id === id);
+const latest = jobsByVolume.flatMap((job) => {
+  const spot = spotsByMonth[lastMonth.k]![indexOf(job.id)];
+  return spot ? [`${job.short}はギュられ量 ${spot.volume}、ギュられ度 ${spot.level}`] : [];
+});
 ---
 
 <section class="card" id="spread" aria-labelledby="spread-h">
@@ -21,58 +26,95 @@ const summary = spotsByVolume.map((spot) => `${spot.job.short}はギュられ量
     <p class="card__unit">横 = ギュられ量、縦 = ギュられ度</p>
     <span class="stamp">{sample.label}</span>
   </header>
-  <p class="card__sub">{strengthMonth.text}、各職種 <span class="num">{classifiedPerJob}</span> 件を分類した想定。十字は全職種の平均です。</p>
+  <p class="card__sub">各職種、月に <span class="num">{classifiedPerJob}</span> 件を分類した想定。十字は、<span class="nowrap">1 年間の</span>全職種の平均です。</p>
 
   <div class="spread">
-  <div class="sc">
-    <p class="sc__ytitle" aria-hidden="true">↑ ギュられ度</p>
-    <div class="sc__plot" role="group" aria-label={`職種ごとのギュられ量とギュられ度。${sample.label}。${summary}。`} style={`--cx:${pct(cx)};--cy:${pct(cy)}`}>
-      {zones.map((zone) => <span class={`sc__zone sc__zone--${zone.id}`}><span>{zone.text}</span></span>)}
-      {Y_TICKS_SPOT.map((tick) => <span class="sc__grid sc__grid--y" style={`top:${pct(spotTop(tick))}`} aria-hidden="true"><span class="num">{tick}</span></span>)}
-      {X_TICKS.map((tick) => <span class="sc__grid sc__grid--x" style={`left:${pct(spotLeft(tick))}`} aria-hidden="true" />)}
-      <i class="sc__cross sc__cross--v" />
-      <i class="sc__cross sc__cross--h" />
-      <span class="sc__avg sc__avg--v" aria-hidden="true">平均 <b class="num">{cross.volume}</b></span>
-      <span class="sc__avg sc__avg--h" aria-hidden="true">平均 <b class="num">{cross.level}</b></span>
+    <div class="sc">
+      <div class="sc__bar">
+        <p class="sc__when">
+          <span class="read__stack">
+            {months.map((month) => <b class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>{month.text}</b>)}
+          </span>
+        </p>
+        <input class="vh pick__play" type="checkbox" id="play" />
+        <label class="chip play" for="play">
+          <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
+          <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
+        </label>
+      </div>
+      <p class="sc__ytitle" aria-hidden="true">↑ ギュられ度</p>
+      <div class="sc__plot" role="group" aria-label={`職種ごとのギュられ量とギュられ度。${sample.label}。${lastMonth.text}は、${latest.join('。')}。`} style={`--cx:${pct(cx)};--cy:${pct(cy)}`}>
+        {zones.map((zone) => <span class={`sc__zone sc__zone--${zone.id}`}><span>{zone.text}</span></span>)}
+        {Y_TICKS_SPOT.map((tick) => <span class="sc__grid sc__grid--y" style={`top:${pct(spotTop(tick))}`} aria-hidden="true"><span class="num">{tick}</span></span>)}
+        {X_TICKS.map((tick) => <span class="sc__grid sc__grid--x" style={`left:${pct(spotLeft(tick))}`} aria-hidden="true" />)}
+        <i class="sc__cross sc__cross--v" />
+        <i class="sc__cross sc__cross--h" />
+        <span class="sc__avg sc__avg--v" aria-hidden="true">平均 <b class="num">{cross.volume}</b></span>
+        <span class="sc__avg sc__avg--h" aria-hidden="true">平均 <b class="num">{cross.level}</b></span>
+        <svg class="sc__trails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {trails.map((trail) => <path class="sc__trail" data-j={trail.job.id} d={trail.d} />)}
+        </svg>
+        {
+          jobs.map((job) => (
+            <label class="sc__pt" for={`j-${job.id}`} data-j={job.id}>
+              <i class="sc__dot" />
+              <span class="sc__name">{job.short}</span>
+            </label>
+          ))
+        }
+      </div>
+      <div class="sc__x num" aria-hidden="true">
+        {X_TICKS.map((tick) => <span style={`left:${pct(spotLeft(tick))}`}>{tick}</span>)}
+      </div>
+      <p class="sc__xtitle" aria-hidden="true">ギュられ量 →</p>
+      <div class="sc__months">
+        {
+          months.map((month) => (
+            <label class="sc__mtick" for={`m-${month.k}`} data-mk={month.k}>
+              <span class="num">{month.month}</span>
+              <span class="vh">月（{month.year}年）の分布を見る</span>
+            </label>
+          ))
+        }
+      </div>
+    </div>
+
+    <ul class="read__list" role="list">
       {
-        spots.map((spot) => (
-          <label class="sc__pt" for={`j-${spot.job.id}`} data-j={spot.job.id} style={`left:${pct(spot.left)};top:${pct(spot.top)}`}>
-            <i class="sc__dot" />
-            <span class={`sc__name sc__name--${spot.side}`}>{spot.job.short}</span>
-          </label>
+        jobsByVolume.map((job) => (
+          <li>
+            <label class="tile" for={`j-${job.id}`} data-j={job.id}>
+              <span class="tile__name"><i class="key key--dot" />{job.short}</span>
+              <span class="tile__pair">
+                量
+                <span class="read__stack">
+                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{spotsByMonth[month.k]![indexOf(job.id)]?.volume ?? '—'}</b>)}
+                </span>
+              </span>
+              <span class="tile__pair">
+                度
+                <span class="read__stack">
+                  {months.map((month) => <b class:list={['num', month.k === lastMonth.k && 'dflt']} data-m={month.k}>{spotsByMonth[month.k]![indexOf(job.id)]?.level ?? '—'}</b>)}
+                </span>
+              </span>
+            </label>
+          </li>
         ))
       }
-    </div>
-    <div class="sc__x num" aria-hidden="true">
-      {X_TICKS.map((tick) => <span style={`left:${pct(spotLeft(tick))}`}>{tick}</span>)}
-    </div>
-    <p class="sc__xtitle" aria-hidden="true">ギュられ量 →</p>
+    </ul>
   </div>
-
-  <ul class="read__list" role="list">
-    {
-      spotsByVolume.map((spot) => (
-        <li>
-          <label class="tile" for={`j-${spot.job.id}`} data-j={spot.job.id}>
-            <span class="tile__name"><i class="key key--dot" />{spot.job.short}</span>
-            <span class="tile__pair">量 <b class="num">{spot.volume}</b></span>
-            <span class="tile__pair">度 <b class="num">{spot.level}</b></span>
-          </label>
-        </li>
-      ))
-    }
-  </ul>
-  </div>
-  {spotless.length > 0 && <p class="card__sub">{spotless.map((job) => job.short).join('、')}は、この月がデータ不足のため点を置いていません。</p>}
 
   <details class="vt">
-    <summary>語の重みを見る</summary>
+    <summary>語の重みを見る（{lexiconSize} 語）</summary>
     <dl class="lex">
       {
         lexicon.map((band) => (
           <div class="lex__row">
             <dt class="num">{weightText(band.weight)}</dt>
-            <dd>{band.terms}{band.condition && <span class="lex__cond">（{band.condition}）</span>}</dd>
+            <dd>
+              {band.basis && <strong class="lex__basis">{band.basis}</strong>}
+              {band.terms}{band.more > 0 && <span class="lex__cond"> ほか {band.more} 語</span>}{band.condition && <span class="lex__cond">（{band.condition}）</span>}
+            </dd>
           </div>
         ))
       }
@@ -81,30 +123,28 @@ const summary = spotsByVolume.map((spot) => `${spot.job.short}はギュられ量
 
   <details class="vt">
     <summary>数値を表で見る</summary>
-    <div class="vt__scroll" tabindex="0" role="region" aria-label="職種ごとのギュられ量とギュられ度の表">
+    <div class="vt__scroll" tabindex="0" role="region" aria-label="月ごと、職種ごとのギュられ量とギュられ度の表">
       <table>
         <thead>
           <tr>
-            <th scope="col">職種</th>
-            <th scope="col">ギュられ量</th>
-            <th scope="col">ギュられ度</th>
+            <th scope="col">月</th>
+            {jobs.map((job) => <th scope="col">{job.short}<br /><span class="vt__sub">量 / 度</span></th>)}
           </tr>
         </thead>
         <tbody>
           {
-            spotsByVolume.map((spot) => (
+            months.map((month) => (
               <tr>
-                <th scope="row">{spot.job.short}</th>
-                <td class="num">{spot.volume}</td>
-                <td class="num">{spot.level}</td>
+                <th scope="row" class="num">{month.id}</th>
+                {
+                  jobs.map((_, j) => {
+                    const spot = spotsByMonth[month.k]![j];
+                    return <td class="num">{spot ? `${spot.volume} / ${spot.level}` : '不足'}</td>;
+                  })
+                }
               </tr>
             ))
           }
-          <tr>
-            <th scope="row">平均</th>
-            <td class="num">{cross.volume}</td>
-            <td class="num">{cross.level}</td>
-          </tr>
         </tbody>
       </table>
     </div>
