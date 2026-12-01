@@ -293,17 +293,38 @@ export const spotsByMonth: Array<Array<Spot | null>> = months.map((month) => {
 /** 最新月のギュられ量の多い順。データ不足は最後。 */
 export const jobsByVolume: ChartJob[] = [...jobs].sort((a, b) => (b.volumes.at(-1) ?? -1) - (a.volumes.at(-1) ?? -1));
 
+// 点の通り道は、月ごとの位置をなめらかにつないだ曲線（Catmull-Rom）にする。足あとの線も、再生の動きも、同じ曲線を使う。
+type Pt = [number, number];
+const at = (j: number, k: number): Pt | null => {
+  const spot = spotsByMonth[k]?.[j];
+  return spot ? [spot.left, spot.top] : null;
+};
+/** 月 k から k+1 のあいだの、曲線の制御点（3 次ベジェ）。前後の月が無ければ、端の点で代用する。 */
+function bezier(j: number, k: number): [Pt, Pt, Pt, Pt] | null {
+  const p1 = at(j, k);
+  const p2 = at(j, k + 1);
+  if (!p1 || !p2) return null;
+  const p0 = at(j, k - 1) ?? p1;
+  const p3 = at(j, k + 2) ?? p2;
+  return [p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2];
+}
+const onBezier = ([a, b, c, d]: [Pt, Pt, Pt, Pt], t: number): Pt => {
+  const u = 1 - t;
+  return [0, 1].map((i) => u * u * u * a[i]! + 3 * u * u * t * b[i]! + 3 * u * t * t * c[i]! + t * t * t * d[i]!) as Pt;
+};
+
 /** 1 年間の足あと（点の通り道）。viewBox は 0〜100 の正方形。データ不足の月では切る。 */
 export const trails: Array<{ job: ChartJob; d: string }> = jobs.map((job, j) => {
   let d = '';
   let open = false;
   months.forEach((month) => {
-    const spot = spotsByMonth[month.k]![j];
-    if (!spot) {
+    const curve = bezier(j, month.k);
+    if (!curve) {
       open = false;
       return;
     }
-    d += `${open ? 'L' : 'M'}${r(spot.left)} ${r(spot.top)}`;
+    if (!open) d += `M${r(curve[0][0])} ${r(curve[0][1])}`;
+    d += `C${r(curve[1][0])} ${r(curve[1][1])} ${r(curve[2][0])} ${r(curve[2][1])} ${r(curve[3][0])} ${r(curve[3][1])}`;
     open = true;
   });
   return { job, d };
@@ -331,9 +352,15 @@ const SIDE_VARS: Record<Side, string> = {
   te: '--nx:-100%;--ny:-100%;--ox:0.6;--oy:-1',
   be: '--nx:-100%;--ny:0%;--ox:0.6;--oy:1',
 };
-const spotCss = (spot: Spot | null): string => (spot ? `left:${r(spot.left)}%;top:${r(spot.top)}%;visibility:visible;${SIDE_VARS[spot.side]}` : 'visibility:hidden');
+// 点は図と同じ大きさの透明な層に載せ、層ごと translate で動かす（% が図の幅と高さになる。配置の計算をやり直さないので、動きがなめらか）。
+const spotCss = (spot: Spot | null): string => (spot ? `translate:${r(spot.left)}% ${r(spot.top)}%;visibility:visible;${SIDE_VARS[spot.side]}` : 'visibility:hidden');
 
 export const stateCss = [
+  // 名前の側の変数を数として登録する。月が変わるとき、名前も点のまわりをなめらかに回り込む。
+  '@property --nx{syntax:"<percentage>";inherits:true;initial-value:0%}',
+  '@property --ny{syntax:"<percentage>";inherits:true;initial-value:-50%}',
+  '@property --ox{syntax:"<number>";inherits:true;initial-value:1}',
+  '@property --oy{syntax:"<number>";inherits:true;initial-value:0}',
   ...jobs.map((job, i) => `[data-j="${job.id}"]{--c:var(--series-${i + 1})}`),
   '.viz:has(.pick__job:checked) [data-j]{--on:0}',
   ...jobs.map((job) => `.viz:has(#j-${job.id}:checked) [data-j="${job.id}"]{--on:2}`),
@@ -346,11 +373,15 @@ export const stateCss = [
 ].join('');
 
 // ---------- 再生（CSS のアニメーションだけ） ----------
-// 「再生」のチェックが入っているあいだ、点が 12 か月を順にたどり、月の表示と一覧の数字も同じ拍で切り替わる。
+// 「再生」のチェックが入っているあいだ、点が 12 か月の曲線をたどり、月の表示と一覧の数字も同じ拍で切り替わる。
+// 最後の月でひと呼吸おいてから、最初の月に戻る。
 // prefers-reduced-motion: no-preference のときにだけ読み込む（index.astro）。
 const BEAT = 0.8; // 1 か月の秒数
-export const PLAY_SECONDS = Math.round(BEAT * months.length * 10) / 10;
-const stopOf = (k: number): number => ((BEAT / 2 + BEAT * k) / PLAY_SECONDS) * 100;
+const REST = 1.6; // 最後の月で止まる秒数
+const SUB = 8; // 1 か月の曲線を、いくつに刻んで渡すか
+export const PLAY_SECONDS = Math.round((BEAT * months.length + REST) * 10) / 10;
+const pctAt = (seconds: number): string => `${r((seconds / PLAY_SECONDS) * 100)}%`;
+const stopAt = (k: number): number => BEAT / 2 + BEAT * k;
 /** データ不足の月は、前後の値のある月の位置で待つ。 */
 const holdOf = (j: number, k: number): Spot | null => {
   for (let step = 0; step < months.length; step += 1) {
@@ -365,19 +396,33 @@ const frameCss = (j: number, k: number): string => {
   const spot = spotsByMonth[k]![j];
   const hold = spot ?? holdOf(j, k);
   if (!hold) return 'visibility:hidden';
-  return `left:${r(hold.left)}%;top:${r(hold.top)}%;visibility:${spot ? 'visible' : 'hidden'};${SIDE_VARS[hold.side]}`;
+  return `translate:${r(hold.left)}% ${r(hold.top)}%;visibility:${spot ? 'visible' : 'hidden'};${SIDE_VARS[hold.side]}`;
 };
+function framesOf(j: number): string {
+  let css = `0%{${frameCss(j, 0)}}`;
+  months.forEach((month) => {
+    css += `${pctAt(stopAt(month.k))}{${frameCss(j, month.k)}}`;
+    const curve = bezier(j, month.k);
+    if (!curve) return;
+    // 月と月のあいだは、曲線の上の点を細かく渡す。名前の側は月の位置だけで決め、あいだは自動でつながる。
+    for (let step = 1; step < SUB; step += 1) {
+      const [x, y] = onBezier(curve, step / SUB);
+      css += `${pctAt(stopAt(month.k) + (BEAT * step) / SUB)}{translate:${r(x)}% ${r(y)}%}`;
+    }
+  });
+  return `${css}to{${frameCss(j, lastMonth.k)}}`;
+}
+const showFrames = (name: string, seconds: number): string => `@keyframes ${name}{0%{visibility:visible}${pctAt(seconds)}{visibility:hidden}to{visibility:hidden}}`;
 export const playCss = [
-  `@keyframes sc-show{0%{visibility:visible}${r(100 / months.length)}%{visibility:hidden}to{visibility:hidden}}`,
-  ...jobs.map(
-    (job, j) =>
-      `@keyframes sc-${job.id}{0%{${frameCss(j, 0)}}${months.map((month) => `${r(stopOf(month.k))}%{${frameCss(j, month.k)}}`).join('')}to{${frameCss(j, lastMonth.k)}}}`,
-  ),
+  showFrames('sc-show', BEAT),
+  showFrames('sc-show-last', BEAT + REST),
+  ...jobs.map((job, j) => `@keyframes sc-${job.id}{${framesOf(j)}}`),
   `.viz:has(#play:checked) .spread [data-m]{visibility:hidden;animation:sc-show ${PLAY_SECONDS}s linear infinite}`,
   ...months.map((month) => `.viz:has(#play:checked) .spread [data-m="${month.k}"]{animation-delay:${r(BEAT * month.k - PLAY_SECONDS)}s}`),
+  `.viz:has(#play:checked) .spread [data-m="${lastMonth.k}"]{animation-name:sc-show-last}`,
   ...jobs.map((job) => `.viz:has(#play:checked) .sc__pt[data-j="${job.id}"]{animation:sc-${job.id} ${PLAY_SECONDS}s linear infinite}`),
   '.viz:has(#play:checked) .sc__mtick[data-mk]{--sel:0}',
   '.viz:has(#play:checked) .play__go{display:none}',
   '.viz:has(#play:checked) .play__stop{display:inline}',
-  '.sc__pt{transition:left var(--dur-move) var(--ease-out),top var(--dur-move) var(--ease-out)}',
+  '.sc__pt{transition:translate var(--dur-move) var(--ease-move),--nx var(--dur-move) var(--ease-move),--ny var(--dur-move) var(--ease-move),--ox var(--dur-move) var(--ease-move),--oy var(--dur-move) var(--ease-move)}',
 ].join('');

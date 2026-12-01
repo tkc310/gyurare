@@ -5,8 +5,8 @@ export const SITE_NAME = 'ギュられ観測所';
 export const SITE_TAGLINE = 'X の日本語投稿から、AI による失職の語られ方を職種別に観測する';
 /** 全ページの最上部に出す注意書き。後半を強調する。 */
 export const NOTICE = {
-  lead: 'これは日本語の X における語られ方の指数です。',
-  strong: '失業者数や失業率ではありません。',
+  lead: '',
+  strong: 'これは失業者数や失業率ではありません。',
 } as const;
 
 const env = (name: string): string => (process.env[name] ?? '').trim();

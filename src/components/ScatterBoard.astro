@@ -56,10 +56,12 @@ const latest = jobsByVolume.flatMap((job) => {
         </svg>
         {
           jobs.map((job) => (
-            <label class="sc__pt" for={`j-${job.id}`} data-j={job.id}>
-              <i class="sc__dot" />
-              <span class="sc__name">{job.short}</span>
-            </label>
+            <div class="sc__pt" data-j={job.id}>
+              <label class="sc__hit" for={`j-${job.id}`}>
+                <i class="sc__dot" />
+                <span class="sc__name">{job.short}</span>
+              </label>
+            </div>
           ))
         }
       </div>

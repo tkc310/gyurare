@@ -26,7 +26,8 @@
   --sc-h: 21.25rem; /* 分布の図の高さ */
   --sc-dot: 0.875rem;
   --sc-off: 0.75rem; /* 点から名前まで */
-  --dur-move: 520ms; /* 月を切り替えたときの、点の移動 */
+  --dur-move: 700ms; /* 月を切り替えたときの、点の移動 */
+  --ease-move: cubic-bezier(0.45, 0, 0.2, 1);
   --line-gutter: 0rem; /* 右端の名札の幅（広い画面だけ） */
   --chip-h: 2.25rem;
   --tick-h: 2.25rem;
@@ -562,6 +563,10 @@
 }
 
 .sc {
+  /* 点の層は図と同じ大きさのまま動くので、はみ出した透明な部分がページを広げないように切る。 */
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: var(--sp-3);
   display: grid;
   gap: var(--sp-1);
 }
@@ -684,12 +689,23 @@
   transform: translate(0, -50%);
 }
 
+/* 点の層。図と同じ大きさで、左上の角に点がある。層ごと translate で動かす。 */
 .sc__pt {
   position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: calc(0.28 + 0.72 * min(var(--on, 1), 1));
+  will-change: translate;
+}
+
+.sc__hit {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: var(--tap);
   height: var(--tap);
   margin: calc(var(--tap) / -2) 0 0 calc(var(--tap) / -2);
-  opacity: calc(0.28 + 0.72 * min(var(--on, 1), 1));
+  pointer-events: auto;
   cursor: pointer;
 }
 
