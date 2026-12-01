@@ -1,10 +1,11 @@
 ---
-// トップ。図は 3 つ: 月次のギュられ進捗（折れ線）、4 象限の分布、語の大きさ。
+// トップ。図は 4 つ: 月次のギュられ進捗（折れ線）、4 象限の分布、語の大きさ、エンジニアの中の分布。
 // どちらも data/samples/charts.json の人工の値で描く。職種の選択は 2 つの図に共通。
 import Base from '../layouts/Base.astro';
 import LineBoard from '../components/LineBoard.astro';
 import ScatterBoard from '../components/ScatterBoard.astro';
 import CloudBoard from '../components/CloudBoard.astro';
+import EngineerBoard from '../components/EngineerBoard.astro';
 import { jobs, playCss, sample, stateCss } from '../lib/charts';
 import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
@@ -45,6 +46,7 @@ const description = `X の日本語投稿から、AI による失職の語られ
       <LineBoard />
       <ScatterBoard />
       <CloudBoard />
+      <EngineerBoard />
     </div>
   </div>
 
@@ -68,8 +70,12 @@ const description = `X の日本語投稿から、AI による失職の語られ
         <dd set:html={figures('全職種を合わせて、語ごとに投稿の件数を数えた図です。文字が大きいほど件数が多く、色は語の重み（赤が +4、緑が打ち消す語）です。')} />
       </div>
       <div>
+        <dt>エンジニア分布</dt>
+        <dd set:html={figures('エンジニアを 8 つの領域に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。点の色はすべてエンジニアの色です。')} />
+      </div>
+      <div>
         <dt>色</dt>
-        <dd>折れ線と分布の色は職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。</dd>
+        <dd>折れ線とギュられ分布の色は職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。</dd>
       </div>
       <div>
         <dt>不足</dt>

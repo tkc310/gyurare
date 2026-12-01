@@ -566,6 +566,17 @@
   opacity: calc(max(var(--on, 1) - 1, 0) * 0.55);
 }
 
+/* エンジニアの分布は、すべての領域の足あとを薄く見せる（領域は選べないため）。 */
+.sc__trails--all .sc__trail {
+  stroke-width: var(--rule);
+  opacity: 0.32;
+}
+
+.sc__hit--still,
+.tile--still {
+  cursor: default;
+}
+
 /* 月を選ぶ。折れ線の月と同じ選択を動かす。 */
 .sc__months {
   display: grid;

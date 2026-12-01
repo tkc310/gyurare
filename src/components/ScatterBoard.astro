@@ -53,7 +53,7 @@ const latest = jobsByVolume.flatMap((job) => {
         <span class="sc__avg sc__avg--v" aria-hidden="true">平均 <b class="num">{cross.volume}</b></span>
         <span class="sc__avg sc__avg--h" aria-hidden="true">平均 <b class="num">{cross.level}</b></span>
         <svg class="sc__trails" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-          {trails.map((trail) => <path class="sc__trail" data-j={trail.job.id} d={trail.d} />)}
+          {trails.map((trail) => <path class="sc__trail" data-j={trail.id} d={trail.d} />)}
         </svg>
         {
           jobs.map((job) => (
