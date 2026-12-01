@@ -269,8 +269,8 @@ code {
   display: inline-block;
   margin-right: var(--sp-2);
   padding: 0 var(--sp-2);
-  background: var(--color-alert);
-  color: var(--color-on-alert);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
   font-family: var(--font-display);
   font-weight: 900;
   line-height: var(--lh-label);
@@ -298,9 +298,23 @@ code {
   border-bottom-color: var(--color-accent);
 }
 
+/* 注意の帯。赤地に黒の極太明朝、札は琥珀。 */
 .notice {
-  border-block: var(--rule) solid var(--color-alert);
-  background: var(--color-surface);
+  background: var(--color-alert);
+  color: var(--color-on-alert);
+  font-family: var(--font-display);
+  font-weight: 900;
+}
+
+.notice strong {
+  color: inherit;
+}
+
+/* 斜めの縞の帯（琥珀と黒）。見出しの上に 1 本だけ置く。 */
+.hazard {
+  height: var(--hazard-h);
+  background: repeating-linear-gradient(-45deg, var(--color-accent) 0 var(--hazard-step), var(--color-bg) var(--hazard-step) calc(var(--hazard-step) * 2));
+  border-bottom: var(--rule-bold) solid var(--color-alert-deep);
 }
 
 .notice__text {

@@ -3,11 +3,11 @@
 
 :root {
   /* 盤の色 */
-  --night: #111111; /* 盤の地 */
-  --night-top: #111111; /* 盤の上端（地へ向けて沈む） */
-  --night-raise: #1B1B1B; /* 盤の上の札 */
-  --night-line: #2E2E2B; /* 目盛りの線 */
-  --night-rule: #55554F; /* 基線と枠 */
+  --night: #000000; /* 盤の地 */
+  --night-top: #000000; /* 盤の上端（地へ向けて沈む） */
+  --night-raise: #0D0D0D; /* 盤の上の札 */
+  --night-line: #262624; /* 目盛りの線 */
+  --night-rule: #4A4A46; /* 基線と枠 */
   --night-text: #F3F1EA;
   --night-muted: #A9A8A1;
   /* 職種の線。並びは固定で、職種が減っても色は変えない。 */
@@ -20,10 +20,10 @@
   --series-7: #9887EF;
   --series-8: #EB6263;
   /* 合図の色。語の重みと、図の飾りに使う。 */
-  --sig-main: #FFE600; /* 選択、十字、図の番号、再生 */
-  --sig-red: #E60012; /* +4。右上の領域の淡い地 */
-  --sig-orange: #FF8A1F; /* +3 */
-  --sig-amber: #FFD700; /* +2 */
+  --sig-main: #F0A828; /* 選択、十字、図の番号、再生 */
+  --sig-red: #F00000; /* +4。右上の領域の淡い地 */
+  --sig-orange: #FF6A1A; /* +3 */
+  --sig-amber: #F0A828; /* +2 */
   --sig-white: #F3F1EA; /* +1 */
   --sig-green: #6BE34A; /* −1 */
   --sig-dim: #7E8C7B; /* −2 */
