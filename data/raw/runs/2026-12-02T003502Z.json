@@ -1,0 +1,160 @@
+{
+ "schemaVersion": 1,
+ "mode": "daily",
+ "startedAt": "2026-12-02T00:35:02.071Z",
+ "finishedAt": "2026-12-02T00:41:14.531Z",
+ "callCap": 700,
+ "remainingAtStart": 965,
+ "batches": 1,
+ "calls": {
+  "search_posts_all": 96,
+  "get_posts_counts_recent": 0
+ },
+ "cells": {
+  "attempted": 96,
+  "done": 96,
+  "failed": 0,
+  "expired": 0
+ },
+ "stopReason": "1まとまり（96マス）の分類と保存のため取得を打ち切り（上限700には未達、429なし）。残りマスは未取得のまま翌実行に回す。",
+ "jobs": {
+  "writer": {
+   "cells": 12,
+   "fetched": 272,
+   "kept": 245,
+   "related": 66,
+   "saturated": 2,
+   "relatedRate": 0.269
+  },
+  "video": {
+   "cells": 12,
+   "fetched": 265,
+   "kept": 228,
+   "related": 58,
+   "saturated": 1,
+   "relatedRate": 0.254
+  },
+  "translator": {
+   "cells": 12,
+   "fetched": 100,
+   "kept": 90,
+   "related": 33,
+   "saturated": 0,
+   "relatedRate": 0.367
+  },
+  "designer": {
+   "cells": 12,
+   "fetched": 253,
+   "kept": 239,
+   "related": 65,
+   "saturated": 0,
+   "relatedRate": 0.272
+  },
+  "engineer": {
+   "cells": 12,
+   "fetched": 281,
+   "kept": 269,
+   "related": 76,
+   "saturated": 2,
+   "relatedRate": 0.283
+  },
+  "sales": {
+   "cells": 12,
+   "fetched": 118,
+   "kept": 104,
+   "related": 41,
+   "saturated": 0,
+   "relatedRate": 0.394
+  },
+  "office": {
+   "cells": 12,
+   "fetched": 239,
+   "kept": 220,
+   "related": 96,
+   "saturated": 0,
+   "relatedRate": 0.436
+  },
+  "callcenter": {
+   "cells": 12,
+   "fetched": 126,
+   "kept": 116,
+   "related": 27,
+   "saturated": 0,
+   "relatedRate": 0.233
+  }
+ },
+ "available": null,
+ "note": "件数確認は直近7日のマスがこのまとまりに無いため未実施。",
+ "progress": {
+  "period": [
+   "2026-10-23",
+   "2026-12-01"
+  ],
+  "cellsTotal": 1280,
+  "cellsSettled": 128,
+  "done": 128,
+  "expired": 0,
+  "failedSettled": 0,
+  "failedOpen": 0,
+  "missing": 1152,
+  "ratio": 0.1,
+  "unsettled": 1152
+ },
+ "calibration": {
+  "writer": {
+   "p": 0.284,
+   "sd": 17.75,
+   "kept": 306,
+   "related": 87
+  },
+  "video": {
+   "p": 0.264,
+   "sd": 16.15,
+   "kept": 280,
+   "related": 74
+  },
+  "translator": {
+   "p": 0.396,
+   "sd": 16.3,
+   "kept": 106,
+   "related": 42
+  },
+  "designer": {
+   "p": 0.309,
+   "sd": 15.68,
+   "kept": 288,
+   "related": 89
+  },
+  "engineer": {
+   "p": 0.273,
+   "sd": 20.31,
+   "kept": 330,
+   "related": 90
+  },
+  "sales": {
+   "p": 0.388,
+   "sd": 13.12,
+   "kept": 121,
+   "related": 47
+  },
+  "office": {
+   "p": 0.445,
+   "sd": 14.43,
+   "kept": 265,
+   "related": 118
+  },
+  "callcenter": {
+   "p": 0.236,
+   "sd": 19.76,
+   "kept": 140,
+   "related": 33
+  }
+ },
+ "versions": {
+  "collection": 1,
+  "query": 1,
+  "scoring": 1,
+  "rubric": 1
+ },
+ "classifier": "grok-bot"
+}

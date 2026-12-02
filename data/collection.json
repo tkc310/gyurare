@@ -25,5 +25,15 @@
     "status": "pending",
     "detectableDiff": 5,
     "note": "2026-12-01 の検証では、関連率の目視はエンジニア約12%（3/25）、ライター約25%（6/24）。n は小さい。4割前提は使わない。"
+  },
+  "collectionMode": {
+    "mode": "daily",
+    "reason": "2026-12-01 Takashi の指示: データが出そろうまで毎日、1 日の上限の 7 割まで取得する",
+    "dailyCallCap": 700,
+    "reserveCalls": 100,
+    "weeklyDay": "Mon",
+    "startedOn": "2026-12-02",
+    "completedOn": null,
+    "completion": null
   }
 }
