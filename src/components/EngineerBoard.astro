@@ -1,8 +1,9 @@
 ---
 // エンジニアに絞った 4 象限の分布。エンジニアを領域に分けて、横 = ギュられ量、縦 = ギュられ度に置く。
 // 目盛りと十字はこの図の中だけで決める（十字 = 1 年間の全領域の平均）。月の選択と再生は、ほかの図と共通。
-// 点はすべてエンジニアの色。領域は名前で見分ける（職種の色と混ざらないようにするため）。
-import { classifiedPerRole, levelAt, engineer, engineerLast, engineerLinked, engineerMonths, engineerSample, lastMonth, months, roles, rolesByVolume, sample, sourceKind } from '../lib/charts';
+// 点と足あとと一覧の見本は、領域ごとの色（この図の中だけの意味）。領域は名前でも見分けられる。
+import { classifiedPerRole, levelAt, engineer, engineerLast, engineerLinked, engineerMonths, engineerSample, lastMonth, months, roleIncludes, roles, rolesByVolume, sample, sourceKind } from '../lib/charts';
+import { figures } from '../lib/typo';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
 const timeline = engineerLinked ? months : engineerMonths;
@@ -72,7 +73,7 @@ const latest = rolesByVolume.flatMap((role) => {
         {engineer.cross && <span class="sc__avg sc__avg--v">平均 <b class="num">{engineer.cross.volume}</b></span>}
         {engineer.cross && <span class="sc__avg sc__avg--h">平均 <b class="num">{engineer.cross.level}</b></span>}
         <svg class="sc__trails sc__trails--all" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
-          {engineer.trails.map((trail) => <path class="sc__trail" d={trail.d} />)}
+          {engineer.trails.map((trail) => <path class="sc__trail" data-e={trail.id} d={trail.d} />)}
         </svg>
         {
           roles.map((role) => (
@@ -109,7 +110,7 @@ const latest = rolesByVolume.flatMap((role) => {
       {
         rolesByVolume.map((role) => (
           <li>
-            <div class="tile tile--still">
+            <div class="tile tile--still" data-e={role.id}>
               <span class="tile__name"><i class="key key--dot" />{role.name}</span>
               <span class="tile__pair">
                 量
@@ -129,6 +130,7 @@ const latest = rolesByVolume.flatMap((role) => {
       }
     </ul>
   </div>
+  {roleIncludes.length > 0 && <p class="card__sub card__sub--note">{roleIncludes.map((text) => <span set:html={figures(`※ ${text}`)} />)}</p>}
 
   <details class="vt">
     <summary>数値を表で見る</summary>

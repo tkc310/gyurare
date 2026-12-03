@@ -6,7 +6,7 @@ import LineBoard from '../components/LineBoard.astro';
 import ScatterBoard from '../components/ScatterBoard.astro';
 import CloudBoard from '../components/CloudBoard.astro';
 import EngineerBoard from '../components/EngineerBoard.astro';
-import { LEVELS, engineerSample, jobs, playCss, roles, sample, sourceKind, stateCss } from '../lib/charts';
+import { LEVELS, engineerSample, jobs, playCss, roleIncludes, roles, sample, sourceKind, stateCss } from '../lib/charts';
 import { rootFrom } from '../lib/site';
 import { figures } from '../lib/typo';
 
@@ -83,7 +83,7 @@ const description = sourceKind === 'measured'
       </div>
       <div>
         <dt>ギュられ分布 エンジニア</dt>
-        <dd set:html={figures(`エンジニアを ${roles.length} つの領域や呼び名に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。点の色はすべてエンジニアの色です。`)} />
+        <dd set:html={figures(`エンジニアを ${roles.length} つの領域や呼び名に分けて、同じ 2 軸に置いた図です。十字と目盛りはこの図の中だけのもので、ギュられ分布とは位置を比べられません。${roleIncludes.join('')}`)} />
       </div>
       <div>
         <dt>ギュられワード</dt>
@@ -91,7 +91,7 @@ const description = sourceKind === 'measured'
       </div>
       <div>
         <dt>色</dt>
-        <dd>折れ線とギュられ分布の色は職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。</dd>
+        <dd>折れ線とギュられ分布の色は職種です。札、一覧、点のどれかをタップすると、その職種だけを強調します。ギュられ分布 エンジニアの色は領域です。職種の色とは別の、この図の中だけの意味です。</dd>
       </div>
       <div>
         <dt>不足</dt>

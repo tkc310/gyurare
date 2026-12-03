@@ -19,6 +19,9 @@
   --series-6: #0AAC23;
   --series-7: #9887EF;
   --series-8: #EB6263;
+  /* エンジニアの領域だけに足した 2 色。8 色より明るい帯に置き、明るさでも見分けられるようにする。 */
+  --series-9: #22EEBB;
+  --series-10: #FFBBEE;
   /* 合図の色。語の重みと、図の飾りに使う。 */
   --sig-main: #F0A828; /* 選択、十字、図の番号、再生 */
   --sig-red: #F00000; /* +4。右上の領域の淡い地 */
@@ -243,6 +246,12 @@
 
 .card__sub .num {
   color: var(--night-text);
+}
+
+.card__sub--note {
+  display: grid;
+  gap: var(--sp-1);
+  margin-top: var(--sp-3);
 }
 
 .card__h3 {

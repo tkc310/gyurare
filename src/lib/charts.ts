@@ -502,15 +502,29 @@ export const jobsByVolume: ChartJob[] = [...jobs].sort((a, b) => (b.volumes.at(-
 
 export interface Role extends Dot {
   name: string;
+  /** まとめた呼び名。空なら、まとめていない。 */
+  includes: string[];
+  /** まとめた日（YYYY-MM-DD）。 */
+  mergedOn: string | null;
 }
 const engineerJob = jobs.findIndex((job) => job.id === 'engineer');
 if (engineerJob < 0) fail('職種に engineer がありません');
+// 領域の色（--series-1〜10 の番号）。図の上で近づく領域どうしが、3 種の色覚でも CIEDE2000 で 17 以上離れる並び（DESIGN.md 追記 13）。
+const ROLE_SERIES: Record<string, number> = { frontend: 3, backend: 1, infra: 6, mobile: 9, qa: 4, data: 10, embedded: 5, corpit: 7, swe: 8, webkei: 2 };
 export const roles: Role[] = dummy.engineer.roles.map((role) => {
   if (!/^[a-z]+$/.test(role.id)) failDummy(`engineer.roles の id「${role.id}」は英小文字にしてください`);
   if (role.indexB.length !== engineerMonths.length || role.volume.length !== engineerMonths.length) failDummy(`engineer.roles.${role.id} は ${engineerMonths.length} 個ずつにしてください`);
   if (role.indexB.some((value) => value < 0 || value > 100)) failDummy(`engineer.roles.${role.id}.indexB は 0〜100 にしてください`);
-  return { id: role.id, name: role.name, short: role.short, values: role.indexB, volumes: role.volume };
+  if (!ROLE_SERIES[role.id]) failDummy(`engineer.roles.${role.id} の色が src/lib/charts.ts の ROLE_SERIES にありません`);
+  const includes = ('includes' in role && role.includes) || [];
+  const mergedOn = ('mergedOn' in role && role.mergedOn) || null;
+  if (includes.length > 0 && !/^\d{4}-\d{2}-\d{2}$/.test(mergedOn ?? '')) failDummy(`engineer.roles.${role.id} は includes と一緒に mergedOn（YYYY-MM-DD）を書いてください`);
+  return { id: role.id, name: role.name, short: role.short, includes, mergedOn, values: role.indexB, volumes: role.volume };
 });
+/** まとめた領域の注記。「フルスタックは、A、B をまとめた領域です（YYYY-MM-DD に統合）。」の形。 */
+export const roleIncludes: string[] = roles
+  .filter((role) => role.includes.length > 0)
+  .map((role) => `${role.name}は、${role.includes.join('、')}をまとめた領域です（${role.mergedOn} に統合）。`);
 export const classifiedPerRole = dummy.engineer.classifiedPerRole;
 export const engineer = makeSpread(roles, 'e', 'se', engineerMonths, engineerLinked ? 'm' : 'em', engineerLinked ? 'play' : 'eplay', engineerPlaySeconds);
 /** 最新月のギュられ量の多い順。 */
@@ -626,6 +640,7 @@ export const stateCss = [
   ...spread.css,
   ...engineer.css,
   `.spread--eng{--c:var(--series-${engineerJob + 1})}`,
+  ...roles.map((role) => `[data-e="${role.id}"]{--c:var(--series-${ROLE_SERIES[role.id]})}`),
   ...months.map((month) => `.viz:has(#m-${month.k}:checked) .sc__mtick[data-mk="${month.k}"]{--sel:1}`),
   // 語の大きさ。まず最新月、月を選ぶとその月の大きさへ。
   ...cloud.words.map((word) => `.wc__w[data-w="${word.i}"]{scale:${r(word.scales.at(-1)!)}}`),
@@ -641,10 +656,11 @@ export const stateCss = [
 
 // ---------- 再生（CSS のアニメーションだけ） ----------
 // prefers-reduced-motion: no-preference のときにだけ読み込む（index.astro）。
-const showFrames = (name: string, seconds: number): string => `@keyframes ${name}{0%{visibility:visible}${pctAt(seconds)}{visibility:hidden}to{visibility:hidden}}`;
+// 見せる長さは、そのアニメーション 1 周の秒数に対する割合で書く。周の長さが違う図に同じ @keyframes を使うと、月が重なって見える。
+const showFrames = (name: string, seconds: number, total: number): string => `@keyframes ${name}{0%{visibility:visible}${r((seconds / total) * 100)}%{visibility:hidden}to{visibility:hidden}}`;
 export const playCss = [
-  showFrames('sc-show', BEAT),
-  showFrames('sc-show-last', BEAT + REST),
+  showFrames('sc-show', BEAT, PLAY_SECONDS),
+  showFrames('sc-show-last', BEAT + REST, PLAY_SECONDS),
   ...spread.play,
   ...engineer.play,
   ...cloud.words.map((word) => `@keyframes wc-${word.i}{0%{scale:${r(word.scales[0]!)}}${months.map((month) => `${pctAt(stopAt(month.k))}{scale:${r(word.scales[month.k]!)}}`).join('')}to{scale:${r(word.scales.at(-1)!)}}}`),
@@ -660,9 +676,11 @@ export const playCss = [
   ...(engineerLinked
     ? []
     : [
-        `.viz:has(#eplay:checked) .eng-play [data-em]{visibility:hidden;animation:sc-show ${engineerPlaySeconds}s linear infinite}`,
+        showFrames('se-show', BEAT, engineerPlaySeconds),
+        showFrames('se-show-last', BEAT + REST, engineerPlaySeconds),
+        `.viz:has(#eplay:checked) .eng-play [data-em]{visibility:hidden;animation:se-show ${engineerPlaySeconds}s linear infinite}`,
         ...engineerMonths.map((month) => `.viz:has(#eplay:checked) .eng-play [data-em="${month.k}"]{animation-delay:${r(BEAT * month.k - engineerPlaySeconds)}s}`),
-        `.viz:has(#eplay:checked) .eng-play [data-em="${engineerLast.k}"]{animation-name:sc-show-last}`,
+        `.viz:has(#eplay:checked) .eng-play [data-em="${engineerLast.k}"]{animation-name:se-show-last}`,
         '.viz:has(#eplay:checked) .spread--eng .sc__mtick[data-emk]{--sel:0}',
         '.viz:has(#eplay:checked) .eng-play__go{display:none}',
         '.viz:has(#eplay:checked) .eng-play__stop{display:inline}',

@@ -35,7 +35,7 @@
 | `kind` `label` | string | `"dummy"` と、画面に出す札（「ダミー」を含むこと） |
 | `months` | string[] | 月（`YYYY-MM`）。古い順 |
 | `classifiedPerJob` | number | 職種あたり、月に分類した件数の想定 |
-| `engineer.roles[]` | object[] | エンジニア分布の領域。`id`（英小文字）、`name`、`short`、`indexB`、`volume`（どれも月ごと） |
+| `engineer.roles[]` | object[] | エンジニア分布の領域。`id`（英小文字）、`name`、`short`、`indexB`、`volume`（どれも月ごと）。まとめた領域は `includes`（まとめた呼び名）と `mergedOn`（`YYYY-MM-DD`）も持ち、図の下と「凡例と注釈」に注記が出る。色は `src/lib/charts.ts` の `ROLE_SERIES` で領域ごとに決める |
 | `words[]` | object[] | ギュられワードの語。`term`（`data/scoring.json` にある語）、`label`（画面に出す形。省略可）、`weight`、`counts`（月ごとの件数） |
 | `monthly[]` | object[] | `id`（職種）、`indexB`（月ごとのギュられ度）、`volume`（月ごとのギュられ量）。データ不足の月はどちらも `null` |
 
