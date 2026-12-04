@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 1,
+  "day": "2026-10-31",
+  "job": "writer",
+  "timezone": "Asia/Tokyo",
+  "versions": {
+    "collection": 1,
+    "query": 1,
+    "scoring": 1,
+    "rubric": 1
+  },
+  "classifier": "grok-bot",
+  "cells": [
+    {
+      "w": 0,
+      "collectedAt": "2026-12-04T00:37:33.059Z",
+      "fetched": 23,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 2,
+        "list": 6
+      },
+      "kept": 15
+    },
+    {
+      "w": 1,
+      "collectedAt": "2026-12-04T00:37:36.093Z",
+      "fetched": 21,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 2,
+        "list": 4
+      },
+      "kept": 15
+    },
+    {
+      "w": 2,
+      "collectedAt": "2026-12-04T00:37:38.962Z",
+      "fetched": 25,
+      "saturated": true,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 1,
+        "list": 2
+      },
+      "kept": 22
+    },
+    {
+      "w": 3,
+      "collectedAt": "2026-12-04T00:37:41.893Z",
+      "fetched": 25,
+      "saturated": true,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 6,
+        "list": 6
+      },
+      "kept": 13
+    }
+  ],
+  "posts": [
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "positive",
+      "terms": [
+        "かも"
+      ],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "anxiety",
+      "terms": [],
+      "score": 1
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [
+        "奪われ"
+      ],
+      "score": 2
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [
+        "人間にしか"
+      ],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [
+        "なくなる"
+      ],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "anxiety",
+      "terms": [],
+      "score": 1
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [
+        "置き換え"
+      ],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    }
+  ]
+}

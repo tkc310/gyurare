@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "day": "2026-10-31",
+  "job": "office",
+  "timezone": "Asia/Tokyo",
+  "versions": {
+    "collection": 1,
+    "query": 1,
+    "scoring": 1,
+    "rubric": 1
+  },
+  "classifier": "grok-bot",
+  "cells": [
+    {
+      "w": 0,
+      "collectedAt": "2026-12-04T00:38:46.787Z",
+      "fetched": 8,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 1,
+        "list": 2
+      },
+      "kept": 5
+    },
+    {
+      "w": 1,
+      "collectedAt": "2026-12-04T00:38:49.944Z",
+      "fetched": 23,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 0,
+        "list": 8
+      },
+      "kept": 15
+    },
+    {
+      "w": 2,
+      "collectedAt": "2026-12-04T00:38:52.835Z",
+      "fetched": 22,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 2,
+        "list": 9
+      },
+      "kept": 11
+    },
+    {
+      "w": 3,
+      "collectedAt": "2026-12-04T00:38:55.697Z",
+      "fetched": 22,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 1,
+        "list": 9
+      },
+      "kept": 12
+    }
+  ],
+  "posts": [
+    {
+      "w": 0,
+      "cat": "positive",
+      "terms": [
+        "助かっ"
+      ],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "positive",
+      "terms": [
+        "今後",
+        "効率化"
+      ],
+      "score": 0
+    },
+    {
+      "w": 0,
+      "cat": "joke",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [
+        "激減",
+        "消える"
+      ],
+      "score": 3
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "anxiety",
+      "terms": [
+        "クビ",
+        "切られ"
+      ],
+      "score": 8
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "anxiety",
+      "terms": [
+        "解雇",
+        "いらなくなっ"
+      ],
+      "score": 8
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [
+        "効率化"
+      ],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "anxiety",
+      "terms": [
+        "クビ",
+        "奪われ",
+        "危機感",
+        "代替",
+        "効率化"
+      ],
+      "score": 10
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [
+        "終わった",
+        "かも"
+      ],
+      "score": 2
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "anxiety",
+      "terms": [
+        "代替"
+      ],
+      "score": 2
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "anxiety",
+      "terms": [
+        "不安"
+      ],
+      "score": 3
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "anxiety",
+      "terms": [
+        "効率化"
+      ],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "anxiety",
+      "terms": [],
+      "score": 1
+    },
+    {
+      "w": 3,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "anxiety",
+      "terms": [],
+      "score": 1
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "joke",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "joke",
+      "terms": [
+        "増えた"
+      ],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    }
+  ]
+}

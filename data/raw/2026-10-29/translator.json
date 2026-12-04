@@ -1,0 +1,200 @@
+{
+  "schemaVersion": 1,
+  "day": "2026-10-29",
+  "job": "translator",
+  "timezone": "Asia/Tokyo",
+  "versions": {
+    "collection": 1,
+    "query": 1,
+    "scoring": 1,
+    "rubric": 1
+  },
+  "classifier": "grok-bot",
+  "cells": [
+    {
+      "w": 0,
+      "collectedAt": "2026-12-04T00:33:41.754Z",
+      "fetched": 0,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 0,
+        "list": 0
+      },
+      "kept": 0
+    },
+    {
+      "w": 1,
+      "collectedAt": "2026-12-04T00:33:44.574Z",
+      "fetched": 7,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 0,
+        "list": 0
+      },
+      "kept": 7
+    },
+    {
+      "w": 2,
+      "collectedAt": "2026-12-04T00:33:48.641Z",
+      "fetched": 10,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 0,
+        "list": 3
+      },
+      "kept": 7
+    },
+    {
+      "w": 3,
+      "collectedAt": "2026-12-04T00:33:51.433Z",
+      "fetched": 7,
+      "saturated": false,
+      "truncated": 0,
+      "dropped": {
+        "outOfWindow": 0,
+        "duplicate": 0,
+        "list": 1
+      },
+      "kept": 6
+    }
+  ],
+  "posts": [
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "positive",
+      "terms": [
+        "効率化"
+      ],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 1,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "anxiety",
+      "terms": [
+        "仕事を失",
+        "なくなる",
+        "残る"
+      ],
+      "score": 5
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [
+        "大丈夫"
+      ],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 2,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "positive",
+      "terms": [],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "anxiety",
+      "terms": [],
+      "score": 1
+    },
+    {
+      "w": 3,
+      "cat": "positive",
+      "terms": [
+        "かも",
+        "なくならない"
+      ],
+      "score": 0
+    },
+    {
+      "w": 3,
+      "cat": "promoUnrelated",
+      "terms": [],
+      "score": 0
+    }
+  ]
+}
