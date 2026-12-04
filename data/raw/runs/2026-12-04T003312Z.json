@@ -1,262 +1,262 @@
 {
-  "schemaVersion": 1,
-  "mode": "daily",
-  "startedAt": "2026-12-04T00:33:12.887Z",
-  "finishedAt": "2026-12-04T00:44:41.000Z",
-  "callCap": 700,
-  "remainingAtStart": 979,
-  "batches": 1,
-  "calls": {
-    "search_posts_all": 97,
-    "get_posts_counts_recent": 0
-  },
-  "cells": {
-    "attempted": 96,
-    "done": 96,
-    "failed": 0,
-    "expired": 0
-  },
-  "stopReason": "batch1_committed",
-  "wastedCalls": 1,
-  "classifierMethod": "rules+model",
-  "jobs": {
-    "writer": {
-      "cells": 12,
-      "fetched": 274,
-      "kept": 183,
-      "related": 34,
-      "saturated": 2,
-      "relatedRate": 0.186
+    "schemaVersion": 1,
+    "mode": "daily",
+    "startedAt": "2026-12-04T00:33:12.887Z",
+    "finishedAt": "2026-12-04T01:32:55.000Z",
+    "callCap": 700,
+    "remainingAtStart": 979,
+    "batches": 2,
+    "calls": {
+        "search_posts_all": 193,
+        "get_posts_counts_recent": 0
     },
-    "video": {
-      "cells": 12,
-      "fetched": 258,
-      "kept": 186,
-      "related": 56,
-      "saturated": 1,
-      "relatedRate": 0.301
+    "cells": {
+        "attempted": 192,
+        "done": 192,
+        "failed": 0,
+        "expired": 0
     },
-    "translator": {
-      "cells": 12,
-      "fetched": 93,
-      "kept": 78,
-      "related": 43,
-      "saturated": 0,
-      "relatedRate": 0.551
+    "stopReason": "pending_final",
+    "wastedCalls": 1,
+    "classifierMethod": "rules+model",
+    "jobs": {
+        "writer": {
+            "cells": 24,
+            "fetched": 549,
+            "kept": 383,
+            "related": 92,
+            "saturated": 3,
+            "relatedRate": 0.24
+        },
+        "video": {
+            "cells": 24,
+            "fetched": 527,
+            "kept": 358,
+            "related": 108,
+            "saturated": 3,
+            "relatedRate": 0.302
+        },
+        "translator": {
+            "cells": 24,
+            "fetched": 189,
+            "kept": 148,
+            "related": 75,
+            "saturated": 0,
+            "relatedRate": 0.507
+        },
+        "designer": {
+            "cells": 24,
+            "fetched": 517,
+            "kept": 367,
+            "related": 165,
+            "saturated": 1,
+            "relatedRate": 0.45
+        },
+        "engineer": {
+            "cells": 24,
+            "fetched": 561,
+            "kept": 328,
+            "related": 88,
+            "saturated": 7,
+            "relatedRate": 0.268
+        },
+        "sales": {
+            "cells": 24,
+            "fetched": 251,
+            "kept": 113,
+            "related": 36,
+            "saturated": 0,
+            "relatedRate": 0.319
+        },
+        "office": {
+            "cells": 24,
+            "fetched": 487,
+            "kept": 307,
+            "related": 172,
+            "saturated": 3,
+            "relatedRate": 0.56
+        },
+        "callcenter": {
+            "cells": 24,
+            "fetched": 293,
+            "kept": 154,
+            "related": 41,
+            "saturated": 1,
+            "relatedRate": 0.266
+        }
     },
-    "designer": {
-      "cells": 12,
-      "fetched": 255,
-      "kept": 188,
-      "related": 88,
-      "saturated": 0,
-      "relatedRate": 0.468
+    "dropBreakdown": {
+        "writer": {
+            "listicle": 7,
+            "promo": 46,
+            "news": 48,
+            "template": 38
+        },
+        "video": {
+            "listicle": 8,
+            "promo": 93,
+            "news": 5,
+            "template": 8
+        },
+        "translator": {
+            "listicle": 3,
+            "promo": 29,
+            "news": 2,
+            "template": 3
+        },
+        "designer": {
+            "listicle": 4,
+            "promo": 93,
+            "news": 20,
+            "template": 8
+        },
+        "engineer": {
+            "listicle": 5,
+            "promo": 85,
+            "news": 116,
+            "template": 11
+        },
+        "sales": {
+            "listicle": 2,
+            "promo": 93,
+            "news": 19,
+            "template": 7
+        },
+        "office": {
+            "listicle": 4,
+            "promo": 117,
+            "news": 38,
+            "template": 1
+        },
+        "callcenter": {
+            "listicle": 6,
+            "promo": 60,
+            "news": 49,
+            "template": 3
+        }
     },
-    "engineer": {
-      "cells": 12,
-      "fetched": 279,
-      "kept": 164,
-      "related": 57,
-      "saturated": 4,
-      "relatedRate": 0.348
+    "saturatedCoverage": {
+        "writer": {
+            "cells": 3,
+            "min": 56,
+            "median": 98,
+            "max": 127
+        },
+        "video": {
+            "cells": 3,
+            "min": 94,
+            "median": 104,
+            "max": 344
+        },
+        "translator": {
+            "cells": 0,
+            "min": null,
+            "median": null,
+            "max": null
+        },
+        "designer": {
+            "cells": 1,
+            "min": 251,
+            "median": 251,
+            "max": 251
+        },
+        "engineer": {
+            "cells": 7,
+            "min": 21,
+            "median": 27,
+            "max": 86
+        },
+        "sales": {
+            "cells": 0,
+            "min": null,
+            "median": null,
+            "max": null
+        },
+        "office": {
+            "cells": 3,
+            "min": 134,
+            "median": 179,
+            "max": 219
+        },
+        "callcenter": {
+            "cells": 1,
+            "min": 333,
+            "median": 333,
+            "max": 333
+        }
     },
-    "sales": {
-      "cells": 12,
-      "fetched": 118,
-      "kept": 54,
-      "related": 23,
-      "saturated": 0,
-      "relatedRate": 0.426
+    "windowCoverage": {
+        "writer": {
+            "cells": 24,
+            "min": 26,
+            "median": 95.0,
+            "max": 343
+        },
+        "video": {
+            "cells": 24,
+            "min": 72,
+            "median": 122.5,
+            "max": 359
+        },
+        "translator": {
+            "cells": 23,
+            "min": 90,
+            "median": 331,
+            "max": 359
+        },
+        "designer": {
+            "cells": 24,
+            "min": 70,
+            "median": 143.5,
+            "max": 358
+        },
+        "engineer": {
+            "cells": 24,
+            "min": 16,
+            "median": 31.5,
+            "max": 141
+        },
+        "sales": {
+            "cells": 23,
+            "min": 181,
+            "median": 342,
+            "max": 360
+        },
+        "office": {
+            "cells": 24,
+            "min": 134,
+            "median": 186.5,
+            "max": 359
+        },
+        "callcenter": {
+            "cells": 24,
+            "min": 8,
+            "median": 345.5,
+            "max": 360
+        }
     },
-    "office": {
-      "cells": 12,
-      "fetched": 243,
-      "kept": 150,
-      "related": 103,
-      "saturated": 1,
-      "relatedRate": 0.687
+    "available": null,
+    "note": "件数確認は直近7日のマスがこの実行の対象に無いため未実施。残回数は最初の呼び出し末尾の注記（979 of 1000 today）から記録。上限は dailyCallCap 700（1+979-100=880 との小さいほう）。第2まとまり開始時の残回数注記は 882、終了時 787。第2まとまり（2026-11-02〜11-04、96マス、呼び出し96回）保存時点のログ。第2まとまりは全文で再分類した。最終の stopReason はこの実行の最後に同じファイルを更新する。",
+    "progress": {
+        "period": [
+            "2026-10-25",
+            "2026-12-03"
+        ],
+        "cellsTotal": 1280,
+        "cellsSettled": 352,
+        "done": 352,
+        "expired": 0,
+        "failedSettled": 0,
+        "failedOpen": 0,
+        "missing": 928,
+        "ratio": 0.275,
+        "unsettled": 928
     },
-    "callcenter": {
-      "cells": 12,
-      "fetched": 167,
-      "kept": 91,
-      "related": 22,
-      "saturated": 1,
-      "relatedRate": 0.242
-    }
-  },
-  "dropBreakdown": {
-    "writer": {
-      "listicle": 4,
-      "promo": 15,
-      "news": 28,
-      "template": 27
+    "versions": {
+        "collection": 1,
+        "query": 1,
+        "scoring": 1,
+        "rubric": 1
     },
-    "video": {
-      "listicle": 1,
-      "promo": 33,
-      "news": 1,
-      "template": 3
-    },
-    "translator": {
-      "listicle": 1,
-      "promo": 10,
-      "news": 1,
-      "template": 0
-    },
-    "designer": {
-      "listicle": 1,
-      "promo": 40,
-      "news": 6,
-      "template": 6
-    },
-    "engineer": {
-      "listicle": 0,
-      "promo": 30,
-      "news": 65,
-      "template": 11
-    },
-    "sales": {
-      "listicle": 0,
-      "promo": 36,
-      "news": 11,
-      "template": 3
-    },
-    "office": {
-      "listicle": 0,
-      "promo": 59,
-      "news": 23,
-      "template": 0
-    },
-    "callcenter": {
-      "listicle": 4,
-      "promo": 29,
-      "news": 27,
-      "template": 2
-    }
-  },
-  "saturatedCoverage": {
-    "writer": {
-      "cells": 2,
-      "min": 56,
-      "median": 91.5,
-      "max": 127
-    },
-    "video": {
-      "cells": 1,
-      "min": 94,
-      "median": 94,
-      "max": 94
-    },
-    "translator": {
-      "cells": 0,
-      "min": null,
-      "median": null,
-      "max": null
-    },
-    "designer": {
-      "cells": 0,
-      "min": null,
-      "median": null,
-      "max": null
-    },
-    "engineer": {
-      "cells": 4,
-      "min": 25,
-      "median": 26.5,
-      "max": 86
-    },
-    "sales": {
-      "cells": 0,
-      "min": null,
-      "median": null,
-      "max": null
-    },
-    "office": {
-      "cells": 1,
-      "min": 134,
-      "median": 134,
-      "max": 134
-    },
-    "callcenter": {
-      "cells": 1,
-      "min": 333,
-      "median": 333,
-      "max": 333
-    }
-  },
-  "windowCoverage": {
-    "writer": {
-      "cells": 12,
-      "min": 56,
-      "median": 95,
-      "max": 343
-    },
-    "video": {
-      "cells": 12,
-      "min": 72,
-      "median": 139.5,
-      "max": 359
-    },
-    "translator": {
-      "cells": 11,
-      "min": 194,
-      "median": 335,
-      "max": 353
-    },
-    "designer": {
-      "cells": 12,
-      "min": 70,
-      "median": 156,
-      "max": 358
-    },
-    "engineer": {
-      "cells": 12,
-      "min": 25,
-      "median": 30.5,
-      "max": 93
-    },
-    "sales": {
-      "cells": 11,
-      "min": 261,
-      "median": 342,
-      "max": 360
-    },
-    "office": {
-      "cells": 12,
-      "min": 134,
-      "median": 185.5,
-      "max": 355
-    },
-    "callcenter": {
-      "cells": 12,
-      "min": 8,
-      "median": 344.5,
-      "max": 360
-    }
-  },
-  "available": null,
-  "note": "件数確認は直近7日のマスがこのまとまりに無いため未実施。残回数は最初の呼び出し末尾の注記（979 of 1000 today）から記録。上限は dailyCallCap 700（1+979-100=880 との小さいほう）。 第1まとまり保存時点のログ。最終の stopReason はこの実行の最後に同じファイルを更新する。",
-  "progress": {
-    "period": [
-      "2026-10-25",
-      "2026-12-03"
-    ],
-    "cellsTotal": 1280,
-    "cellsSettled": 256,
-    "done": 256,
-    "expired": 0,
-    "failedSettled": 0,
-    "failedOpen": 0,
-    "missing": 1024,
-    "ratio": 0.2,
-    "unsettled": 1024
-  },
-  "versions": {
-    "collection": 1,
-    "query": 1,
-    "scoring": 1,
-    "rubric": 1
-  },
-  "classifier": "grok-bot"
+    "classifier": "grok-bot"
 }
