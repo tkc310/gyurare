@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-08T06:50:17.000Z",
+  "updatedAt": "2026-12-08T07:34:28.000Z",
   "cells": {
     "2026-10-23": {
       "writer": [
@@ -7670,6 +7670,828 @@
           "fetched": 12,
           "kept": 7,
           "related": 2,
+          "saturated": false
+        }
+      ]
+    },
+    "2026-11-20": {
+      "writer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 23,
+          "kept": 14,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 24,
+          "kept": 16,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 24,
+          "kept": 13,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 24,
+          "kept": 13,
+          "related": 2,
+          "saturated": false
+        }
+      ],
+      "video": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 15,
+          "kept": 9,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 23,
+          "kept": 10,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 23,
+          "kept": 9,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 22,
+          "kept": 11,
+          "related": 3,
+          "saturated": false
+        }
+      ],
+      "translator": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 1,
+          "kept": 0,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 3,
+          "kept": 3,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 8,
+          "kept": 5,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 6,
+          "kept": 6,
+          "related": 4,
+          "saturated": false
+        }
+      ],
+      "designer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 10,
+          "kept": 8,
+          "related": 3,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 21,
+          "kept": 12,
+          "related": 4,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 23,
+          "kept": 10,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 21,
+          "kept": 15,
+          "related": 4,
+          "saturated": false
+        }
+      ],
+      "engineer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 24,
+          "kept": 14,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 22,
+          "kept": 11,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 25,
+          "kept": 15,
+          "related": 7,
+          "saturated": true
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 25,
+          "kept": 19,
+          "related": 7,
+          "saturated": true
+        }
+      ],
+      "sales": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 1,
+          "kept": 1,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 18,
+          "kept": 8,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 24,
+          "kept": 14,
+          "related": 7,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 18,
+          "kept": 13,
+          "related": 6,
+          "saturated": false
+        }
+      ],
+      "office": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 14,
+          "kept": 10,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 25,
+          "kept": 10,
+          "related": 2,
+          "saturated": true
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 25,
+          "kept": 15,
+          "related": 7,
+          "saturated": true
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 25,
+          "kept": 12,
+          "related": 4,
+          "saturated": true
+        }
+      ],
+      "callcenter": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 4,
+          "kept": 2,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 12,
+          "kept": 8,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 18,
+          "kept": 7,
+          "related": 3,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 24,
+          "kept": 18,
+          "related": 4,
+          "saturated": false
+        }
+      ]
+    },
+    "2026-11-21": {
+      "writer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 23,
+          "kept": 14,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 21,
+          "kept": 9,
+          "related": 3,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 24,
+          "kept": 16,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 22,
+          "kept": 12,
+          "related": 2,
+          "saturated": false
+        }
+      ],
+      "video": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 24,
+          "kept": 15,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 23,
+          "kept": 17,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 23,
+          "kept": 11,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 25,
+          "kept": 10,
+          "related": 0,
+          "saturated": true
+        }
+      ],
+      "translator": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 3,
+          "kept": 2,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 9,
+          "kept": 4,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 13,
+          "kept": 10,
+          "related": 3,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 4,
+          "kept": 3,
+          "related": 2,
+          "saturated": false
+        }
+      ],
+      "designer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 5,
+          "kept": 3,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 22,
+          "kept": 11,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 19,
+          "kept": 16,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 22,
+          "kept": 12,
+          "related": 1,
+          "saturated": false
+        }
+      ],
+      "engineer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 21,
+          "kept": 19,
+          "related": 7,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 22,
+          "kept": 15,
+          "related": 4,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 20,
+          "kept": 15,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 23,
+          "kept": 17,
+          "related": 5,
+          "saturated": false
+        }
+      ],
+      "sales": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 3,
+          "kept": 3,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 12,
+          "kept": 6,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 6,
+          "kept": 1,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 8,
+          "kept": 5,
+          "related": 0,
+          "saturated": false
+        }
+      ],
+      "office": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 18,
+          "kept": 11,
+          "related": 7,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 24,
+          "kept": 16,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 22,
+          "kept": 20,
+          "related": 7,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 22,
+          "kept": 17,
+          "related": 14,
+          "saturated": false
+        }
+      ],
+      "callcenter": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 3,
+          "kept": 2,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 14,
+          "kept": 7,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 24,
+          "kept": 21,
+          "related": 13,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 23,
+          "kept": 21,
+          "related": 9,
+          "saturated": false
+        }
+      ]
+    },
+    "2026-11-22": {
+      "writer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 23,
+          "kept": 17,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 22,
+          "kept": 9,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 23,
+          "kept": 18,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 21,
+          "kept": 16,
+          "related": 2,
+          "saturated": false
+        }
+      ],
+      "video": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 22,
+          "kept": 9,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 25,
+          "kept": 11,
+          "related": 6,
+          "saturated": true
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 23,
+          "kept": 12,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 25,
+          "kept": 15,
+          "related": 1,
+          "saturated": true
+        }
+      ],
+      "translator": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 4,
+          "kept": 4,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 12,
+          "kept": 10,
+          "related": 7,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 18,
+          "kept": 15,
+          "related": 10,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 9,
+          "kept": 7,
+          "related": 5,
+          "saturated": false
+        }
+      ],
+      "designer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 14,
+          "kept": 11,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 21,
+          "kept": 14,
+          "related": 6,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 24,
+          "kept": 15,
+          "related": 6,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 22,
+          "kept": 15,
+          "related": 2,
+          "saturated": false
+        }
+      ],
+      "engineer": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 21,
+          "kept": 14,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 23,
+          "kept": 13,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 22,
+          "kept": 9,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 20,
+          "kept": 17,
+          "related": 7,
+          "saturated": false
+        }
+      ],
+      "sales": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 1,
+          "kept": 1,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 5,
+          "kept": 3,
+          "related": 0,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 9,
+          "kept": 7,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 12,
+          "kept": 8,
+          "related": 0,
+          "saturated": false
+        }
+      ],
+      "office": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 5,
+          "kept": 4,
+          "related": 2,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 24,
+          "kept": 13,
+          "related": 4,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 25,
+          "kept": 15,
+          "related": 5,
+          "saturated": true
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 24,
+          "kept": 17,
+          "related": 9,
+          "saturated": false
+        }
+      ],
+      "callcenter": [
+        {
+          "w": 0,
+          "status": "done",
+          "fetched": 1,
+          "kept": 1,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 1,
+          "status": "done",
+          "fetched": 15,
+          "kept": 11,
+          "related": 5,
+          "saturated": false
+        },
+        {
+          "w": 2,
+          "status": "done",
+          "fetched": 12,
+          "kept": 5,
+          "related": 1,
+          "saturated": false
+        },
+        {
+          "w": 3,
+          "status": "done",
+          "fetched": 11,
+          "kept": 5,
+          "related": 1,
           "saturated": false
         }
       ]
