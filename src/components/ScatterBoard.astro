@@ -2,7 +2,7 @@
 // 4 象限の分布。横 = ギュられ量、縦 = ギュられ度。十字（1 年間の全職種の平均）で 4 つに区切り、職種を点で置く。
 // 点の位置は月ごとに変わる。月の選択は折れ線と共通で、「再生」を入れると 12 か月を順にたどる（CSS のアニメーション）。
 // 点と名前は HTML で重ねる（どの幅でも文字の大きさが変わらない）。点は職種の選択を兼ねる。
-import { levelAt, X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, jobs, jobsByVolume, lastMonth, lexicon, lexiconSize, months, sample, sourceKind, spotLeft, spotTop, spotsByMonth, trails, weightText } from '../lib/charts';
+import { canPlay, levelAt, X_TICKS, Y_TICKS_SPOT, classifiedPerJob, cross, jobs, jobsByVolume, lastMonth, lexicon, lexiconSize, months, sample, sourceKind, spotLeft, spotTop, spotsByMonth, trails, weightText } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
 const cx = cross ? spotLeft(cross.volume) : 50;
@@ -44,11 +44,17 @@ const latest = jobsByVolume.flatMap((job) => {
             {months.map((month) => <b class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>{month.text}</b>)}
           </span>
         </p>
-        <input class="vh pick__play" type="checkbox" id="play" />
-        <label class="chip play" for="play">
-          <span class="play__go"><span aria-hidden="true">▶</span> {months.length === 12 ? '1 年の動きを再生' : '月の動きを再生'}</span>
-          <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
-        </label>
+        {
+          canPlay && (
+            <>
+              <input class="vh pick__play" type="checkbox" id="play" />
+              <label class="chip play" for="play">
+                <span class="play__go"><span aria-hidden="true">▶</span> {months.length === 12 ? '1 年の動きを再生' : '月の動きを再生'}</span>
+                <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
+              </label>
+            </>
+          )
+        }
       </div>
       <p class="sc__ytitle" aria-hidden="true">↑ ギュられ度</p>
       <div class="sc__plot" role="group" aria-label={`職種ごとのギュられ量とギュられ度。${sample.label}。${lastMonth.text}は、${latest.join('。')}。`} style={`--cx:${pct(cx)};--cy:${pct(cy)}`}>

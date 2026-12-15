@@ -14,7 +14,8 @@
     "preview": "node scripts/astro.mjs preview",
     "check": "node scripts/astro.mjs check",
     "og": "node scripts/make-og.mjs",
-    "font": "node scripts/make-font.mjs"
+    "font": "node scripts/make-font.mjs",
+    "months": "node scripts/make-months.mjs"
   },
   "dependencies": {
     "astro": "7.4.13"
