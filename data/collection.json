@@ -27,13 +27,13 @@
     "note": "2026-12-01 の検証では、関連率の目視はエンジニア約12%（3/25）、ライター約25%（6/24）。n は小さい。4割前提は使わない。"
   },
   "collectionMode": {
-    "mode": "daily",
+    "mode": "weekly",
     "reason": "2026-12-01 Takashi の指示: データが出そろうまで毎日、1 日の上限の 7 割まで取得する",
     "dailyCallCap": 700,
     "reserveCalls": 100,
     "weeklyDay": "Mon",
     "startedOn": "2026-12-02",
-    "completedOn": null,
-    "completion": null
+    "completedOn": "2026-12-15",
+    "completion": {"checkedAt": "2026-12-15T11:21:52.000Z", "period": ["2026-11-01", "2026-12-14"], "cellsTotal": 1408, "cellsDone": 1408, "cellsExpired": 0, "cellsFailedSettled": 0, "prevMonth": "2026-11", "prevMonthCoverage": 1.0, "jobs": {"writer": {"related": 365, "status": "enough"}, "video": {"related": 414, "status": "enough"}, "translator": {"related": 321, "status": "enough"}, "designer": {"related": 751, "status": "enough"}, "engineer": {"related": 414, "status": "enough"}, "sales": {"related": 206, "status": "enough"}, "office": {"related": 658, "status": "enough"}, "callcenter": {"related": 201, "status": "enough"}}}
   }
 }
