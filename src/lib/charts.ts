@@ -92,6 +92,12 @@ export const jobs: ChartJob[] = currentWeek.jobs.map((job) => {
   };
 });
 
+// 「再生」は、値のある月（データ不足でない職種が 1 つでもある月）が MIN_PLAY_MONTHS 以上あるときだけ出す。
+// 1 か月だけでは点が動かず、月の表示が回るだけになるため。足りないあいだは、ボタンも再生の CSS も出さない。
+export const MIN_PLAY_MONTHS = 2;
+export const monthsWithData = months.filter((month) => jobs.some((job) => job.values[month.k] !== null)).length;
+export const canPlay = monthsWithData >= MIN_PLAY_MONTHS;
+
 /** 最新月の値が高い順。データ不足は最後。 */
 export const jobsByLatest: ChartJob[] = [...jobs].sort((a, b) => (b.latest ?? -1) - (a.latest ?? -1));
 
@@ -658,31 +664,39 @@ export const stateCss = [
 // prefers-reduced-motion: no-preference のときにだけ読み込む（index.astro）。
 // 見せる長さは、そのアニメーション 1 周の秒数に対する割合で書く。周の長さが違う図に同じ @keyframes を使うと、月が重なって見える。
 const showFrames = (name: string, seconds: number, total: number): string => `@keyframes ${name}{0%{visibility:visible}${r((seconds / total) * 100)}%{visibility:hidden}to{visibility:hidden}}`;
-export const playCss = [
-  showFrames('sc-show', BEAT, PLAY_SECONDS),
-  showFrames('sc-show-last', BEAT + REST, PLAY_SECONDS),
-  ...spread.play,
-  ...engineer.play,
-  ...cloud.words.map((word) => `@keyframes wc-${word.i}{0%{scale:${r(word.scales[0]!)}}${months.map((month) => `${pctAt(stopAt(month.k))}{scale:${r(word.scales[month.k]!)}}`).join('')}to{scale:${r(word.scales.at(-1)!)}}}`),
-  ...cloud.words.map((word) => `.viz:has(#play:checked) .wc__w[data-w="${word.i}"]{animation:wc-${word.i} ${PLAY_SECONDS}s linear infinite}`),
+const transitionCss = [
   '.wc__w{transition:scale var(--dur-move) var(--ease-move)}',
-  `.viz:has(#play:checked) .play-scope [data-m]{visibility:hidden;animation:sc-show ${PLAY_SECONDS}s linear infinite}`,
-  ...months.map((month) => `.viz:has(#play:checked) .play-scope [data-m="${month.k}"]{animation-delay:${r(BEAT * month.k - PLAY_SECONDS)}s}`),
-  `.viz:has(#play:checked) .play-scope [data-m="${lastMonth.k}"]{animation-name:sc-show-last}`,
-  '.viz:has(#play:checked) .sc__mtick[data-mk]{--sel:0}',
-  '.viz:has(#play:checked) .play__go{display:none}',
-  '.viz:has(#play:checked) .play__stop{display:inline}',
   '.sc__pt{transition:translate var(--dur-move) var(--ease-move),--nx var(--dur-move) var(--ease-move),--ny var(--dur-move) var(--ease-move),--ox var(--dur-move) var(--ease-move),--oy var(--dur-move) var(--ease-move)}',
-  ...(engineerLinked
-    ? []
-    : [
-        showFrames('se-show', BEAT, engineerPlaySeconds),
-        showFrames('se-show-last', BEAT + REST, engineerPlaySeconds),
-        `.viz:has(#eplay:checked) .eng-play [data-em]{visibility:hidden;animation:se-show ${engineerPlaySeconds}s linear infinite}`,
-        ...engineerMonths.map((month) => `.viz:has(#eplay:checked) .eng-play [data-em="${month.k}"]{animation-delay:${r(BEAT * month.k - engineerPlaySeconds)}s}`),
-        `.viz:has(#eplay:checked) .eng-play [data-em="${engineerLast.k}"]{animation-name:se-show-last}`,
-        '.viz:has(#eplay:checked) .spread--eng .sc__mtick[data-emk]{--sel:0}',
-        '.viz:has(#eplay:checked) .eng-play__go{display:none}',
-        '.viz:has(#eplay:checked) .eng-play__stop{display:inline}',
-      ]),
-].join('');
+];
+// 職種の図と語の図に共通の「再生」（#play）。値のある月が足りないときは出さない（canPlay）。
+const sharedPlayCss = canPlay
+  ? [
+      showFrames('sc-show', BEAT, PLAY_SECONDS),
+      showFrames('sc-show-last', BEAT + REST, PLAY_SECONDS),
+      ...spread.play,
+      ...(engineerLinked ? engineer.play : []),
+      ...cloud.words.map((word) => `@keyframes wc-${word.i}{0%{scale:${r(word.scales[0]!)}}${months.map((month) => `${pctAt(stopAt(month.k))}{scale:${r(word.scales[month.k]!)}}`).join('')}to{scale:${r(word.scales.at(-1)!)}}}`),
+      ...cloud.words.map((word) => `.viz:has(#play:checked) .wc__w[data-w="${word.i}"]{animation:wc-${word.i} ${PLAY_SECONDS}s linear infinite}`),
+      `.viz:has(#play:checked) .play-scope [data-m]{visibility:hidden;animation:sc-show ${PLAY_SECONDS}s linear infinite}`,
+      ...months.map((month) => `.viz:has(#play:checked) .play-scope [data-m="${month.k}"]{animation-delay:${r(BEAT * month.k - PLAY_SECONDS)}s}`),
+      `.viz:has(#play:checked) .play-scope [data-m="${lastMonth.k}"]{animation-name:sc-show-last}`,
+      '.viz:has(#play:checked) .sc__mtick[data-mk]{--sel:0}',
+      '.viz:has(#play:checked) .play__go{display:none}',
+      '.viz:has(#play:checked) .play__stop{display:inline}',
+    ]
+  : [];
+// エンジニアの図が職種の図と別の月（ダミー）を使うときの、その図だけの「再生」（#eplay）。
+const engineerPlayCss = engineerLinked
+  ? []
+  : [
+      ...engineer.play,
+      showFrames('se-show', BEAT, engineerPlaySeconds),
+      showFrames('se-show-last', BEAT + REST, engineerPlaySeconds),
+      `.viz:has(#eplay:checked) .eng-play [data-em]{visibility:hidden;animation:se-show ${engineerPlaySeconds}s linear infinite}`,
+      ...engineerMonths.map((month) => `.viz:has(#eplay:checked) .eng-play [data-em="${month.k}"]{animation-delay:${r(BEAT * month.k - engineerPlaySeconds)}s}`),
+      `.viz:has(#eplay:checked) .eng-play [data-em="${engineerLast.k}"]{animation-name:se-show-last}`,
+      '.viz:has(#eplay:checked) .spread--eng .sc__mtick[data-emk]{--sel:0}',
+      '.viz:has(#eplay:checked) .eng-play__go{display:none}',
+      '.viz:has(#eplay:checked) .eng-play__stop{display:inline}',
+    ];
+export const playCss = [...sharedPlayCss, ...transitionCss, ...engineerPlayCss].join('');

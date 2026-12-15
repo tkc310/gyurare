@@ -1,7 +1,7 @@
 ---
 // 語の大きさの図。職種をまたいで数えた語ごとの件数を、文字の大きさで見せる。
 // 位置は動かさず、月が変わると大きさだけが変わる。月の選択と再生は、ほかの図と共通。
-import { cloud, cloudByCount, lastMonth, months, sample, sourceKind, toneOf, weightText } from '../lib/charts';
+import { canPlay, cloud, cloudByCount, lastMonth, months, sample, sourceKind, toneOf, weightText } from '../lib/charts';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
 const tones = [4, 3, 2, 1, -1, -2];
@@ -30,10 +30,14 @@ const top = cloudByCount.slice(0, 5).map((word) => `${word.label} ${word.counts.
           {months.map((month) => <b class:list={[month.k === lastMonth.k && 'dflt']} data-m={month.k}>{month.text}</b>)}
         </span>
       </p>
-      <label class="chip play" for="play">
-        <span class="play__go"><span aria-hidden="true">▶</span> {months.length === 12 ? '1 年の動きを再生' : '月の動きを再生'}</span>
-        <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
-      </label>
+      {
+        canPlay && (
+          <label class="chip play" for="play">
+            <span class="play__go"><span aria-hidden="true">▶</span> {months.length === 12 ? '1 年の動きを再生' : '月の動きを再生'}</span>
+            <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
+          </label>
+        )
+      }
     </div>
     <div class="wcw__body">
     <div class="wc" role="img" aria-label={`語ごとの件数。${sample.label}。${lastMonth.text}に多い語は、${top}。`} style={`aspect-ratio:${Math.round(cloud.ratio * 1000) / 1000}`}>

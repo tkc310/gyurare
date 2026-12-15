@@ -2,7 +2,7 @@
 // エンジニアに絞った 4 象限の分布。エンジニアを領域に分けて、横 = ギュられ量、縦 = ギュられ度に置く。
 // 目盛りと十字はこの図の中だけで決める（十字 = 1 年間の全領域の平均）。月の選択と再生は、ほかの図と共通。
 // 点と足あとと一覧の見本は、領域ごとの色（この図の中だけの意味）。領域は名前でも見分けられる。
-import { classifiedPerRole, levelAt, engineer, engineerLast, engineerLinked, engineerMonths, engineerSample, lastMonth, months, roleIncludes, roles, rolesByVolume, sample, sourceKind } from '../lib/charts';
+import { canPlay, classifiedPerRole, levelAt, engineer, engineerLast, engineerLinked, engineerMonths, engineerSample, lastMonth, months, roleIncludes, roles, rolesByVolume, sample, sourceKind } from '../lib/charts';
 import { figures } from '../lib/typo';
 
 const pct = (value: number): string => `${Math.round(value * 100) / 100}%`;
@@ -48,7 +48,7 @@ const latest = rolesByVolume.flatMap((role) => {
         </p>
         {
           engineerLinked ? (
-            <label class="chip play" for="play">
+            canPlay && <label class="chip play" for="play">
               <span class="play__go"><span aria-hidden="true">▶</span> 1 年の動きを再生</span>
               <span class="play__stop"><span aria-hidden="true">■</span> 止める</span>
             </label>
