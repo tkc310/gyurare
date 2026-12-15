@@ -1,0 +1,32 @@
+name: verify-months-play
+on: push
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci
+      - run: npm run check
+      - name: months script is idempotent
+        run: npm run months && git diff --exit-code data/months
+      - name: build with 1 month (play hidden)
+        run: |
+          npm run build
+          grep -c 'class="lone' dist/index.html || true
+          ! grep -q 'id="play"' dist/index.html
+          ! grep -q 'for="play"' dist/index.html
+          ! grep -q '#play:checked' dist/index.html
+          grep -q 'id="eplay"' dist/index.html
+          grep -o '翻訳者[^<]\{0,40\}' dist/index.html | head -3 || true
+          echo "OK: no #play with one month"
+      - name: build with 2 months (play shown)
+        run: |
+          node -e "const f=require('fs');const d=JSON.parse(f.readFileSync('data/months/2026-11.json'));d.month='2026-10';f.writeFileSync('data/months/2026-10.json',JSON.stringify(d))"
+          npm run build
+          grep -q 'id="play"' dist/index.html
+          test "$(grep -o 'for="play"' dist/index.html | wc -l)" -ge 2
+          grep -q '#play:checked' dist/index.html
+          echo "OK: #play present with two months"
