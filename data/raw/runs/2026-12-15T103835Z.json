@@ -1,0 +1,312 @@
+{
+    "schemaVersion": 1,
+    "mode": "daily",
+    "startedAt": "2026-12-15T10:38:35.000Z",
+    "finishedAt": "2026-12-15T10:55:48.000Z",
+    "callCap": 700,
+    "remainingAtStart": null,
+    "batches": 1,
+    "calls": {
+        "search_posts_all": 96,
+        "get_posts_counts_recent": 0
+    },
+    "cells": {
+        "attempted": 96,
+        "done": 96,
+        "failed": 0,
+        "expired": 0
+    },
+    "stopReason": "pending_final",
+    "wastedCalls": 0,
+    "classifierMethod": "model",
+    "jobs": {
+        "writer": {
+            "cells": 12,
+            "fetched": 290,
+            "kept": 259,
+            "related": 30,
+            "saturated": 6,
+            "relatedRate": 0.116
+        },
+        "video": {
+            "cells": 12,
+            "fetched": 293,
+            "kept": 204,
+            "related": 43,
+            "saturated": 6,
+            "relatedRate": 0.211
+        },
+        "translator": {
+            "cells": 12,
+            "fetched": 121,
+            "kept": 104,
+            "related": 32,
+            "saturated": 0,
+            "relatedRate": 0.308
+        },
+        "designer": {
+            "cells": 12,
+            "fetched": 273,
+            "kept": 230,
+            "related": 81,
+            "saturated": 5,
+            "relatedRate": 0.352
+        },
+        "engineer": {
+            "cells": 12,
+            "fetched": 292,
+            "kept": 249,
+            "related": 55,
+            "saturated": 7,
+            "relatedRate": 0.221
+        },
+        "sales": {
+            "cells": 12,
+            "fetched": 178,
+            "kept": 133,
+            "related": 36,
+            "saturated": 3,
+            "relatedRate": 0.271
+        },
+        "office": {
+            "cells": 12,
+            "fetched": 262,
+            "kept": 179,
+            "related": 77,
+            "saturated": 4,
+            "relatedRate": 0.43
+        },
+        "callcenter": {
+            "cells": 12,
+            "fetched": 176,
+            "kept": 93,
+            "related": 14,
+            "saturated": 1,
+            "relatedRate": 0.151
+        }
+    },
+    "dropBreakdown": {
+        "writer": {
+            "listicle": 2,
+            "promo": 21,
+            "news": 2,
+            "template": 2
+        },
+        "video": {
+            "listicle": 3,
+            "promo": 54,
+            "news": 2,
+            "template": 2
+        },
+        "translator": {
+            "listicle": 1,
+            "promo": 8,
+            "news": 5,
+            "template": 0
+        },
+        "designer": {
+            "listicle": 0,
+            "promo": 34,
+            "news": 3,
+            "template": 2
+        },
+        "engineer": {
+            "listicle": 0,
+            "promo": 16,
+            "news": 3,
+            "template": 11
+        },
+        "sales": {
+            "listicle": 0,
+            "promo": 39,
+            "news": 1,
+            "template": 0
+        },
+        "office": {
+            "listicle": 2,
+            "promo": 55,
+            "news": 7,
+            "template": 0
+        },
+        "callcenter": {
+            "listicle": 0,
+            "promo": 52,
+            "news": 8,
+            "template": 0
+        }
+    },
+    "saturatedCoverage": {
+        "writer": {
+            "cells": 6,
+            "min": 56,
+            "median": 87.5,
+            "max": 265
+        },
+        "video": {
+            "cells": 6,
+            "min": 73,
+            "median": 109.5,
+            "max": 331
+        },
+        "translator": {
+            "cells": 0,
+            "min": null,
+            "median": null,
+            "max": null
+        },
+        "designer": {
+            "cells": 5,
+            "min": 110,
+            "median": 136,
+            "max": 192
+        },
+        "engineer": {
+            "cells": 7,
+            "min": 20,
+            "median": 24,
+            "max": 104
+        },
+        "sales": {
+            "cells": 3,
+            "min": 234,
+            "median": 278,
+            "max": 352
+        },
+        "office": {
+            "cells": 4,
+            "min": 90,
+            "median": 125.5,
+            "max": 203
+        },
+        "callcenter": {
+            "cells": 1,
+            "min": 229,
+            "median": 229,
+            "max": 229
+        }
+    },
+    "windowCoverage": {
+        "writer": {
+            "cells": 12,
+            "min": 56,
+            "median": 91.5,
+            "max": 352
+        },
+        "video": {
+            "cells": 12,
+            "min": 73,
+            "median": 107.5,
+            "max": 351
+        },
+        "translator": {
+            "cells": 12,
+            "min": 241,
+            "median": 335.0,
+            "max": 359
+        },
+        "designer": {
+            "cells": 12,
+            "min": 110,
+            "median": 169.0,
+            "max": 359
+        },
+        "engineer": {
+            "cells": 12,
+            "min": 14,
+            "median": 25.5,
+            "max": 106
+        },
+        "sales": {
+            "cells": 10,
+            "min": 10,
+            "median": 335.5,
+            "max": 360
+        },
+        "office": {
+            "cells": 12,
+            "min": 86,
+            "median": 134.0,
+            "max": 354
+        },
+        "callcenter": {
+            "cells": 12,
+            "min": 55,
+            "median": 345.5,
+            "max": 359
+        }
+    },
+    "available": null,
+    "note": "Takashi の指示による臨時実行（2026-12-15）。第12まとまり（2026-12-02〜12-04、96マス）を取得・分類した。ルーティンは一時停止のまま。search_posts_all 96回（成功96、無駄0）、get_posts_counts_recent 0回（対象日が直近7日の外のため）。429 と取得のエラーは無かった。開始時の残回数は記録に残っていないため remainingAtStart は null。上限は dailyCallCap の 700。呼び出し間隔: 記録のある呼び出し開始時刻どうしの間隔は最小3.0秒で、前の応答より前に次の呼び出しを始めたものは無かった。collectedAt は1秒刻みで、2.0秒の間隔が6か所（最小2秒）あるが、応答の受信間隔によるもので、開始の間隔は下限2.5秒を下回っていない。1分30回の上限は超えていない。取得したマスの飽和は 12-02 writer w1、12-02 video w1、12-02 designer w1、12-02 designer w3、12-02 engineer w0、12-02 engineer w1、12-02 engineer w3、12-02 office w2、12-02 office w3、12-03 writer w1、12-03 writer w2、12-03 video w1、12-03 video w2、12-03 video w3、12-03 designer w1、12-03 designer w2、12-03 engineer w1、12-03 engineer w2、12-03 sales w1、12-03 sales w2、12-03 sales w3、12-03 office w2、12-04 writer w0、12-04 writer w1、12-04 writer w3、12-04 video w0、12-04 video w1、12-04 designer w1、12-04 engineer w2、12-04 engineer w3、12-04 office w3、12-04 callcenter w1 の32マス。分類は全文で行った。同じ実行で次のまとまり（2026-12-05以降）の取得も進んでいるため、この実行ログは第12まとまり保存時点のもの。最終の stopReason はこの実行の最後に同じファイルを更新する。",
+    "progress": {
+        "period": [
+            "2026-11-01",
+            "2026-12-14"
+        ],
+        "cellsTotal": 1408,
+        "cellsSettled": 1088,
+        "done": 1088,
+        "expired": 0,
+        "failedSettled": 0,
+        "failedOpen": 0,
+        "missing": 320,
+        "ratio": 0.773,
+        "unsettled": 320
+    },
+    "calibration": {
+        "writer": {
+            "p": 0.175,
+            "sd": 16.69,
+            "kept": 3089,
+            "related": 540
+        },
+        "video": {
+            "p": 0.229,
+            "sd": 15.58,
+            "kept": 2644,
+            "related": 605
+        },
+        "translator": {
+            "p": 0.44,
+            "sd": 20.55,
+            "kept": 1025,
+            "related": 451
+        },
+        "designer": {
+            "p": 0.362,
+            "sd": 15.46,
+            "kept": 2919,
+            "related": 1056
+        },
+        "engineer": {
+            "p": 0.221,
+            "sd": 16.88,
+            "kept": 2976,
+            "related": 658
+        },
+        "sales": {
+            "p": 0.28,
+            "sd": 14.57,
+            "kept": 1209,
+            "related": 338
+        },
+        "office": {
+            "p": 0.401,
+            "sd": 18.46,
+            "kept": 2478,
+            "related": 994
+        },
+        "callcenter": {
+            "p": 0.229,
+            "sd": 19.18,
+            "kept": 1323,
+            "related": 303
+        }
+    },
+    "versions": {
+        "collection": 1,
+        "query": 1,
+        "scoring": 1,
+        "rubric": 1
+    },
+    "classifier": "grok-bot"
+}
